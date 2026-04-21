@@ -1,0 +1,62 @@
+<script setup>
+
+import ModalAccueil from '@/components/ModalAccueil.vue';
+import { ref } from 'vue';
+
+const showModal = ref(false);
+
+function openModal() {
+    showModal.value = true;
+}
+
+</script>
+
+<template>
+
+    <!-- Contenu principal de la page d'accueil -->
+    <main>
+
+        <section>
+
+            <!-- Logo du portail Isekai dans un conteneur sémantique -->
+            <figure>
+                <img class="paysage" src="../../public/images/PaysageIsekai_2.jpg" alt="Le Paysage Isekai">
+            </figure>
+
+            <!-- Texte d'introduction -->
+            <p> Voyageur d'un autre monde, un portail mystique s’est ouvert devant vous...</p>
+            <p> Au-delà de cette porte, des terres inconnues, des alliés inattendus, et des combats épiques vous attendent.</p>
+            <p>Serez-vous prêt à franchir le seuil ?</p>
+
+            <!-- Lien stylisé en bouton pour commencer l'aventure -->
+            <a class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" role="button" @click="openModal()">🚪 Commencer l'aventure </a>
+
+        </section>
+
+    </main>
+
+    <ModalAccueil :visible="showModal" @close="showModal = false"/>
+
+</template>
+
+<style scoped>
+
+.paysage {
+    height: 565px;
+    width: 650px;
+    margin: 20px;
+}
+
+.btn-aventure {
+    font-size: 25px;
+    margin: 30px 0px 30px 0px;
+    background: linear-gradient(90deg, #8e44ad, #3498db);
+}
+
+.btn-aventure:hover {
+    background: linear-gradient(90deg, #3498db, #8e44ad);
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+    box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+</style>

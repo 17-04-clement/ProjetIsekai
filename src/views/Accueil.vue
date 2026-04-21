@@ -1,47 +1,42 @@
 <script setup>
 
-import { useRouter } from 'vue-router';
+import HeaderAccueil from '@/components/HeaderAccueil.vue';
+import FooterAcceuil from '@/components/FooterAcceuil.vue';
+import MainAcceuil from '@/components/MainAcceuil.vue';
+
 import { useHead } from '@vueuse/head';
 
-const router = useRouter();
-
 useHead({
-    title: 'Accueil',
+    title: 'Accueil de la page Isekai !',
     meta: [
-        {
-            name: 'description',
-            content: 'Ceci est la page d\'accueil de mon projet Vue.js'
-        }
+        // Metadonnées de la page d'accueil
+        { name: 'description', content: 'Portail vers un univers Isekai : commencez votre aventure fantastique et découvrez des mondes inconnus.' },
+        { name: 'keywords', content: 'Isekai, aventure, fantastique, univers parallèle, portail, monde inconnu' },
+        // Métadonnées Open Graph pour les réseaux sociaux
+        { property: 'og:title', content: 'Accueil - Portail Isekai' },
+        { property: 'og:description', content: 'Entrez dans un nouveau monde fantastique rempli d\'aventures et de mystères. Découvrez notre portail vers l\'univers Isekai et commencez votre voyage dès aujourd\'hui !' },
+        { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
     ]
 });
-
-function goToAbout() {
-    router.push('/about');
-}
 
 </script>
 
 <template>
 
-    <div class="title">
-        <h1>L'Accueil</h1>
-    </div>
+    <!-- Page wrapper -->
+    <div class="page-wrapper">
+        <!-- Le contenu de la page (header, main, footer et la modal de connexion ou d'inscription) -->
 
-    <div class="buttonDiv">
-        <button @click="goToAbout">Aller à la page "A propos"</button>
+        <HeaderAccueil/>
+
+        <MainAcceuil/>
+
+        <FooterAcceuil/>
+
     </div>
     
 </template>
 
 <style scoped>
-
-h1 {
-    font-size: 40px;
-    color: red;
-}
-
-.buttonDiv {
-    margin-top: 20px;
-}
 
 </style>

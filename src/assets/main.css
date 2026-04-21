@@ -1,18 +1,77 @@
-html, body, #app {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    background-color: black;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
+/* ======================================================
+    STYLE GÉNÉRAL DU SITE - Isekai Portal
+    Contient les styles communs des éléments de toutes les pages
+====================================================== */
+
+/* ======= RESET DE BASE DU SITE ======= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-button{
-    font-size: 20px;
-    border-radius: 8px;
-    padding: 10px 20px;
+html, body, #app {
+    min-height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0; 
+    color: black;
+    text-align: center;
+    font-family: 'Trebuchet MS', sans-serif;
+    background-image: url('../images/Portail Céleste Isekai.png');
+    background-size: contain;
+    background-attachment: fixed;
+    background-color: currentcolor;
+}
+
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px;
+    background: linear-gradient(to bottom, #acb8ff, #5f84ff);
+    opacity: 0.95;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.12);
+}
+
+main {
+    flex: 1;
+}
+
+/* Titres h1 */
+h1 {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #663399;
+    padding: 10px;
+}
+
+/* liens et boutons */
+.btn-aventure, .btn-retour, button {
     background-color: #663399;
     color: white;
+    font-size: 15px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s;
+    border: none;
     cursor: pointer;
+    margin: 5px;
+}
+
+/* Boutons avec des effets */
+.btn-retour:hover {
+    background-color: #042052; /* Bleu plus foncé au survol */
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+}
+
+button:hover {
+    background-color: #371f63; /* Violet plus foncé au survol */
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
 }
