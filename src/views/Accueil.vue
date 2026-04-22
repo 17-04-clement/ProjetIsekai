@@ -7,7 +7,7 @@ import MainAcceuil from '@/components/MainAcceuil.vue';
 import { useHead } from '@vueuse/head';
 
 useHead({
-    title: 'Accueil de la page Isekai !',
+    title: 'Portail Isekai - Accueil',
     meta: [
         // Metadonnées de la page d'accueil
         { name: 'description', content: 'Portail vers un univers Isekai : commencez votre aventure fantastique et découvrez des mondes inconnus.' },

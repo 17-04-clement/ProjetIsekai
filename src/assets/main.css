@@ -71,7 +71,12 @@ h1 {
     transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
 }
 
-button:hover {
+.submitBtn:hover {
+    background-color: #371f63; /* Violet plus foncé au survol */
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+}
+
+.btn-aventure:hover {
     background-color: #371f63; /* Violet plus foncé au survol */
     transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
 }

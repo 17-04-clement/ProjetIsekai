@@ -3,10 +3,10 @@
 import ModalAccueil from '@/components/ModalAccueil.vue';
 import { ref } from 'vue';
 
-const showModal = ref(false);
+const showModalAccueil = ref(false);
 
 function openModal() {
-    showModal.value = true;
+    showModalAccueil.value = true;
 }
 
 </script>
@@ -29,13 +29,13 @@ function openModal() {
             <p>Serez-vous prêt à franchir le seuil ?</p>
 
             <!-- Lien stylisé en bouton pour commencer l'aventure -->
-            <a class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" role="button" @click="openModal()">🚪 Commencer l'aventure </a>
+            <button class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" @click="openModal()">🚪 Commencer l'aventure </button> 
 
         </section>
 
     </main>
 
-    <ModalAccueil :visible="showModal" @close="showModal = false"/>
+    <ModalAccueil :visible="showModalAccueil" @close="showModalAccueil = false"/>
 
 </template>
 

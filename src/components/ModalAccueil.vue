@@ -1,5 +1,7 @@
 <script setup>
 
+import { defineEmits, defineProps } from 'vue';
+
 defineProps({
     visible: Boolean
 });
@@ -17,8 +19,8 @@ defineEmits(['close']);
             <button class="modal-close" aria-label="Fermer" @click="$emit('close')">&times;</button>
             <h2>Bonjour aventurier ! et bienvenue dans l'Isekai !</h2>
             <p>Êtes-vous déjà un aventurier aguerri ou un nouveau voyageur ?</p>
-            <button id="confirm-btn" class="btn-aventure">Oui je suis un aventurier aguerri !!!</button>
-            <button id="cancel-btn" class="btn-aventure">Non, je suis un nouveau voyageur !</button>
+            <button class="btn-aventure">Oui je suis un aventurier aguerri !!!</button>
+            <router-link to="/inscription" class="btn-aventure">Non, je suis un nouveau voyageur !</router-link>
         </div>
 
     </div>
@@ -77,22 +79,6 @@ defineEmits(['close']);
     font-size: 24px;
     cursor: pointer;
     margin: 0px 0px 0px auto;
-}
-
-
-#resume-infos {
-    background-color: rgba(255, 255, 255, 0.8);
-    background-image: url('../images/bois-fond.jpg');
-    background-size: cover;
-    background-position: center;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
-    text-align: left;
-    font-size: 0.9rem;
-    color: white;
-    text-align: center;
 }
 
 .modal-buttons {
