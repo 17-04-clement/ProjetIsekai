@@ -1,7 +1,5 @@
 <script setup>
 
-import { defineEmits, defineProps } from 'vue';
-
 defineProps({
     visible: Boolean
 });

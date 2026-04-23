@@ -20,7 +20,7 @@ function openModal() {
 
             <!-- Logo du portail Isekai dans un conteneur sémantique -->
             <figure>
-                <img class="paysage" src="../../public/images/PaysageIsekai_2.jpg" alt="Le Paysage Isekai">
+                <img class="paysage" src="/images/PaysageIsekai_2.jpg" alt="Le Paysage Isekai">
             </figure>
 
             <!-- Texte d'introduction -->

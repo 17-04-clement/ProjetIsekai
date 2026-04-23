@@ -1,59 +1,9 @@
 <script setup>
 
 import ModalInscription from '@/components/ModalInscription.vue';
+import { useInscription } from '@/composables/useInscription.js';
 
-import { classesArmes } from '@/utils/helpers.js';
-
-import { ref, computed } from 'vue'
-
-const nom = ref('');
-const prenom = ref('');
-const email = ref('');
-const motdepasse = ref('');
-const confirmMotdepasse = ref('');
-const sexe = ref('masculin');
-const age = ref('');
-const histoire = ref('');
-const armeChoisie = ref('');
-const classeChoisie = ref('guerrier');
-
-const armesDisponibles = computed(() => {
-    return classesArmes[classeChoisie.value] || []
-})
-
-const formRef = ref(null);
-const showModalInscription = ref(false);
-
-function saveLocalStorage() {
-    // On crée l'objet avec les valeurs ACTUELLES des refs
-    const dataToSave = {
-        nom: nom.value,
-        prenom: prenom.value,
-        adresse_magique: email.value,
-        sexe: sexe.value,
-        age: age.value,
-        arme: armeChoisie.value,
-        classe: classeChoisie.value,
-        histoire: histoire.value,
-    };
-  
-    localStorage.setItem("myForm", JSON.stringify(dataToSave));
-}
-
-const handleSubmit = () => {
-    if (!formRef.value.checkValidity()) {
-        formRef.value.reportValidity();
-        return;
-    }
-
-    if (motdepasse.value !== confirmMotdepasse.value) {
-        alert("Les mots de passe ne correspondent pas");
-        return;
-    }
-
-    saveLocalStorage();
-    showModalInscription.value = true; 
-};
+const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = useInscription();
 
 </script>
 
@@ -72,37 +22,37 @@ const handleSubmit = () => {
                 <div class="nom">
                     <!-- Nom -->
                     <label class="required" for="nom">Nom :</label>
-                    <input v-model="nom" class="inputform" type="text" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
+                    <input v-model="form.nom" class="inputform" type="text" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
                 </div>
                 
                 <div class="prenom">
                     <!-- Prénom -->
                     <label class="required" for="prenom">Prénom :</label>
-                    <input v-model="prenom" class="inputform" type="text" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
+                    <input v-model="form.prenom" class="inputform" type="text" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
                 </div>
 
                 <div class="email">
                     <!-- Email -->
                     <label class="required" for="email">Adresse magique :</label>
-                    <input v-model="email" class="inputform" type="email" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
+                    <input v-model="form.email" class="inputform" type="email" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
                 </div>
 
                 <div class="motdepasse">
                     <!-- Mot de passe -->
                     <label class="required" for="motdepasse">Mot de passe :</label>
-                    <input v-model="motdepasse" class="inputform" type="password" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
+                    <input v-model="form.motdepasse" class="inputform" type="password" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
                 </div>
 
                 <div class="confirm-motdepasse">
                     <!-- Confirmation mot de passe -->
                     <label class="required" for="confirm-motdepasse">Confirmer mot de passe :</label>
-                    <input v-model="confirmMotdepasse" class="inputform" type="password" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
+                    <input v-model="form.confirmMotdepasse" class="inputform" type="password" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
                 </div>
 
                 <div class="sexe">
                     <!-- Sexe -->
                     <label class="required" for="sexe">Sexe :</label>
-                    <select v-model="sexe" id="sexe" name="sexe" required>
+                    <select v-model="form.sexe" id="sexe" name="sexe" required>
                         <option value="masculin">Masculin</option>
                         <option value="féminin">Féminin</option>
                         <option value="non-binaire">Non-binaire</option>
@@ -112,13 +62,13 @@ const handleSubmit = () => {
                 <div class="age">
                     <!-- Âge -->
                     <label class="required" for="age">Âge :</label>
-                    <input v-model="age" class="inputform" type="number" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
+                    <input v-model="form.age" class="inputform" type="number" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
                 </div>
 
                 <div class="classe">
                     <!-- Classe -->
                     <label class="required" for="classe">Classe :</label>
-                    <select v-model="classeChoisie" id="classe" name="classe" required>
+                    <select v-model="form.classe" id="classe" name="classe" required>
                         <option value="guerrier">Guerrier</option>
                         <option value="tank">Tank</option>
                         <option value="archer">Archer</option>
@@ -137,7 +87,7 @@ const handleSubmit = () => {
                         <legend id="armes" name="armes">Choisissez votre arme :</legend>
 
                         <div v-for="arme in armesDisponibles" :key="arme.id" class="arme-option">
-                            <input v-model="armeChoisie" type="radio" name="armes" :id="arme.id" :value="arme.id" required/>
+                            <input v-model="form.arme" type="radio" name="armes" :id="arme.id" :value="arme.id" required/>
                             <label :for="arme.id"> {{ arme.icon }} {{ arme.label }} </label>
                         </div>
 
@@ -147,7 +97,7 @@ const handleSubmit = () => {
                 <div class="histoire">
                     <!-- Histoire -->
                     <label for="histoire">Décrivez votre histoire tragique :</label>
-                    <textarea v-model="histoire" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
+                    <textarea v-model="form.histoire" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
                 </div>
 
             </div>
