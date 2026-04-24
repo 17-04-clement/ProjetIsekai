@@ -27,12 +27,14 @@ src/
 │   └── main.css              # Styles globaux
 ├── components/
 │   ├── BaseModal.vue           # Composant modal réutilisable (styles partagés)
-│   ├── HeaderAccueil.vue       # En-tête page accueil
-│   ├── HeaderInscription.vue   # En-tête page inscription
+│   ├── HeaderDefault.vue       # Header réutilisable avec props/slots
+│   ├── HeaderProfile.vue       # En-tête page profile (obsolète - à supprimer)
 │   ├── MainAcceuil.vue         # Contenu principal accueil
 │   ├── MainInscription.vue     # Formulaire d'inscription (utilise useInscription)
-│   ├── FooterAcceuil.vue       # Pied de page accueil
-│   ├── FooterInscription.vue   # Pied de page inscription
+│   ├── MainProfile.vue         # Affichage du profil utilisateur
+│   ├── DefaultFooter.vue       # Footer réutilisable avec prop showHomeButton
+│   ├── FooterAcceuil.vue       # Pied de page accueil (obsolète - à supprimer)
+│   ├── FooterInscription.vue   # Pied de page inscription (obsolète - à supprimer)
 │   ├── ModalAccueil.vue        # Modale d'accueil (utilise BaseModal)
 │   └── ModalInscription.vue    # Modale de confirmation d'inscription (utilise BaseModal)
 ├── composables/
@@ -46,6 +48,7 @@ src/
 ├── views/
 │   ├── Accueil.vue           # Page d'accueil
 │   ├── Inscription.vue       # Page d'inscription
+│   ├── Profile.vue           # Page de profil utilisateur
 │   └── About.vue             # Page à propos (en développement)
 ├── App.vue                   # Composant racine
 └── main.js                   # Point d'entrée
@@ -61,6 +64,9 @@ src/
 - ✅ **Gestion du localStorage** : Sauvegarde les données du formulaire localement
 - ✅ **Composant `BaseModal`** : Styles et structure modale partagés pour éviter la duplication
 - ✅ **Protection textarea** : Tronquage automatique des mots trop longs (>30 caractères)
+- ✅ **Header réutilisable** : `HeaderDefault` avec props/slots pour personnalisation
+- ✅ **Footer réutilisable** : `DefaultFooter` avec prop `showHomeButton` conditionnel
+- ✅ **Page Profile** : Affichage de la carte de guilde avec données sauvegardées
 
 ## 🚀 Démarrage Rapide
 
@@ -98,6 +104,7 @@ npm run preview
 |-------|-------------|
 | `/` | Page d'accueil avec introduction |
 | `/inscription` | Formulaire d'inscription personnage |
+| `/profile` | Profil utilisateur avec carte de guilde |
 | `/about` | Page à propos (en développement) |
 
 ## 🎮 Système de Jeu
@@ -121,7 +128,9 @@ npm run preview
 - ✅ Validation du formulaire HTML5 + Vue
 - ✅ Sauvegarde locale des données (localStorage)
 - ✅ Modale de confirmation avec résumé des données
+- ✅ Page profil avec carte de guilde personnalisée
 - ✅ Métadonnées SEO et Open Graph
+- ✅ Composants réutilisables (BaseModal, HeaderDefault, DefaultFooter)
 
 ### À Venir
 - 🔜 Page connexion
@@ -130,12 +139,28 @@ npm run preview
 - 🔜 Dashboard utilisateur
 - 🔜 Système de jeu approfondi
 
-## 💡 Notes de Développement
+## 🏗️ Architecture des Composants
 
-- Les données du jeu sont centralisées dans `constants/isekaiGame.js` pour faciliter les mises à jour
-- Le composable `useInscription` peut être réutilisé ou servir de base pour d'autres formulaires
-- Les styles globaux utilisent un dégradé bleu/violet thématique
-- Le projet est prêt pour une intégration backend (remplacer localStorage par appels API)
+### Composants Réutilisables
+- **`BaseModal`** : Structure de base pour toutes les modales avec styles partagés
+- **`HeaderDefault`** : Header configurable via props (`title`, `intro`) et slot pour contenu personnalisé
+- **`DefaultFooter`** : Footer partagé avec prop `showHomeButton` pour masquer le bouton de retour
+
+### Pattern de Conception
+- **Props** : Pour les données simples (titres, booléens)
+- **Slots** : Pour le contenu HTML personnalisé
+- **Emits** : Pour la communication parent-enfant (modales)
+
+### Exemple d'Utilisation
+```vue
+<!-- Header personnalisé -->
+<HeaderDefault title="🌌 Mon Titre" intro="Mon introduction">
+  <p>Contenu supplémentaire dans le slot</p>
+</HeaderDefault>
+
+<!-- Footer conditionnel -->
+<DefaultFooter :showHomeButton="false" />
+```
 
 ## 📝 Licence
 
