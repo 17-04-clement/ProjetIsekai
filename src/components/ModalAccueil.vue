@@ -1,5 +1,7 @@
 <script setup>
 
+import BaseModal from '@/components/BaseModal.vue';
+
 defineProps({
     visible: Boolean
 });
@@ -10,83 +12,32 @@ defineEmits(['close']);
 
 <template>
 
-    <!-- Modal de confirmation connexion ou d'inscription -->
-    <div v-if="visible" class="modal-overlay">
+    <BaseModal :visible="visible" title="Bonjour aventurier !" @close="$emit('close')">
 
-        <div class="modal-content">
-            <button class="modal-close" aria-label="Fermer" @click="$emit('close')">&times;</button>
-            <h2>Bonjour aventurier ! et bienvenue dans l'Isekai !</h2>
-            <p>Êtes-vous déjà un aventurier aguerri ou un nouveau voyageur ?</p>
-            <button class="btn-aventure">Oui je suis un aventurier aguerri !!!</button>
+        <p>Êtes-vous déjà un aventurier aguerri ou un nouveau voyageur ?</p>
+
+        <div>
+            <router-link to="/" class="btn-aventure">Oui je suis un aventurier aguerri !!!</router-link> <!-- En attendant de faire une page de connexion, ce bouton ne fait rien pour le moment -->
+
             <router-link to="/inscription" class="btn-aventure">Non, je suis un nouveau voyageur !</router-link>
         </div>
 
-    </div>
+    </BaseModal>
 
 </template>
 
 <style scoped>
 
 .btn-aventure {
-    font-size: 25px;
-    margin: 30px 0px 30px 0px;
-    background: linear-gradient(90deg, #8e44ad, #3498db);
+  font-size: 25px;
+  margin: 20px 0px 20px 0px;
+  background: linear-gradient(90deg, #8e44ad, #3498db);
 }
 
-.modal-overlay {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    z-index: 1000;
-    animation: fadeIn 0.3s ease;
-}
-
-.modal-content {
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(135deg, #f0e6f6, #ffffff);
-    border: 3px solid #663399;
-    border-radius: 15px;
-    padding: 30px;
-    max-width: 500px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    font-family: 'Segoe UI', sans-serif;
-    color: #333;
-}
-
-.modal-content h2 {
-    color: #663399;
-    margin-bottom: 15px;
-}
-
-.modal-content p {
-    margin: 10px 0;
-    font-size: large;
-}
-
-.modal-close {
-    background-color: #005dff;
-    padding: 2px 10px;
-    font-size: 24px;
-    cursor: pointer;
-    margin: 0px 0px 0px auto;
-}
-
-.modal-buttons {
-    margin-top: 20px;
-}
-
-.modal-buttons button {
-    margin: 0 10px;
-    padding: 10px 20px;
-    font-size: 16px;
+.btn-aventure:hover {
+  background: linear-gradient(90deg, #3498db, #8e44ad);
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
 }
 
 </style>

@@ -1,7 +1,8 @@
 <script setup>
 
+import BaseModal from '@/components/BaseModal.vue';
 import { formatKey, getLabel } from '@/utils/helpers.js';
-import { onMounted, reactive, watch } from 'vue'; // Retrait de defineProps/Emits
+import { onMounted, reactive, watch } from 'vue';
 
 const formData = reactive({
     nom: "",
@@ -39,16 +40,11 @@ if (newVal) loadData();
 
 <template>
 
-<!-- Modal de confirmation personnalisée -->
-<div v-if="visible" class="modal-overlay">
+    <BaseModal :visible="visible" title="Confirmer votre inscription dans l'Isekai ?" @close="$emit('close')">
 
-    <div class="modal-content">
-
-        <h2>Confirmer votre inscription dans l'Isekai ?</h2>
         <p>Voici un résumé de vos informations :</p>
 
-        <div id="resume-infos">
-
+        <div class="resume-infos">
             <!-- Affichage personnalisé pour Nom et Prénom -->
             <p>
                 <strong class="titleResume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
@@ -60,92 +56,52 @@ if (newVal) loadData();
                     <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
                 </p>
             </template>
-
         </div>
-        
+
         <p>Prêt pour votre aventure dans l'Isekai ?</p>
 
-        <div class="modal-buttons">
+        <button class="btn-aventure">✅ Confirmer</button> <!-- En attendant de faire une page de bienvenue, ce bouton ne fait rien pour le moment -->
 
-            <button class="btn-aventure">✅ Confirmer</button>
-            <button class="btn-retour" @click="$emit('close')">❌ Annuler</button>
-
-        </div>
-
-    </div>
-
-</div>
+    </BaseModal>
 
 </template>
 
 <style scoped>
 
-.modal-overlay {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    z-index: 1000;
-    animation: fadeIn 0.3s ease;
-}
-
-.modal-content {
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(135deg, #f0e6f6, #ffffff);
-    border: 3px solid #663399;
-    border-radius: 15px;
-    padding: 30px;
-    max-width: 500px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    font-family: 'Segoe UI', sans-serif;
-    color: #333;
-}
-
-.modal-content h2 {
-    color: #663399;
-    margin-bottom: 15px;
-}
-
-.modal-content p {
-    margin: 10px 0;
-    font-size: large;
-}
-
-#resume-infos {
+.resume-infos {
     background-color: rgba(255, 255, 255, 0.8);
     background-image: url('../images/bois-fond.jpg');
     background-size: cover;
     background-position: center;
     border: 1px solid #ccc;
     border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
+    padding: 5px;
+    margin: 5px 0;
     text-align: left;
     font-size: 0.9rem;
     color: white;
     text-align: center;
 }
 
-.modal-buttons {
-    margin-top: 20px;
-}
-
-.modal-buttons button {
-    margin: 0 10px;
-    padding: 10px 20px;
-    font-size: 16px;
-}
-
 .titleResume {
     color: #e7b307;
     font-weight: bold;
+}
+
+.btn-aventure {
+    font-size: 20px;
+    background: linear-gradient(90deg, #f73434, #7b3af5);
+}
+
+.btn-aventure:hover {
+    background: linear-gradient(90deg, #7b3af5, #f73434);
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+.modal-content p {
+    margin: 8px 0;
+    font-size: large;
 }
 
 </style>

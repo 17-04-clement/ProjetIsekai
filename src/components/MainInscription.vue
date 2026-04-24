@@ -2,8 +2,10 @@
 
 import ModalInscription from '@/components/ModalInscription.vue';
 import { useInscription } from '@/composables/useInscription.js';
+import { ref } from 'vue';
 
-const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = useInscription();
+const formRef = ref(null);
+const { form, showModalInscription, armesDisponibles, handleSubmit, handleHistoryInput } = useInscription(formRef);
 
 </script>
 
@@ -15,7 +17,7 @@ const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = 
     <section class="section-formulaire">
 
         <!-- Formulaire -->
-        <form @submit.prevent="handleSubmit" ref="formRef" class="formIsekai formInscriptionIsekai">
+        <form @submit.prevent="handleSubmit" ref="formRef" class="formIsekai">
 
             <div class="inscription-container">
 
@@ -97,7 +99,8 @@ const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = 
                 <div class="histoire">
                     <!-- Histoire -->
                     <label for="histoire">Décrivez votre histoire tragique :</label>
-                    <textarea v-model="form.histoire" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
+                    <textarea v-model="form.histoire" @input="handleHistoryInput" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
+                    <p class="hint">Les mots de plus de 30 caractères sont automatiquement tronqués.</p>
                 </div>
 
             </div>
@@ -128,12 +131,9 @@ const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = 
     align-items: center;
 }
 
-.formInscriptionIsekai {
+.formIsekai {
     height: 100vh;
     width: 80%;
-}
-
-.formIsekai {
     margin: 20px 0px;
     background-image: url(../images/FeuilleIncriptionBackground.jpg);
     background-position: center;
@@ -151,14 +151,6 @@ const { form, formRef, showModalInscription, armesDisponibles, handleSubmit } = 
     grid-gap: 15px;
 }
 
-.btnSoumission {
-    margin: 25px 30px 10px 30px;
-}
-
-.submitBtn {
-    background: linear-gradient(90deg, #f73434, #7b3af5);
-}
-
 /* On cible le début du texte, que ce soit un label ou une légende */
 label.required::before, fieldset.required legend::before {
     content: "* ";
@@ -168,6 +160,19 @@ label.required::before, fieldset.required legend::before {
 /* On s'assure que le fieldset lui-même n'affiche rien */
 fieldset.required::before {
     content: none;
+}
+
+.arme-option label {
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-block;
+}
+
+.hint {
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #333;
+    opacity: 0.8;
 }
 
 label {
@@ -195,31 +200,22 @@ legend {
     border: 1px solid #aaa;
     text-align: center;
     border-radius: 20px;
+    overflow-wrap: break-word;
+    word-break: break-all;
+    white-space: pre-wrap;
 }
 
-#armes-options.show {
-    max-height: 500px;
-    opacity: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: flex-start;
-    margin-left: 45px;
+.btnSoumission {
+    margin: 10px 30px 5px 30px;
 }
 
-#armes-options {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.4s ease;
+.submitBtn {
+    background: linear-gradient(90deg, #f73434, #7b3af5);
 }
 
-.arme-option label {
-    cursor: pointer;
-    font-size: 16px;
-    display: inline-block;
+.submitBtn:hover {
+    background: linear-gradient(90deg, #7b3af5, #f73434);
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
 }
-
-
 
 </style>

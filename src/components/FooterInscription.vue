@@ -7,7 +7,7 @@
     <footer>
 
         <!-- Bouton retour -->
-        <div class="btn-container">
+        <div>
             <router-link to="/" class="btn-retour">🏠 Retour à l'accueil</router-link>
         </div>
 

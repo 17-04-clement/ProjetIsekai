@@ -1,7 +1,8 @@
 import { ref, computed, reactive, watch } from 'vue'
 import { classesArmes } from '@/constants/isekaiGame.js'
 
-export function useInscription() {
+export function useInscription(formRef) {
+
   const form = reactive({
     nom: '',
     prenom: '',
@@ -15,8 +16,8 @@ export function useInscription() {
     classe: 'guerrier',
   });
 
-  const formRef = ref(null);
   const showModalInscription = ref(false);
+  const MAX_WORD_LENGTH = 30;
 
   const armesDisponibles = computed(() => {
     return classesArmes[form.classe] || []
@@ -26,6 +27,21 @@ export function useInscription() {
   watch(() => form.classe, () => {
     form.arme = '';
   });
+
+  function handleHistoryInput(event) {
+    const value = event.target.value;
+    const words = value.split(/(\s+)/);
+    const truncated = words.map((segment) => {
+      if (!segment.trim()) {
+        return segment;
+      }
+      return segment.length > MAX_WORD_LENGTH ? segment.slice(0, MAX_WORD_LENGTH) : segment;
+    }).join('');
+
+    if (truncated !== value) {
+      form.histoire = truncated;
+    }
+  }
 
   function saveLocalStorage() {
     const dataToSave = {
@@ -76,6 +92,7 @@ export function useInscription() {
     showModalInscription,
     armesDisponibles,
     handleSubmit,
+    handleHistoryInput,
     saveLocalStorage,
     resetForm,
   }

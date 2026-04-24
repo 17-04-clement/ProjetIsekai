@@ -26,14 +26,15 @@ src/
 ├── assets/
 │   └── main.css              # Styles globaux
 ├── components/
-│   ├── HeaderAccueil.vue     # En-tête page accueil
-│   ├── HeaderInscription.vue # En-tête page inscription
-│   ├── MainAcceuil.vue       # Contenu principal accueil
-│   ├── MainInscription.vue   # Formulaire d'inscription (utilise useInscription)
-│   ├── FooterAcceuil.vue     # Pied de page accueil
-│   ├── FooterInscription.vue # Pied de page inscription
-│   ├── ModalAccueil.vue      # Modale d'accueil (connexion/inscription)
-│   └── ModalInscription.vue  # Modale de confirmation d'inscription
+│   ├── BaseModal.vue           # Composant modal réutilisable (styles partagés)
+│   ├── HeaderAccueil.vue       # En-tête page accueil
+│   ├── HeaderInscription.vue   # En-tête page inscription
+│   ├── MainAcceuil.vue         # Contenu principal accueil
+│   ├── MainInscription.vue     # Formulaire d'inscription (utilise useInscription)
+│   ├── FooterAcceuil.vue       # Pied de page accueil
+│   ├── FooterInscription.vue   # Pied de page inscription
+│   ├── ModalAccueil.vue        # Modale d'accueil (utilise BaseModal)
+│   └── ModalInscription.vue    # Modale de confirmation d'inscription (utilise BaseModal)
 ├── composables/
 │   └── useInscription.js     # Logique réutilisable du formulaire d'inscription
 ├── constants/
@@ -58,6 +59,8 @@ src/
 - ✅ **Objet réactif `form`** : Remplacement des multiples `ref` par un seul `reactive`
 - ✅ **Réinitialisation d'arme** : Quand la classe change, l'arme est automatiquement réinitialisée
 - ✅ **Gestion du localStorage** : Sauvegarde les données du formulaire localement
+- ✅ **Composant `BaseModal`** : Styles et structure modale partagés pour éviter la duplication
+- ✅ **Protection textarea** : Tronquage automatique des mots trop longs (>30 caractères)
 
 ## 🚀 Démarrage Rapide
 

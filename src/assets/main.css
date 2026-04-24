@@ -10,6 +10,9 @@
     box-sizing: border-box;
 }
 
+/* ======= STYLE GÉNÉRAL DU SITE ======= */
+
+/* Style de base pour le corps du site, avec une image de fond et une police spécifique */
 html, body, #app {
     min-height: 100%;
     width: 100%;
@@ -24,6 +27,20 @@ html, body, #app {
     background-color: currentcolor;
 }
 
+/* Titres h1 */
+h1 {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #663399;
+    padding: 10px;
+}
+
+/* Conteneur principal de chaque page, avec un fond semi-transparent et une mise en page centrée */
+main {
+    flex: 1;
+}
+
+/* Wrapper pour le contenu de chaque page, avec un fond semi-transparent et une mise en page centrée */
 .page-wrapper {
     min-height: 100vh;
     display: flex;
@@ -36,18 +53,6 @@ html, body, #app {
     opacity: 0.95;
     border-radius: 20px;
     box-shadow: 0 0 20px rgba(0,0,0,0.12);
-}
-
-main {
-    flex: 1;
-}
-
-/* Titres h1 */
-h1 {
-    font-size: 2.5em;
-    font-weight: bold;
-    color: #663399;
-    padding: 10px;
 }
 
 /* liens et boutons */
@@ -63,20 +68,4 @@ h1 {
     border: none;
     cursor: pointer;
     margin: 5px;
-}
-
-/* Boutons avec des effets */
-.btn-retour:hover {
-    background-color: #042052; /* Bleu plus foncé au survol */
-    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
-}
-
-.submitBtn:hover {
-    background-color: #371f63; /* Violet plus foncé au survol */
-    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
-}
-
-.btn-aventure:hover {
-    background-color: #371f63; /* Violet plus foncé au survol */
-    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
 }
