@@ -164,7 +164,18 @@ npm run preview
 
 ## 📝 Licence
 
-À définir
+MIT License - Voir le fichier [LICENSE](LICENSE) pour plus de détails.
+
+### Pourquoi MIT ?
+La licence MIT est une licence open source permissive qui permet :
+- ✅ Utilisation commerciale du code
+- ✅ Modification et distribution
+- ✅ Utilisation privée
+- ⚠️ Obligation de conserver l'attribution originale
+
+Elle est idéale pour les projets open source qui veulent maximiser la compatibilité et l'adoption.
+
+Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code, même commercialement, tant que le copyright original et la licence sont conservés. C'est une licence très permissive qui encourage le partage et la collaboration.
 
 ## 👨‍💻 Auteur
 
