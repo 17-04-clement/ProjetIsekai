@@ -1,0 +1,41 @@
+<script setup>
+
+const props = defineProps({
+  title: {
+    type: String,
+    default: '',
+  },
+  intro: {
+    type: String,
+    default: '',
+  }
+});
+
+</script>
+
+<template>
+
+    <!-- Header par défaut -->
+    <header>
+
+        <h1>{{ title }}</h1>
+
+        <p v-if="intro" class="header-intro">{{ intro }}</p>
+
+        <slot />
+        
+    </header>
+
+</template>
+
+<style scoped>
+
+.header-intro {
+  font-style: italic;
+}
+
+header {
+  text-align: center;
+}
+
+</style>

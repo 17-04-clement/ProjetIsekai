@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import About from '../views/About.vue'
 import Accueil from '../views/Accueil.vue'
 import Inscription from '../views/Inscription.vue'
+import Profile from '../views/Profile.vue'
 
 const routes = [
   {
@@ -19,6 +20,11 @@ const routes = [
     path: '/inscription',
     name: 'inscription',
     component: Inscription
+  },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: Profile
   }
 ]
 

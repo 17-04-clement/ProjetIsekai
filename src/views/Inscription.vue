@@ -1,8 +1,8 @@
 <script setup>
 
-import HeaderInscription from '@/components/HeaderInscription.vue';
+import HeaderDefault from '@/components/HeaderDefault.vue';
 import MainInscription from '@/components/MainInscription.vue';
-import FooterInscription from '@/components/FooterInscription.vue';
+import DefaultFooter from '@/components/DefaultFooter.vue';
 
 import { useHead } from '@vueuse/head';
 
@@ -26,13 +26,16 @@ useHead({
     <!-- Page wrapper -->
     <div class="page-wrapper">
 
-        <!-- Le contenu de la page (header, main, footer et la modal de connexion ou d'inscription) -->
+        <!-- Le contenu de la page (header, main, footer) -->
 
-        <HeaderInscription />
+        <HeaderDefault title="🌌 Portail d'inscription 🌌" intro="Bienvenue, futur héros !">
+          <p class="phraseIntro">⚠️ Ce formulaire est une étape cruciale pour rejoindre l’Isekai. Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique ! ⚠️</p>
+          <p class="phraseIntro">Merci de votre (future) bravoure !</p>
+        </HeaderDefault>
 
         <MainInscription />
 
-        <FooterInscription />
+        <DefaultFooter />
 
     </div>
 

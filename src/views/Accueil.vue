@@ -1,8 +1,8 @@
 <script setup>
 
-import HeaderAccueil from '@/components/HeaderAccueil.vue';
-import FooterAcceuil from '@/components/FooterAcceuil.vue';
+import HeaderDefault from '@/components/HeaderDefault.vue';
 import MainAcceuil from '@/components/MainAcceuil.vue';
+import DefaultFooter from '@/components/DefaultFooter.vue';
 
 import { useHead } from '@vueuse/head';
 
@@ -25,13 +25,14 @@ useHead({
 
     <!-- Page wrapper -->
     <div class="page-wrapper">
-        <!-- Le contenu de la page (header, main, footer et la modal de connexion ou d'inscription) -->
 
-        <HeaderAccueil/>
+        <!-- Le contenu de la page (header, main, footer) -->
+
+        <HeaderDefault title="🌌 Portail Isekai 🌌" intro="Entrez dans un nouveau monde... si vous osez."/>
 
         <MainAcceuil/>
 
-        <FooterAcceuil/>
+        <DefaultFooter :showHomeButton="false"/>
 
     </div>
     

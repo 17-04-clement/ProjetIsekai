@@ -45,6 +45,7 @@ if (newVal) loadData();
         <p>Voici un résumé de vos informations :</p>
 
         <div class="resume-infos">
+
             <!-- Affichage personnalisé pour Nom et Prénom -->
             <p>
                 <strong class="titleResume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
@@ -52,15 +53,18 @@ if (newVal) loadData();
 
             <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
             <template v-for="(value, key) in formData" :key="key">
+
                 <p v-if="key !== 'nom' && key !== 'prenom'">
                     <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
                 </p>
+                
             </template>
+
         </div>
 
         <p>Prêt pour votre aventure dans l'Isekai ?</p>
 
-        <button class="btn-aventure">✅ Confirmer</button> <!-- En attendant de faire une page de bienvenue, ce bouton ne fait rien pour le moment -->
+        <router-link to="/profile" class="btn-aventure">✅ Confirmer</router-link>
 
     </BaseModal>
 
