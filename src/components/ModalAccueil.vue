@@ -17,7 +17,7 @@ defineEmits(['close']);
         <p>Êtes-vous déjà un aventurier aguerri ou un nouveau voyageur ?</p>
 
         <div>
-            <router-link to="/" class="btn-aventure">Oui je suis un aventurier aguerri !!!</router-link> <!-- En attendant de faire une page de connexion, ce bouton ne fait rien pour le moment -->
+            <router-link to="/connexion" class="btn-aventure">Oui je suis un aventurier aguerri !!!</router-link> <!-- En attendant de faire une page de connexion, ce bouton ne fait rien pour le moment -->
 
             <router-link to="/inscription" class="btn-aventure">Non, je suis un nouveau voyageur !</router-link>
         </div>

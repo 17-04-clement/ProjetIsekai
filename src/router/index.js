@@ -4,6 +4,7 @@ import About from '../views/About.vue'
 import Accueil from '../views/Accueil.vue'
 import Inscription from '../views/Inscription.vue'
 import Profile from '../views/Profile.vue'
+import Connexion from '@/views/Connexion.vue'
 
 const routes = [
   {
@@ -25,6 +26,11 @@ const routes = [
     path: '/profile',
     name: 'profile',
     component: Profile
+  },
+  {
+    path: '/connexion',
+    name: 'connexion',
+    component: Connexion
   }
 ]
 

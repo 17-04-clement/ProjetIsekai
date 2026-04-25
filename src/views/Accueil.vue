@@ -1,6 +1,6 @@
 <script setup>
 
-import HeaderDefault from '@/components/HeaderDefault.vue';
+import HeaderDefault from '@/components/DefaultHeader.vue';
 import MainAcceuil from '@/components/MainAcceuil.vue';
 import DefaultFooter from '@/components/DefaultFooter.vue';
 

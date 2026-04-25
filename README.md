@@ -27,17 +27,16 @@ src/
 │   └── main.css              # Styles globaux
 ├── components/
 │   ├── BaseModal.vue           # Composant modal réutilisable (styles partagés)
-│   ├── HeaderDefault.vue       # Header réutilisable avec props/slots
-│   ├── HeaderProfile.vue       # En-tête page profile (obsolète - à supprimer)
+│   ├── DefaultHeader.vue       # Header réutilisable avec props/slots
+│   ├── DefaultFooter.vue       # Footer réutilisable avec prop showHomeButton
 │   ├── MainAcceuil.vue         # Contenu principal accueil
+│   ├── MainConnexion.vue       # Contenu principal de connexion
 │   ├── MainInscription.vue     # Formulaire d'inscription (utilise useInscription)
 │   ├── MainProfile.vue         # Affichage du profil utilisateur
-│   ├── DefaultFooter.vue       # Footer réutilisable avec prop showHomeButton
-│   ├── FooterAcceuil.vue       # Pied de page accueil (obsolète - à supprimer)
-│   ├── FooterInscription.vue   # Pied de page inscription (obsolète - à supprimer)
 │   ├── ModalAccueil.vue        # Modale d'accueil (utilise BaseModal)
 │   └── ModalInscription.vue    # Modale de confirmation d'inscription (utilise BaseModal)
 ├── composables/
+    ├── useConnexion.js       # Logique réutilisable du formulaire de connexion
 │   └── useInscription.js     # Logique réutilisable du formulaire d'inscription
 ├── constants/
 │   └── isekaiGame.js         # Données du jeu (classes, armes, emojis)
@@ -49,24 +48,27 @@ src/
 │   ├── Accueil.vue           # Page d'accueil
 │   ├── Inscription.vue       # Page d'inscription
 │   ├── Profile.vue           # Page de profil utilisateur
+    ├── Connexion.vue         # Page de connextion
 │   └── About.vue             # Page à propos (en développement)
 ├── App.vue                   # Composant racine
-└── main.js                   # Point d'entrée
+└── main.js                   # Point d'entrée de l'application
 ```
 
 ## 🎯 Améliorations Appliquées
 
 ### Refactorisation Récente
-- ✅ **Composable `useInscription`** : Logique du formulaire isolée et réutilisable
+- ✅ **Composable `useConnexion`** : Logique du formulaire de connexion isolée et réutilisable
+- ✅ **Composable `useInscription`** : Logique du formulaire inscription isolée et réutilisable
 - ✅ **Séparation des constantes** : Données métier dans `constants/isekaiGame.js`
 - ✅ **Objet réactif `form`** : Remplacement des multiples `ref` par un seul `reactive`
 - ✅ **Réinitialisation d'arme** : Quand la classe change, l'arme est automatiquement réinitialisée
 - ✅ **Gestion du localStorage** : Sauvegarde les données du formulaire localement
 - ✅ **Composant `BaseModal`** : Styles et structure modale partagés pour éviter la duplication
 - ✅ **Protection textarea** : Tronquage automatique des mots trop longs (>30 caractères)
-- ✅ **Header réutilisable** : `HeaderDefault` avec props/slots pour personnalisation
+- ✅ **Header réutilisable** : `DefaultHeader` avec props/slots pour personnalisation
 - ✅ **Footer réutilisable** : `DefaultFooter` avec prop `showHomeButton` conditionnel
 - ✅ **Page Profile** : Affichage de la carte de guilde avec données sauvegardées
+- ✅ **Page Connexion** : Affichage de la page de connexion
 
 ## 🚀 Démarrage Rapide
 
@@ -105,6 +107,7 @@ npm run preview
 | `/` | Page d'accueil avec introduction |
 | `/inscription` | Formulaire d'inscription personnage |
 | `/profile` | Profil utilisateur avec carte de guilde |
+| `/connexion` | Formulaire de connexion du personnage |
 | `/about` | Page à propos (en développement) |
 
 ## 🎮 Système de Jeu
@@ -130,10 +133,10 @@ npm run preview
 - ✅ Modale de confirmation avec résumé des données
 - ✅ Page profil avec carte de guilde personnalisée
 - ✅ Métadonnées SEO et Open Graph
-- ✅ Composants réutilisables (BaseModal, HeaderDefault, DefaultFooter)
+- ✅ Composants réutilisables (BaseModal, DefaultHeader, DefaultFooter)
+- ✅ Page de connexion qui fonctionne pour l'instant avec un utilisateur (en développement pour plusieurs...)
 
 ### À Venir
-- 🔜 Page connexion
 - 🔜 Page à propos avec univers
 - 🔜 Backend API (authentification, sauvegarde persistante)
 - 🔜 Dashboard utilisateur
@@ -143,7 +146,7 @@ npm run preview
 
 ### Composants Réutilisables
 - **`BaseModal`** : Structure de base pour toutes les modales avec styles partagés
-- **`HeaderDefault`** : Header configurable via props (`title`, `intro`) et slot pour contenu personnalisé
+- **`DefaultHeader`** : Header configurable via props (`title`, `intro`) et slot pour contenu personnalisé
 - **`DefaultFooter`** : Footer partagé avec prop `showHomeButton` pour masquer le bouton de retour
 
 ### Pattern de Conception
@@ -154,9 +157,9 @@ npm run preview
 ### Exemple d'Utilisation
 ```vue
 <!-- Header personnalisé -->
-<HeaderDefault title="🌌 Mon Titre" intro="Mon introduction">
+<DefaultHeader title="🌌 Mon Titre" intro="Mon introduction">
   <p>Contenu supplémentaire dans le slot</p>
-</HeaderDefault>
+</DefaultHeader>
 
 <!-- Footer conditionnel -->
 <DefaultFooter :showHomeButton="false" />
@@ -179,5 +182,5 @@ Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code
 
 ## 👨‍💻 Auteur
 
-ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3
+Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3
 

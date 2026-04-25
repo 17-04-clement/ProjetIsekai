@@ -54,7 +54,7 @@ if (newVal) loadData();
             <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
             <template v-for="(value, key) in formData" :key="key">
 
-                <p v-if="key !== 'nom' && key !== 'prenom'">
+                <p v-if="key !== 'nom' && key !== 'prenom' && key !== 'motdepasse'">
                     <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
                 </p>
                 
