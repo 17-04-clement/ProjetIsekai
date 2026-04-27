@@ -2,6 +2,9 @@
 
 import { formatKey, getLabel } from '@/utils/helpers.js';
 import { reactive, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const formData = reactive({
     nom: "",
@@ -15,9 +18,11 @@ const formData = reactive({
 });
 
 onMounted(() => {
-    const savedForm = localStorage.getItem("myForm");
-    if (savedForm) {
-        Object.assign(formData, JSON.parse(savedForm));
+    const savedUser = localStorage.getItem("utilisateurConnecte");
+    if (savedUser) {
+        Object.assign(formData, JSON.parse(savedUser));
+    } else {
+        router.push('/connexion');
     }
 });
 

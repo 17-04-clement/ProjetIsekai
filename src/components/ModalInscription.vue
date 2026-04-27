@@ -2,39 +2,34 @@
 
 import BaseModal from '@/components/BaseModal.vue';
 import { formatKey, getLabel } from '@/utils/helpers.js';
-import { onMounted, reactive, watch } from 'vue';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
-const formData = reactive({
-    nom: "",
-    prenom: "",
-    adresse_magique: "",
-    sexe: "",
-    age: "",
-    arme: "",
-    classe: "",
-    histoire: "",
-});
+const router = useRouter();
 
 const props = defineProps({
-    visible: Boolean
+    visible: Boolean,
+    formData : {
+        type: Object,
+        required: true,
+    },
+    onConfirm: {
+        type: Function,
+        required: true,
+    }
 });
+
+const formData = computed(() => props.formData)
 
 const emit = defineEmits(['close']);
 
-const loadData = () => {
-const savedForm = localStorage.getItem("myForm");
-if (savedForm) {
-    Object.assign(formData, JSON.parse(savedForm));
-}
+
+const handleConfirm = () => {
+    props.onConfirm();
+    emit('close')
+    router.push('/profile');
 };
 
-// Charge au montage
-onMounted(loadData);
-
-// Re-charge quand la modale devient visible
-watch(() => props.visible, (newVal) => {
-if (newVal) loadData();
-});
 
 </script>
 
@@ -64,7 +59,7 @@ if (newVal) loadData();
 
         <p>Prêt pour votre aventure dans l'Isekai ?</p>
 
-        <router-link to="/profile" class="btn-aventure">✅ Confirmer</router-link>
+        <button @click="handleConfirm" class="btn-aventure">✅ Confirmer</button>
 
     </BaseModal>
 

@@ -1,12 +1,12 @@
 <script setup>
 
 defineProps({
-  visible: Boolean,
-  title: String,
-  closeLabel: {
-    type: String,
-    default: 'Fermer'
-  }
+    visible: Boolean,
+    title: String,
+    closeLabel: {
+        type: String,
+        default: 'Fermer'
+    }
 });
 
 defineEmits(['close']);

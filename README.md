@@ -134,7 +134,7 @@ npm run preview
 - ✅ Page profil avec carte de guilde personnalisée
 - ✅ Métadonnées SEO et Open Graph
 - ✅ Composants réutilisables (BaseModal, DefaultHeader, DefaultFooter)
-- ✅ Page de connexion qui fonctionne pour l'instant avec un utilisateur (en développement pour plusieurs...)
+- ✅ Page de connexion valide (en plusieurs utilisateur)
 
 ### À Venir
 - 🔜 Page à propos avec univers

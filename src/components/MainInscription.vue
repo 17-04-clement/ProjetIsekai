@@ -5,7 +5,7 @@ import { useInscription } from '@/composables/useInscription.js';
 import { ref } from 'vue';
 
 const formRef = ref(null);
-const { form, showModalInscription, armesDisponibles, handleSubmit, handleHistoryInput, error_message } = useInscription(formRef);
+const { form, showModalInscription, armesDisponibles, error_message, handleSubmit, handleHistoryInput, saveLocalStorage, clearErrorMessage } = useInscription(formRef);
 
 </script>
 
@@ -36,19 +36,19 @@ const { form, showModalInscription, armesDisponibles, handleSubmit, handleHistor
                     <div class="email">
                         <!-- Email -->
                         <label class="required" for="email">Adresse magique :</label>
-                        <input v-model="form.email" class="inputform" type="email" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
+                        <input v-model="form.email" class="inputform" type="email" @input="clearErrorMessage" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
                     </div>
 
                     <div class="motdepasse">
                         <!-- Mot de passe -->
                         <label class="required" for="motdepasse">Mot de passe :</label>
-                        <input v-model="form.motdepasse" class="inputform" type="password" maxlength="100" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
+                        <input v-model="form.motdepasse" class="inputform" type="password" @input="clearErrorMessage" maxlength="100" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
                     </div>
 
                     <div class="confirm-motdepasse">
                         <!-- Confirmation mot de passe -->
                         <label class="required" for="confirm-motdepasse">Confirmer mot de passe :</label>
-                        <input v-model="form.confirmMotdepasse" class="inputform" type="password" maxlength="100" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
+                        <input v-model="form.confirmMotdepasse" class="inputform" type="password" @input="clearErrorMessage" maxlength="100" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
                     </div>
 
                     <div class="sexe">
@@ -118,7 +118,7 @@ const { form, showModalInscription, armesDisponibles, handleSubmit, handleHistor
 
     </main>
 
-    <ModalInscription :visible="showModalInscription" @close="showModalInscription = false"/>
+    <ModalInscription :visible="showModalInscription" :formData="form" :onConfirm="saveLocalStorage" @close="showModalInscription = false"/>
 
 </template>
 

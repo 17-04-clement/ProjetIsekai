@@ -19,6 +19,8 @@ defineProps({
             <router-link to="/" class="btn-retour">🏠 Retour à l'accueil</router-link>
         </div>
 
+        <slot />
+
         <p>&copy; 2025 Isekai Portal - Tous droits réservés - Auteur Magniez Clément</p>
 
     </footer>

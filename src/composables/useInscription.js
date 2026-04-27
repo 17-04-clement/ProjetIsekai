@@ -48,21 +48,38 @@ export function useInscription(formRef) {
         }
     }
 
+    function ajouterUtilisateurToLocalStorage(nouvelUtilisateur) {
+        const utilisateursInscrit = JSON.parse(localStorage.getItem("utilisateursInscrit")) || [];
+        utilisateursInscrit.push(nouvelUtilisateur);
+        localStorage.setItem("utilisateursInscrit", JSON.stringify(utilisateursInscrit));
+    }
+
+    function utilisateurExiste(email) {
+        const utilisateursInscrit = JSON.parse(localStorage.getItem("utilisateursInscrit")) || [];
+        return utilisateursInscrit.some((utilisateur) => utilisateur.adresse_magique === email);
+    }
+
+    function isEmailValid(email){
+        const regex = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+        return regex.test(email);
+    }
+
     function saveLocalStorage() {
 
-        const dataToSave = {
+        const newUserToSave = {
             nom: form.nom,
             prenom: form.prenom,
             adresse_magique: form.email,
-            motdepasse: form.motdepasse,
+            motdepasse: btoa(form.motdepasse),
             sexe: form.sexe,
             age: form.age,
             arme: form.arme,
             classe: form.classe,
             histoire: form.histoire,
         };
-    
-        localStorage.setItem("myForm", JSON.stringify(dataToSave));
+
+        ajouterUtilisateurToLocalStorage(newUserToSave);
+        localStorage.setItem("utilisateurConnecte", JSON.stringify(newUserToSave));
     }
 
     const handleSubmit = () => {
@@ -77,8 +94,21 @@ export function useInscription(formRef) {
             return;
         }
 
-        saveLocalStorage();
-        showModalInscription.value = true; 
+        if (!isEmailValid(form.email)){
+            error_message.value = "L'email est invalide."
+            return;
+        }
+
+        if (utilisateurExiste(form.email)) {
+            error_message.value = "Cette adresse e-mail est déjà utilisée.";
+            return;
+        }
+
+        showModalInscription.value = true;
+    };
+
+    function clearErrorMessage(){
+        error_message.value = '';
     };
 
     function resetForm() {
@@ -103,6 +133,7 @@ export function useInscription(formRef) {
         handleSubmit,
         handleHistoryInput,
         saveLocalStorage,
+        clearErrorMessage,
         resetForm,
     }
-}
+};

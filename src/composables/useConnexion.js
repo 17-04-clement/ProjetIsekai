@@ -15,31 +15,29 @@ export function useConnexion(formRef) {
     const handleLogin = () => {
 
         if (!formRef.value.checkValidity()) {
-            //formRef.value.reportValidity();
+            formRef.value.reportValidity();
             return;
         }
 
-        let cachedUser = null;
+        const utilisateursInscrit = JSON.parse(localStorage.getItem("utilisateursInscrit")) || [];
+        const user = utilisateursInscrit.find((utilisateur) => utilisateur.adresse_magique === form.email);
 
-        const loadUser = () => {
-            if (!cachedUser) {
-                const storedData = localStorage.getItem("myForm");
-                cachedUser = storedData ? JSON.parse(storedData) : null;
-            }
-            return cachedUser;
-        };
-
-        const data = loadUser();
-
-        if (data) {
-            const { adresse_magique, motdepasse } = data;
-
-            if (form.email === adresse_magique && form.motdepasse === motdepasse) {
-                router.push('/profile');
-            } else {
-                error_message.value = 'Email ou mot de passe incorrect.';
-            }
+        if (!user) {
+            error_message.value = 'Email ou mot de passe incorrect.';
+            return;
         }
+
+        if (user.motdepasse !== btoa(form.motdepasse)) {
+            error_message.value = 'Email ou mot de passe incorrect.';
+            return;
+        }
+
+        localStorage.setItem('utilisateurConnecte', JSON.stringify(user));
+        router.push('/profile');
+    };
+
+    function clearErrorMessage(){
+        error_message.value = '';
     };
 
     function resetForm() {
@@ -50,8 +48,9 @@ export function useConnexion(formRef) {
     return {
         form,
         formRef,
+        error_message,
         handleLogin,
         resetForm,
-        error_message
+        clearErrorMessage
     };
 }

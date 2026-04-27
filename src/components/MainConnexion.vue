@@ -4,7 +4,7 @@ import { useConnexion } from '@/composables/useConnexion.js';
 import { ref } from 'vue';
 
 const formRef = ref(null);
-const { form, handleLogin, error_message } = useConnexion(formRef);
+const { form, error_message, handleLogin, clearErrorMessage } = useConnexion(formRef);
 
 </script>
 
@@ -21,11 +21,11 @@ const { form, handleLogin, error_message } = useConnexion(formRef);
                 <div class="connexion-container">
                     <!-- Champ pour l'adresse e-mail -->
                     <label class="required" for="emailConnexion">Adresse e-mail :</label>
-                    <input v-model="form.email" class="inputform" type="email" id="emailConnexion" name="email" required autocomplete="current-email">
+                    <input v-model="form.email" class="inputform" type="email" @input="clearErrorMessage" maxlength="75" id="emailConnexion" name="email" required autocomplete="current-email">
 
                     <!-- Champ pour le mot de passe -->
                     <label class="required" for="motdepasseConnexion">Mot de passe :</label>
-                    <input v-model="form.motdepasse" class="inputform" type="password" id="motdepasseConnexion" name="password" required autocomplete="current-password">
+                    <input v-model="form.motdepasse" class="inputform" type="password" @input="clearErrorMessage" maxlength="100" id="motdepasseConnexion" name="password" required autocomplete="current-password">
                     <!-- Affichage du message d'erreur en cas de problème de connexion -->
                     <p v-if="error_message" class="error-message"> {{ error_message }} </p>
 
