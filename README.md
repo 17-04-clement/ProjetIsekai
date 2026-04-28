@@ -1,6 +1,6 @@
 # 🚪 ProjetIsekai
 
-Un portail interactif vers un univers Isekai ! Un projet Vue 3 + Vite en cours de développement, construit à partir d'une traduction et refactorisation d'un projet HTML/CSS/JS original.
+Un portail interactif vers un univers Isekai ! Un projet Vue 3 + Vite en cours de développement, construit à partir d'une traduction et refactorisation d'un projet HTML/CSS/JS original. Avec à la suite un développement du backend qui est aussi lui en cours de développement...
 
 ## 📖 Description
 
@@ -18,40 +18,69 @@ L'univers propose 9 classes jouables (Guerrier, Tank, Archer, Mage, Voleur, Invo
 - **Routage** : Vue Router 5
 - **Gestion des métadonnées** : @vueuse/head
 - **Node** : ^20.19.0 || >=22.12.0
+- **npm** : 11.12.1
+- **Backend depencies**: Express, nodemon, dotenv, mysql2
+- **BDD** : MySQL
 
-## 📁 Architecture du Projet
+## 📁 Architecture du Projet Isekai (Frontend + Backend)
 
 ```
-src/
-├── assets/
-│   └── main.css              # Styles globaux
-├── components/
-│   ├── BaseModal.vue           # Composant modal réutilisable (styles partagés)
-│   ├── DefaultHeader.vue       # Header réutilisable avec props/slots
-│   ├── DefaultFooter.vue       # Footer réutilisable avec prop showHomeButton
-│   ├── MainAcceuil.vue         # Contenu principal accueil
-│   ├── MainConnexion.vue       # Contenu principal de connexion
-│   ├── MainInscription.vue     # Formulaire d'inscription (utilise useInscription)
-│   ├── MainProfile.vue         # Affichage du profil utilisateur
-│   ├── ModalAccueil.vue        # Modale d'accueil (utilise BaseModal)
-│   └── ModalInscription.vue    # Modale de confirmation d'inscription (utilise BaseModal)
-├── composables/
-    ├── useConnexion.js       # Logique réutilisable du formulaire de connexion
-│   └── useInscription.js     # Logique réutilisable du formulaire d'inscription
-├── constants/
-│   └── isekaiGame.js         # Données du jeu (classes, armes, emojis)
-├── router/
-│   └── index.js              # Configuration du routeur
-├── utils/
-│   └── helpers.js            # Fonctions utilitaires (formatage, etc.)
-├── views/
-│   ├── Accueil.vue           # Page d'accueil
-│   ├── Inscription.vue       # Page d'inscription
-│   ├── Profile.vue           # Page de profil utilisateur
-    ├── Connexion.vue         # Page de connextion
-│   └── About.vue             # Page à propos (en développement)
-├── App.vue                   # Composant racine
-└── main.js                   # Point d'entrée de l'application
+ProjetIsekai/
+├── backend/                                # Dossier BACKEND
+│   ├── src/
+│   │   ├── config/                         
+│   │   │   └── db.js                       # Fichier JS de configuration de la BDD
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── app.js                          # Fichier JS (l'app du backend)
+│   ├── .env                                # Variable d'environnement du projet (BDD + PORT + ...) (pas dans ce git...)
+│   ├── package-lock.json                   # fichier de package(lock) (NodeJS/npm)
+│   ├── package.json                        # fichier de package (NodeJS/npm)
+│   └── server.js                           # Serveur JS du backend (Port + appelle de l'app.js + ...)
+├── frontend/                               # Dossier FRONTEND (UI)                  
+│   ├── public/
+│   │   ├── icones/...                      # Icones du site
+│   │   └── images/...                      # Images du site
+│   ├── src/
+│   │   ├── assets/
+│   │   │   └── main.css                    # Styles globaux
+│   │   ├── components/
+│   │   │   ├── BaseModal.vue               # Composant modal réutilisable (styles partagés)
+│   │   │   ├── DefaultHeader.vue           # Header réutilisable avec props/slots
+│   │   │   ├── DefaultFooter.vue           # Footer réutilisable avec prop showHomeButton
+│   │   │   ├── MainAcceuil.vue             # Contenu principal accueil
+│   │   │   ├── MainConnexion.vue           # Contenu principal de connexion
+│   │   │   ├── MainInscription.vue         # Formulaire d'inscription (utilise useInscription)
+│   │   │   ├── MainProfile.vue             # Affichage du profil utilisateur
+│   │   │   ├── ModalAccueil.vue            # Modale d'accueil (utilise BaseModal)
+│   │   │   └── ModalInscription.vue        # Modale de confirmation d'inscription (utilise BaseModal)
+│   │   ├── composables/
+│   │   │   ├── useConnexion.js             # Logique réutilisable du formulaire de connexion
+│   │   │   └── useInscription.js           # Logique réutilisable du formulaire d'inscription
+│   │   ├── constants/
+│   │   │   └── isekaiGame.js               # Données du jeu (classes, armes, emojis)
+│   │   ├── router/
+│   │   │   └── index.js                    # Configuration du routeur
+│   │   ├── utils/
+│   │   │   └── helpers.js                  # Fonctions utilitaires (formatage, etc.)
+│   │   ├── views/
+│   │   │   ├── Accueil.vue                 # Page d'accueil
+│   │   │   ├── Inscription.vue             # Page d'inscription
+│   │   │   ├── Profile.vue                 # Page de profil utilisateur
+│   │   │   ├── Connexion.vue               # Page de connextion
+│   │   │   └── About.vue                   # Page à propos (en développement)
+│   │   ├── App.vue                         # Composant racine                             
+│   │   └── main.js                         # Point d'entrée de l'application
+│   ├── jsconfig.json                       # fichier js de configuration (VueJS)
+│   ├── package-lock.json                   # fichier de package-lock (VueJS)
+│   ├── package.json                        # fichier de package (VueJS)
+│   ├── vite.config.js                      # fichier vite de VueJS
+|   └── index.html                          # fichier d'entré HTML de VueJS
+├── .gitignore                              # La liste des fichiers ignoré par Git
+├── LICENSE                                 # Fichier de LICENSE (MIT)
+└── README.md                               # README.md du projet (ce fichier...)
 ```
 
 ## 🎯 Améliorations Appliquées
@@ -69,46 +98,57 @@ src/
 - ✅ **Footer réutilisable** : `DefaultFooter` avec prop `showHomeButton` conditionnel
 - ✅ **Page Profile** : Affichage de la carte de guilde avec données sauvegardées
 - ✅ **Page Connexion** : Affichage de la page de connexion
+- ✅ **DOSSIER BACKEND && BDD** : Création basique et en cours... du serveur backend et de la BDD
 
 ## 🚀 Démarrage Rapide
 
 ### Pré-requis
 - Node.js >= 20.19.0 ou >= 22.12.0
 - npm
+- MySQL
 
-### Installation
+### Installation du FRONTEND : (dans le dossier frontend...)
 
 ```sh
 npm install
 ```
 
-### Développement (avec hot reload)
+### Lancement du frontend
 
 ```sh
 npm run dev
 ```
 
-### Build pour production
+### Installation du BACKEND :
 
 ```sh
-npm run build
+npm install
 ```
 
-### Aperçu du build
+### Lancement du backend
 
 ```sh
-npm run preview
+npm run start-dev
 ```
 
-## 📋 Routes
+## 📋 Routes du FRONTEND
 
-| Route | Description |
-|-------|-------------|
-| `/` | Page d'accueil avec introduction |
-| `/inscription` | Formulaire d'inscription personnage |
-| `/profile` | Profil utilisateur avec carte de guilde |
-| `/connexion` | Formulaire de connexion du personnage |
-| `/about` | Page à propos (en développement) |
+| Route          | Description                             |
+|----------------|-----------------------------------------|
+| `/`            | Page d'accueil avec introduction        |
+| `/inscription` | Formulaire d'inscription personnage     |
+| `/profile`     | Profil utilisateur avec carte de guilde |
+| `/connexion`   | Formulaire de connexion du personnage   |
+| `/about`       | Page à propos (en développement)        |
+
+## 📋 Routes du Backend (API) (En développement)
+
+| Route       | Description                        |
+|-------------|------------------------------------|
+│ `/`         │ Route du Home pour le test         │
+| `/api/`     | Route créer pour le test...        |
+| `/api/users`| Route de la liste des utilisateurs |
+
 
 ## 🎮 Système de Jeu
 
@@ -138,32 +178,16 @@ npm run preview
 
 ### À Venir
 - 🔜 Page à propos avec univers
-- 🔜 Backend API (authentification, sauvegarde persistante)
+- 🔜 Backend API (authentification, sauvegarde persistante) (en cours...)
 - 🔜 Dashboard utilisateur
 - 🔜 Système de jeu approfondi
 
 ## 🏗️ Architecture des Composants
 
-### Composants Réutilisables
+### Composants Réutilisables du FRONTEND :
 - **`BaseModal`** : Structure de base pour toutes les modales avec styles partagés
 - **`DefaultHeader`** : Header configurable via props (`title`, `intro`) et slot pour contenu personnalisé
 - **`DefaultFooter`** : Footer partagé avec prop `showHomeButton` pour masquer le bouton de retour
-
-### Pattern de Conception
-- **Props** : Pour les données simples (titres, booléens)
-- **Slots** : Pour le contenu HTML personnalisé
-- **Emits** : Pour la communication parent-enfant (modales)
-
-### Exemple d'Utilisation
-```vue
-<!-- Header personnalisé -->
-<DefaultHeader title="🌌 Mon Titre" intro="Mon introduction">
-  <p>Contenu supplémentaire dans le slot</p>
-</DefaultHeader>
-
-<!-- Footer conditionnel -->
-<DefaultFooter :showHomeButton="false" />
-```
 
 ## 📝 Licence
 
@@ -177,10 +201,8 @@ La licence MIT est une licence open source permissive qui permet :
 - ⚠️ Obligation de conserver l'attribution originale
 
 Elle est idéale pour les projets open source qui veulent maximiser la compatibilité et l'adoption.
-
 Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code, même commercialement, tant que le copyright original et la licence sont conservés. C'est une licence très permissive qui encourage le partage et la collaboration.
 
 ## 👨‍💻 Auteur
 
-Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3
-
+Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3 (frontend) + développement d'un backend (API, BDD, logique...)

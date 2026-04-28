@@ -1,38 +1,46 @@
-# Logs
-logs
+# =========================
+# 🔥 GLOBAL
+# =========================
+node_modules/
+dist/
+build/
+out/
+coverage/
+
+# logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
+# env files
+.env
+.env.local
+.env.*.local
+
+# OS files
 .DS_Store
-dist
-dist-ssr
-coverage
-*.local
+Thumbs.db
 
-# Editor directories and files
-.vscode/*
-.idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# IDE
+.vscode/
+.idea/
 
-*.tsbuildinfo
+# =========================
+# 🟦 BACKEND (Node / Express / Nest)
+# =========================
+backend/node_modules/
+backend/dist/
+backend/build/
+backend/.env
+backend/logs/
 
-.eslintcache
-
-# Cypress
-/cypress/videos/
-/cypress/screenshots/
-
-# Vitest
-__screenshots__/
-
-# Vite
-*.timestamp-*-*.mjs
+# =========================
+# 🟩 FRONTEND (React / Vite / Next)
+# =========================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.next/
+frontend/out/
