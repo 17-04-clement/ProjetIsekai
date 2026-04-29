@@ -1,13 +1,17 @@
 # 🚪 ProjetIsekai
 
-Un portail interactif vers un univers Isekai ! Un projet Vue 3 + Vite en cours de développement, construit à partir d'une traduction et refactorisation d'un projet HTML/CSS/JS original. Avec à la suite un développement du backend qui est aussi lui en cours de développement...
+Ce projet veut et se doit de plonger les utilisateurs qui s'inscrivent ou se connecte dans un monde animé que l'on appelle : un Isekai ! (qui plus tard pourrait être continue en un jeu...)
+Ce projet contient un frontend qui est projet Vue 3 (+ Vite) en cours de développement (construit à partir d'une traduction et refactorisation d'un projet personnel HTML/CSS/JS original effectué par mes soins pendant ma licenceinformatique). Et aussi ce projet contient un backend en NodeJS (+ Express) qui est lui aussi en cours de développement...
 
 ## 📖 Description
 
-**ProjetIsekai** est une application web immersive permettant aux utilisateurs de :
+**ProjetIsekai** est une site web immersive permettant aux utilisateurs de :
 - Découvrir l'univers de l'Isekai via une page d'accueil
-- S'inscrire et créer leur propre personnage (nom, classe, arme, etc.)
+- S'inscrire en créer leur propre personnage (nom, classe, arme, etc.)
+- Se connecter à son compte créé profil
+- Arrivé sur la page de son profil
 - Explorer des pages supplémentaires et plus tard, interagir avec un backend
+- Voir plus à l'avenir...
 
 L'univers propose 9 classes jouables (Guerrier, Tank, Archer, Mage, Voleur, Invocateur, Soigneur, Nain, Fermier), chacune avec ses propres armes disponibles.
 
@@ -19,7 +23,7 @@ L'univers propose 9 classes jouables (Guerrier, Tank, Archer, Mage, Voleur, Invo
 - **Gestion des métadonnées** : @vueuse/head
 - **Node** : ^20.19.0 || >=22.12.0
 - **npm** : 11.12.1
-- **Backend depencies**: Express, nodemon, dotenv, mysql2
+- **Backend depencies**: Express, nodemon, dotenv, mysql2, jsonwebtoken, bcrypt
 - **BDD** : MySQL
 
 ## 📁 Architecture du Projet Isekai (Frontend + Backend)
@@ -31,9 +35,16 @@ ProjetIsekai/
 │   │   ├── config/                         
 │   │   │   └── db.js                       # Fichier JS de configuration de la BDD
 │   │   ├── controllers/
+│   │   │   ├── profileControllers.js        # Controller des routes Profile
+│   │   │   └── userControllers.js           # Controller des routes User
 │   │   ├── middleware/
-│   │   ├── models/
+│   │   │   └── auth.js                     # Fichier JS qui s'occupe de l'authentification JWT de l'utilisateur
 │   │   ├── routes/
+│   │   │   ├── profileRoutes.js            # Définition des routes Profile
+│   │   │   └── userRoutes.js               # Définition des routes User
+│   │   ├── services/
+│   │   │   ├── profileServices.js          # Service des routes Profile
+│   │   │   └── userServices.js             # Service des routes User
 │   │   └── app.js                          # Fichier JS (l'app du backend)
 │   ├── .env                                # Variable d'environnement du projet (BDD + PORT + ...) (pas dans ce git...)
 │   ├── package-lock.json                   # fichier de package(lock) (NodeJS/npm)
@@ -86,19 +97,13 @@ ProjetIsekai/
 ## 🎯 Améliorations Appliquées
 
 ### Refactorisation Récente
-- ✅ **Composable `useConnexion`** : Logique du formulaire de connexion isolée et réutilisable
-- ✅ **Composable `useInscription`** : Logique du formulaire inscription isolée et réutilisable
-- ✅ **Séparation des constantes** : Données métier dans `constants/isekaiGame.js`
-- ✅ **Objet réactif `form`** : Remplacement des multiples `ref` par un seul `reactive`
-- ✅ **Réinitialisation d'arme** : Quand la classe change, l'arme est automatiquement réinitialisée
-- ✅ **Gestion du localStorage** : Sauvegarde les données du formulaire localement
-- ✅ **Composant `BaseModal`** : Styles et structure modale partagés pour éviter la duplication
-- ✅ **Protection textarea** : Tronquage automatique des mots trop longs (>30 caractères)
 - ✅ **Header réutilisable** : `DefaultHeader` avec props/slots pour personnalisation
 - ✅ **Footer réutilisable** : `DefaultFooter` avec prop `showHomeButton` conditionnel
 - ✅ **Page Profile** : Affichage de la carte de guilde avec données sauvegardées
 - ✅ **Page Connexion** : Affichage de la page de connexion
-- ✅ **DOSSIER BACKEND && BDD** : Création basique et en cours... du serveur backend et de la BDD
+- ✅ **Dossier BACKEND && BDD** : Création basique et en cours... du serveur backend et de la BDD
+- ✅ **Structures : Routes, Controllers, Services** : Ajout des fichiers correspond : user et profile
+- ✅ **Middleware** : Authentification JWT pour gérer les pages accès à l'utilisateur connecter
 
 ## 🚀 Démarrage Rapide
 
@@ -141,13 +146,29 @@ npm run start-dev
 | `/connexion`   | Formulaire de connexion du personnage   |
 | `/about`       | Page à propos (en développement)        |
 
-## 📋 Routes du Backend (API) (En développement)
+## 📋 Routes du BACKEND (app)
 
-| Route       | Description                        |
-|-------------|------------------------------------|
-│ `/`         │ Route du Home pour le test         │
-| `/api/`     | Route créer pour le test...        |
-| `/api/users`| Route de la liste des utilisateurs |
+| Route        | Description        |
+|--------------|--------------------|
+│ `/`          │ Route Home         │
+| `/users`     | Route Utilisateurs |
+| `/me`        | Route Profil       |
+
+## 📋 ENDPOINT de l'API :
+
+| Route               | Description                                                    |
+|---------------------|----------------------------------------------------------------|
+| `GET /users/`       | Route pour obtenir la liste des infos des utilisateurs inscrit |
+| `GET /users/:id`    | Route pour obtenir un utilisateur selon son id                 |
+| `POST /users/`      | Route pour créer un utilisateur                                |
+| `POST /users/login` | Route pour se connecter avec son email et son mot de passe     |
+| `PUT /users/:id`    | Route pour modifier les infos d'un utilisateur par son id      |
+| `DELETE /users/:id` | Route pour supprimer un utilisateur par son id                 |
+|                     |                                                                |
+| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté         |
+| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté        |
+| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                    |
+|---------------------|----------------------------------------------------------------|
 
 
 ## 🎮 Système de Jeu
@@ -175,6 +196,8 @@ npm run start-dev
 - ✅ Métadonnées SEO et Open Graph
 - ✅ Composants réutilisables (BaseModal, DefaultHeader, DefaultFooter)
 - ✅ Page de connexion valide (en plusieurs utilisateur)
+- ✅ BDD lié aux backend
+- ✅ Serveur backend : CRUD de la route users, profil, et authentification JWT
 
 ### À Venir
 - 🔜 Page à propos avec univers
@@ -205,4 +228,4 @@ Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code
 
 ## 👨‍💻 Auteur
 
-Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3 (frontend) + développement d'un backend (API, BDD, logique...)
+Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3 (frontend) + développement d'un backend Node JS (API, BDD, logique...)
