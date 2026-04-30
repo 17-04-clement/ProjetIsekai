@@ -3,7 +3,6 @@
 import HeaderDefault from '@/components/DefaultHeader.vue';
 import MainProfile from '@/components/MainProfile.vue';
 import DefaultFooter from '@/components/DefaultFooter.vue';
-import BaseModal from '@/components/BaseModal.vue';
 
 import { useRouter } from 'vue-router';
 import { useHead } from '@vueuse/head';
@@ -11,8 +10,8 @@ import { useHead } from '@vueuse/head';
 const router = useRouter();
 
 function deconnexion(){
-    localStorage.removeItem("utilisateurConnecte");
-    router.push('/');
+    localStorage.removeItem('token');
+    router.push('/connexion');
 }
 
 useHead({

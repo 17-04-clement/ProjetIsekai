@@ -1,11 +1,9 @@
 <script setup>
 
 import BaseModal from '@/components/BaseModal.vue';
+
 import { formatKey, getLabel } from '@/utils/helpers.js';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
 
 const props = defineProps({
     visible: Boolean,
@@ -23,13 +21,10 @@ const formData = computed(() => props.formData)
 
 const emit = defineEmits(['close']);
 
-
-const handleConfirm = () => {
-    props.onConfirm();
-    emit('close')
-    router.push('/profile');
+const handleConfirm = async () => {
+    await props.onConfirm();
+    emit('close');
 };
-
 
 </script>
 

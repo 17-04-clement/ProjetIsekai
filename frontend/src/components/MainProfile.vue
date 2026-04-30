@@ -1,5 +1,7 @@
 <script setup>
 
+import api from '@/services/api';
+
 import { formatKey, getLabel } from '@/utils/helpers.js';
 import { reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,13 +19,30 @@ const formData = reactive({
     histoire: "",
 });
 
-onMounted(() => {
-    const savedUser = localStorage.getItem("utilisateurConnecte");
-    if (savedUser) {
-        Object.assign(formData, JSON.parse(savedUser));
-    } else {
+onMounted(async () => {
+
+    try {
+
+        const response = await api.get('/me');
+
+        const user = response.data.user;
+
+        // mapping backend → frontend
+        formData.nom = user.lastname;
+        formData.prenom = user.firstname;
+        formData.adresse_magique = user.email;
+        formData.sexe = user.sex;
+        formData.age = user.age;
+        formData.arme = user.weapon;
+        formData.classe = user.class;
+        formData.histoire = user.story;
+        
+    } catch (err) {
+        // token invalide ou expiré
+        localStorage.removeItem('token');
         router.push('/connexion');
     }
+
 });
 
 </script>

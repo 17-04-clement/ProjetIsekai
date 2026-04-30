@@ -38,4 +38,15 @@ const router = createRouter({
   history: createWebHistory(), routes
 })
 
+router.beforeEach((to, from) => {
+
+  const token = localStorage.getItem('token');
+
+  if (to.path === '/profile' && !token) {
+    return '/connexion';
+  }
+
+  return true;
+});
+
 export default router

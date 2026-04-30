@@ -5,7 +5,7 @@ import { useInscription } from '@/composables/useInscription.js';
 import { ref } from 'vue';
 
 const formRef = ref(null);
-const { form, showModalInscription, armesDisponibles, error_message, handleSubmit, handleHistoryInput, saveLocalStorage, clearErrorMessage } = useInscription(formRef);
+const { form, showModalInscription, armesDisponibles, error_message, handleSubmit, handleHistoryInput, handleRegister, clearErrorMessage } = useInscription(formRef);
 
 </script>
 
@@ -118,7 +118,7 @@ const { form, showModalInscription, armesDisponibles, error_message, handleSubmi
 
     </main>
 
-    <ModalInscription :visible="showModalInscription" :formData="form" :onConfirm="saveLocalStorage" @close="showModalInscription = false"/>
+    <ModalInscription :visible="showModalInscription" :formData="form" :onConfirm="handleRegister" @close="showModalInscription = false"/>
 
 </template>
 

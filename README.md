@@ -1,32 +1,62 @@
 # 🚪 ProjetIsekai
 
-Ce projet veut et se doit de plonger les utilisateurs qui s'inscrivent ou se connecte dans un monde animé que l'on appelle : un Isekai ! (qui plus tard pourrait être continue en un jeu...)
-Ce projet contient un frontend qui est projet Vue 3 (+ Vite) en cours de développement (construit à partir d'une traduction et refactorisation d'un projet personnel HTML/CSS/JS original effectué par mes soins pendant ma licenceinformatique). Et aussi ce projet contient un backend en NodeJS (+ Express) qui est lui aussi en cours de développement...
+Ce projet a pour objectif de plonger les utilisateurs dans un univers inspiré des Isekai (mondes parallèles), où ils peuvent créer un personnage, s’inscrire, se connecter et accéder à un profil personnalisé.
+
+Le projet évolue actuellement vers une architecture **fullstack complète** :
+- Frontend Vue 3 (Vite)
+- Backend Node.js + Express
+- Base de données MySQL
+- Authentification JWT
+
+Il s’agit d’une refactorisation progressive d’un ancien projet frontend HTML/CSS/JS personnel, désormais transformé en application moderne connectée à une API.
+
+---
 
 ## 📖 Description
 
-**ProjetIsekai** est une site web immersive permettant aux utilisateurs de :
-- Découvrir l'univers de l'Isekai via une page d'accueil
-- S'inscrire en créer leur propre personnage (nom, classe, arme, etc.)
-- Se connecter à son compte créé profil
-- Arrivé sur la page de son profil
-- Explorer des pages supplémentaires et plus tard, interagir avec un backend
-- Voir plus à l'avenir...
+**ProjetIsekai** est une application web immersive permettant aux utilisateurs de :
 
-L'univers propose 9 classes jouables (Guerrier, Tank, Archer, Mage, Voleur, Invocateur, Soigneur, Nain, Fermier), chacune avec ses propres armes disponibles.
+- Découvrir l’univers via une page d’accueil
+- Créer un personnage (nom, classe, arme, histoire…)
+- S’inscrire via un formulaire complet avec validation
+- Confirmer l’inscription via une modale de résumé
+- Se connecter à un compte utilisateur
+- Accéder à un profil personnel sécurisé
+- Interagir avec un backend REST API
+
+---
 
 ## 🛠️ Stack Technologique
 
-- **Framework** : Vue 3 (Composition API)
-- **Build Tool** : Vite
-- **Routage** : Vue Router 5
-- **Gestion des métadonnées** : @vueuse/head
-- **Node** : ^20.19.0 || >=22.12.0
-- **npm** : 11.12.1
-- **Backend depencies**: Express, nodemon, dotenv, mysql2, jsonwebtoken, bcrypt
-- **BDD** : MySQL
+### Frontend
+- Vue 3 (Composition API)
+- Vite
+- Vue Router
+- @vueuse/head
 
-## 📁 Architecture du Projet Isekai (Frontend + Backend)
+### Backend
+- Node.js (^20.19.0 || >=22.12.0)
+- Express
+- MySQL2
+- JSON Web Token (JWT)
+- bcrypt
+- dotenv
+- nodemon
+
+---
+
+## 🔐 Fonctionnalités d’authentification
+
+- Inscription utilisateur via API (`POST /users`)
+- Connexion utilisateur (`POST /users/login`)
+- Génération de token JWT
+- Stockage du token côté client (localStorage)
+- Accès protégé au profil via middleware JWT (`/me`)
+- Protection des routes backend via middleware auth
+
+---
+
+## 📁 Architecture du projet
 
 ```
 ProjetIsekai/
@@ -74,6 +104,8 @@ ProjetIsekai/
 │   │   │   └── isekaiGame.js               # Données du jeu (classes, armes, emojis)
 │   │   ├── router/
 │   │   │   └── index.js                    # Configuration du routeur
+│   │   ├── services/
+│   │   │   └── api.js                      # Fichier JS pour la config de la base URL (http://localhost:3000), puis pour intercepter le token automatiquement
 │   │   ├── utils/
 │   │   │   └── helpers.js                  # Fonctions utilitaires (formatage, etc.)
 │   │   ├── views/
@@ -94,16 +126,33 @@ ProjetIsekai/
 └── README.md                               # README.md du projet (ce fichier...)
 ```
 
-## 🎯 Améliorations Appliquées
+---
 
-### Refactorisation Récente
-- ✅ **Header réutilisable** : `DefaultHeader` avec props/slots pour personnalisation
-- ✅ **Footer réutilisable** : `DefaultFooter` avec prop `showHomeButton` conditionnel
-- ✅ **Page Profile** : Affichage de la carte de guilde avec données sauvegardées
-- ✅ **Page Connexion** : Affichage de la page de connexion
-- ✅ **Dossier BACKEND && BDD** : Création basique et en cours... du serveur backend et de la BDD
-- ✅ **Structures : Routes, Controllers, Services** : Ajout des fichiers correspond : user et profile
-- ✅ **Middleware** : Authentification JWT pour gérer les pages accès à l'utilisateur connecter
+## 🎯 Améliorations récentes
+
+### 🔄 Refactor frontend
+- Suppression du système localStorage utilisateur (ancien système)
+- Passage à une API backend complète
+- Gestion centralisée des appels API (axios)
+
+### 🪄 Inscription améliorée
+- Formulaire complet avec validation HTML5 + Vue
+- Sélection de classe et arme dynamiques
+- Limitation intelligente de l’histoire utilisateur
+- Modale de confirmation avant création du compte
+
+### 🔐 Authentification complète
+- Système JWT mis en place
+- Middleware backend de protection des routes (`/me`)
+- Login sécurisé avec bcrypt
+- Stockage token côté client
+
+### 👤 Profil utilisateur
+- Chargement des données depuis l’API `/me`
+- Protection via token JWT
+- Redirection automatique si non authentifié
+
+---
 
 ## 🚀 Démarrage Rapide
 
@@ -112,27 +161,19 @@ ProjetIsekai/
 - npm
 - MySQL
 
-### Installation du FRONTEND : (dans le dossier frontend...)
+### Frontend
 
-```sh
+```bash
+cd frontend
 npm install
-```
-
-### Lancement du frontend
-
-```sh
 npm run dev
 ```
 
-### Installation du BACKEND :
+## Backend
 
-```sh
+```bash
+cd backend
 npm install
-```
-
-### Lancement du backend
-
-```sh
 npm run start-dev
 ```
 
@@ -174,6 +215,7 @@ npm run start-dev
 ## 🎮 Système de Jeu
 
 ### Classes Disponibles
+
 - **Guerrier** : Épée, Hache, Masse
 - **Tank** : Bouclier, Masse, Hache
 - **Archer** : Arc, Arbalète, Javelot
@@ -184,33 +226,26 @@ npm run start-dev
 - **Nain** : Marteau de guerre, Hache à deux mains, Piochon enchanté
 - **Fermier** : Fourche enchantée, Faux magique, Houlette mystique
 
+Chaque classe possède des armes spécifiques.
+
 ## 🔮 Fonctionnalités
 
-### Actuelles
-- ✅ Page d'accueil immersive
-- ✅ Formulaire d'inscription complet (nom, prénom, email, mot de passe, classe, arme, etc.)
-- ✅ Validation du formulaire HTML5 + Vue
-- ✅ Sauvegarde locale des données (localStorage)
-- ✅ Modale de confirmation avec résumé des données
-- ✅ Page profil avec carte de guilde personnalisée
-- ✅ Métadonnées SEO et Open Graph
-- ✅ Composants réutilisables (BaseModal, DefaultHeader, DefaultFooter)
-- ✅ Page de connexion valide (en plusieurs utilisateur)
-- ✅ BDD lié aux backend
-- ✅ Serveur backend : CRUD de la route users, profil, et authentification JWT
+### ✅ Actuelles
+- Inscription complète avec modale de confirmation
+- Connexion avec JWT
+- Profil utilisateur sécurisé
+- Backend REST structuré (controllers/services/routes)
+- Authentification middleware
+- UI Vue 3 modulaire
+- API MySQL fonctionnelle
 
-### À Venir
-- 🔜 Page à propos avec univers
-- 🔜 Backend API (authentification, sauvegarde persistante) (en cours...)
-- 🔜 Dashboard utilisateur
-- 🔜 Système de jeu approfondi
-
-## 🏗️ Architecture des Composants
-
-### Composants Réutilisables du FRONTEND :
-- **`BaseModal`** : Structure de base pour toutes les modales avec styles partagés
-- **`DefaultHeader`** : Header configurable via props (`title`, `intro`) et slot pour contenu personnalisé
-- **`DefaultFooter`** : Footer partagé avec prop `showHomeButton` pour masquer le bouton de retour
+### 🔜 À Venir
+- Pinia (state management auth)
+- Axios interceptors (auto logout)
+- Guards Vue Router avancés
+- Amélioration UX (loading, errors globales)
+- Déploiement (frontend + backend)
+- Dashboard utilisateur
 
 ## 📝 Licence
 
@@ -228,4 +263,5 @@ Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code
 
 ## 👨‍💻 Auteur
 
-Magniez Clément - ProjetIsekai - Traduction et refactorisation d'un projet HTML/CSS/JS original vers Vue 3 (frontend) + développement d'un backend Node JS (API, BDD, logique...)
+Magniez Clément
+Projet Isekai – Refactorisation d’un projet frontend vers une application fullstack moderne (Vue 3 + Node.js + MySQL)
