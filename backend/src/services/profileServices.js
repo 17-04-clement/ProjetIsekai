@@ -1,71 +1,65 @@
-const db = require("../config/db");
-const bcrypt = require("bcrypt");
+import bcrypt from "bcrypt";
+import * as profileRepository from "../repositories/profileRepository.js";
+import { createHttpError } from "../utils/errors.js";
 
 // GET /me
-exports.getProfileById = async (UserId) => {
+export const getProfileById = async (UserId) => {
 
-    const [rows] = await db.query("SELECT * FROM users WHERE id = ?", [UserId]);
-
-    if (!rows[0]) {
-        throw new Error("User not found"); // logique métier
-    }
-
-    return rows[0];
+    const user = await profileRepository.findById(UserId);
+    if (!user) throw createHttpError(404, "Utilisateur introuvable");
+    return user;
 };
 
-// PUT /me/update
-exports.updateProfile = async (UserId, UserData) => {
+// PATCH /me/update
+export const updateProfile = async (UserId, UserData) => {
+    const allowedFields = [
+        "lastname",
+        "firstname",
+        "email",
+        "password",
+        "age",
+        "story",
+        "sex",
+        "weapon",
+        "class_user"
+    ];
 
-    const {
-        lastname,
-        firstname,
-        email,
-        password,
-        age,
-        story,
-        sex,
-        weapon,
-        class_user
-    } = UserData;
+    const updates = {};
 
-    if (UserData.password) {
-        const saltRounds = 10;
-        UserData.password = await bcrypt.hash(UserData.password, saltRounds);
+    if (UserData.email && await profileRepository.findByEmailExceptId(UserData.email, UserId)) {
+        throw createHttpError(409, "Cette adresse email est déjà utilisée");
     }
 
-    // Mettre à jour le profile de l'utilisateur connecté
-    await db.query(
-        `UPDATE users
-         SET lastname = ?, firstname = ?, email = ?, password = ?, age = ?, story = ?, sex = ?, weapon = ?, class = ?
-         WHERE id = ?`,
-        [lastname, firstname, email, UserData.password, age, story, sex, weapon, class_user, UserId]
-    );
+    // Si mot de passe est fourni, on le hash
+    if (UserData.password) {
+        updates.password = await bcrypt.hash(UserData.password, 10);
+    }
 
-    const [updatedRows] = await db.query("SELECT * FROM users WHERE id = ?", [UserId]);
+    for (const field of allowedFields) {
+        if (UserData[field] !== undefined && field !== "password") {
+            const dbField = field === "class_user" ? "class" : field;
+            updates[dbField] = UserData[field];
+        }
+    }
 
-    return updatedRows;
-
-}
+    await profileRepository.updateById(UserId, updates);
+    return profileRepository.findById(UserId);
+};
 
 // DELETE /me/delete
-exports.deleteProfile = async (UserId, PasswordUser) => {
+export const deleteProfile = async (UserId, PasswordUser) => {
 
     // 1. récupérer le user en base
-    const [rows] = await db.query("SELECT * FROM users WHERE id= ?", [UserId]);
-
-    if (!rows[0]) {
-        throw new Error("User not found"); // logique métier
-    }
+    const user = await profileRepository.findByIdWithPassword(UserId);
+    if (!user) throw createHttpError(404, "Utilisateur introuvable");
 
     // 2. vérifier le mot de passe
-    const isValid = await bcrypt.compare(PasswordUser, rows[0].password);
+    const isValid = await bcrypt.compare(PasswordUser, user.password);
 
     if (!isValid) {
-        throw new Error("Incorrect password"); // logique métier
+        throw createHttpError(401, "Mot de passe incorrect");
     }
 
     // 3. supprimer le compte
-    const [deleteUser] = await db.query("DELETE FROM users WHERE id = ?", [UserId]);
-
-    return deleteUser;
+    return profileRepository.deleteById(UserId);
 }

@@ -21,7 +21,7 @@ html, body, #app {
     color: black;
     text-align: center;
     font-family: 'Trebuchet MS', sans-serif;
-    background-image: url('../images/Portail Céleste Isekai.png');
+    background-image: url('/images/Portail Céleste Isekai.png');
     background-size: contain;
     background-attachment: fixed;
     background-color: currentcolor;
@@ -37,7 +37,9 @@ h1 {
 
 /* Conteneur principal de chaque page, avec un fond semi-transparent et une mise en page centrée */
 main {
+    display: flex;
     flex: 1;
+    flex-direction: column;
 }
 
 /* Wrapper pour le contenu de chaque page, avec un fond semi-transparent et une mise en page centrée */

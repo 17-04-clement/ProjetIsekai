@@ -56,29 +56,70 @@ onMounted(async () => {
 
             <div class="carte-guilde" id="fiche-personnage">
 
-            <!-- Affichage personnalisé pour Nom et Prénom -->
-            <p>
-                <strong class="titleResume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
-            </p>
-
-            <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
-            <template v-for="(value, key) in formData" :key="key">
-
-                <p v-if="key !== 'nom' && key !== 'prenom' && key !== 'motdepasse'">
-                    <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
+                <!-- Affichage personnalisé pour Nom et Prénom -->
+                <p>
+                    <strong class="titleResume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
                 </p>
-                
-            </template>
+
+                <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
+                <template v-for="(value, key) in formData" :key="key">
+
+                    <p v-if="key !== 'nom' && key !== 'prenom' && key !== 'motdepasse'">
+                        <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
+                    </p>
+                    
+                </template>
 
             </div>
 
         </section>
+
+        <div class="btn-container-back-dashboard">
+            <router-link to="/dashboard/profile/update_profile" class="btn-updateProfile">Modifier le profil</router-link>
+        </div>
 
     </main>
 
 </template>
 
 <style scoped>
+
+.btn-container-back-dashboard {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.btn-updateProfile{
+    margin: 15px 10px 30px 10px;
+    background: linear-gradient(90deg, #2de045, #0a72e9);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-updateProfile:hover {
+    background: linear-gradient(90deg, #0a72e9, #2de045);
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+.submitBtn {
+    background: linear-gradient(90deg, #f73434, #7b3af5);
+}
+
+.submitBtn:hover {
+    background: linear-gradient(90deg, #7b3af5, #f73434);
+    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+}
 
 #fiche-personnage p {
     font-size: 1.3rem; /* Augmenté pour plus de lisibilité */
@@ -92,7 +133,7 @@ onMounted(async () => {
 .carte-guilde {
     max-width: 650px; /* Augmenté pour une carte plus large */
     margin: 30px auto; /* Plus de marge verticale */
-    background: url('../images/bois-fond.jpg') no-repeat center center;
+    background: url('/images/bois-fond.jpg') no-repeat center center;
     background-size: cover; /* couvre toute la carte */
     border: 10px solid #616468; /* Bordure légèrement plus épaisse */
     border-radius: 20px; /* Coins plus arrondis */

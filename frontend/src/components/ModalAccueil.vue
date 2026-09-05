@@ -29,15 +29,15 @@ defineEmits(['close']);
 <style scoped>
 
 .btn-aventure {
-  font-size: 25px;
-  margin: 20px 0px 20px 0px;
-  background: linear-gradient(90deg, #8e44ad, #3498db);
+    font-size: 20px;
+    margin: 20px 0px 20px 0px;
+    background: linear-gradient(90deg, #8e44ad, #3498db);
 }
 
 .btn-aventure:hover {
-  background: linear-gradient(90deg, #3498db, #8e44ad);
-  transform: scale(1.05);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    background: linear-gradient(90deg, #3498db, #8e44ad);
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
 }
 
 </style>

@@ -26,7 +26,7 @@ export function useConnexion(formRef) {
             // Stokage du token dans le localstorage pour l'instant
             localStorage.setItem('token', token);
 
-            router.push('/profile');
+            router.push('/dashboard');
 
         } catch (err) {
 

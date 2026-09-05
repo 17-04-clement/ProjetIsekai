@@ -64,7 +64,7 @@ const handleConfirm = async () => {
 
 .resume-infos {
     background-color: rgba(255, 255, 255, 0.8);
-    background-image: url('../images/bois-fond.jpg');
+    background-image: url('/images/bois-fond.jpg');
     background-size: cover;
     background-position: center;
     border: 1px solid #ccc;

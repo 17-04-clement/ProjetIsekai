@@ -53,7 +53,7 @@ defineEmits(['close']);
     background: linear-gradient(135deg, #f0e6f6, #ffffff);
     border: 3px solid #663399;
     border-radius: 15px;
-    padding: 25px;
+    padding: 20px;
     max-width: 500px;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -70,7 +70,7 @@ defineEmits(['close']);
 .modal-close {
     background: linear-gradient(90deg, #3498db, #8e44ad);
     padding: 2px 10px;
-    font-size: 24px;
+    font-size: 20px;
     cursor: pointer;
     margin: 0px 0px 0px auto;
     border: none;

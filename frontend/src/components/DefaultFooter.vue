@@ -5,6 +5,14 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  showBackDashboardButton: {
+    type: Boolean,
+    default: false,
+  },
+  showBackProfileButton: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 </script>
@@ -17,6 +25,14 @@ defineProps({
         <!-- Bouton retour, visible uniquement quand showHomeButton est vrai -->
         <div v-if="showHomeButton">
             <router-link to="/" class="btn-retour">🏠 Retour à l'accueil</router-link>
+        </div>
+
+        <div v-if="showBackDashboardButton">
+            <router-link to="/dashboard" class="btn-retour">🔙 Retour au tableau de bord</router-link>
+        </div>
+
+        <div v-if="showBackProfileButton">
+            <router-link to="/dashboard/profile" class="btn-retour">🔙 Retour au profil</router-link>
         </div>
 
         <slot />

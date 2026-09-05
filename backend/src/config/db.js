@@ -1,4 +1,5 @@
-const mysql = require("mysql2");
+import './env.js';
+import mysql from "mysql2";
 
 const db = mysql.createPool({
     host: process.env.DB_HOST,
@@ -9,4 +10,4 @@ const db = mysql.createPool({
     connectionLimit: 10
 }).promise();
 
-module.exports = db;
+export default db;

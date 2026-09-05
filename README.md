@@ -1,167 +1,172 @@
-# 🚪 ProjetIsekai
+# 🚪 ProjetIsekai - Fullstack Web App
 
-Ce projet a pour objectif de plonger les utilisateurs dans un univers inspiré des Isekai (mondes parallèles), où ils peuvent créer un personnage, s’inscrire, se connecter et accéder à un profil personnalisé.
+ProjetIsekai est une application web fullstack permettant aux utilisateurs de découvrir et se plonger dans un univers inspiré des animé style isekai (des mondes parallèles), où ils peuvent s’inscrire en créant un personnage d'aventurier, se connecter et accéder à un profil personnalisé et pouvoir modifier ces informations. Ce projet provient également d’une refactorisation progressive d’un ancien projet frontend HTML/CSS/JS personnel que j'avais commencé et que j'ai voulu désormais transformé en application moderne connectée à une API.
 
-Le projet évolue actuellement vers une architecture **fullstack complète** :
-- Frontend Vue 3 (Vite)
-- Backend Node.js + Express
-- Base de données MySQL
-- Authentification JWT
+Le projet repose sur :
 
-Il s’agit d’une refactorisation progressive d’un ancien projet frontend HTML/CSS/JS personnel, désormais transformé en application moderne connectée à une API.
+- **Frontend** : VueJS + Vite
+- **Backend**  : Node.js + Express
+- **Database** : MySQL
 
 ---
 
-## 📖 Description
+## ✨ Fonctionnalités
 
-**ProjetIsekai** est une application web immersive permettant aux utilisateurs de :
+### 👤 Utilisateur
 
-- Découvrir l’univers via une page d’accueil
-- Créer un personnage (nom, classe, arme, histoire…)
-- S’inscrire via un formulaire complet avec validation
-- Confirmer l’inscription via une modale de résumé
-- Se connecter à un compte utilisateur
-- Accéder à un profil personnel sécurisé
-- Interagir avec un backend REST API
+- Création de compte et connexion
+- Authentification et autorisation via JWT
+- Consultation et gestion de son profil
 
 ---
 
-## 🛠️ Stack Technologique
+## 📸 Screenshots
+
+### 🏠 Home
+
+<img src="docs/screenshots/home.png" alt="Home" width="800">
+
+---
+
+## 🛠️ Technologies
 
 ### Frontend
-- Vue 3 (Composition API)
 - Vite
+- Vue 3 (Composition API)
 - Vue Router
 - @vueuse/head
+- Axios
+- CSS
 
 ### Backend
-- Node.js (^20.19.0 || >=22.12.0)
-- Express
-- MySQL2
-- JSON Web Token (JWT)
+- NodeJS
+- mysql2
+- jsonwebtoken
 - bcrypt
+- express
+- cors
 - dotenv
 - nodemon
+- zod
+
+### Authentication
+- JWT
 
 ---
 
-## 🔐 Fonctionnalités d’authentification
+## 🏗️ Architecture
 
-- Inscription utilisateur via API (`POST /users`)
-- Connexion utilisateur (`POST /users/login`)
-- Génération de token JWT
-- Stockage du token côté client (localStorage)
-- Accès protégé au profil via middleware JWT (`/me`)
-- Protection des routes backend via middleware auth
-
----
-
-## 📁 Architecture du projet
-
-```
-ProjetIsekai/
-├── backend/                                # Dossier BACKEND
-│   ├── src/
-│   │   ├── config/                         
-│   │   │   └── db.js                       # Fichier JS de configuration de la BDD
-│   │   ├── controllers/
-│   │   │   ├── profileControllers.js        # Controller des routes Profile
-│   │   │   └── userControllers.js           # Controller des routes User
-│   │   ├── middleware/
-│   │   │   └── auth.js                     # Fichier JS qui s'occupe de l'authentification JWT de l'utilisateur
-│   │   ├── routes/
-│   │   │   ├── profileRoutes.js            # Définition des routes Profile
-│   │   │   └── userRoutes.js               # Définition des routes User
-│   │   ├── services/
-│   │   │   ├── profileServices.js          # Service des routes Profile
-│   │   │   └── userServices.js             # Service des routes User
-│   │   └── app.js                          # Fichier JS (l'app du backend)
-│   ├── .env                                # Variable d'environnement du projet (BDD + PORT + ...) (pas dans ce git...)
-│   ├── package-lock.json                   # fichier de package(lock) (NodeJS/npm)
-│   ├── package.json                        # fichier de package (NodeJS/npm)
-│   └── server.js                           # Serveur JS du backend (Port + appelle de l'app.js + ...)
-├── frontend/                               # Dossier FRONTEND (UI)                  
-│   ├── public/
-│   │   ├── icones/...                      # Icones du site
-│   │   └── images/...                      # Images du site
-│   ├── src/
-│   │   ├── assets/
-│   │   │   └── main.css                    # Styles globaux
-│   │   ├── components/
-│   │   │   ├── BaseModal.vue               # Composant modal réutilisable (styles partagés)
-│   │   │   ├── DefaultHeader.vue           # Header réutilisable avec props/slots
-│   │   │   ├── DefaultFooter.vue           # Footer réutilisable avec prop showHomeButton
-│   │   │   ├── MainAcceuil.vue             # Contenu principal accueil
-│   │   │   ├── MainConnexion.vue           # Contenu principal de connexion
-│   │   │   ├── MainInscription.vue         # Formulaire d'inscription (utilise useInscription)
-│   │   │   ├── MainProfile.vue             # Affichage du profil utilisateur
-│   │   │   ├── ModalAccueil.vue            # Modale d'accueil (utilise BaseModal)
-│   │   │   └── ModalInscription.vue        # Modale de confirmation d'inscription (utilise BaseModal)
-│   │   ├── composables/
-│   │   │   ├── useConnexion.js             # Logique réutilisable du formulaire de connexion
-│   │   │   └── useInscription.js           # Logique réutilisable du formulaire d'inscription
-│   │   ├── constants/
-│   │   │   └── isekaiGame.js               # Données du jeu (classes, armes, emojis)
-│   │   ├── router/
-│   │   │   └── index.js                    # Configuration du routeur
-│   │   ├── services/
-│   │   │   └── api.js                      # Fichier JS pour la config de la base URL (http://localhost:3000), puis pour intercepter le token automatiquement
-│   │   ├── utils/
-│   │   │   └── helpers.js                  # Fonctions utilitaires (formatage, etc.)
-│   │   ├── views/
-│   │   │   ├── Accueil.vue                 # Page d'accueil
-│   │   │   ├── Inscription.vue             # Page d'inscription
-│   │   │   ├── Profile.vue                 # Page de profil utilisateur
-│   │   │   ├── Connexion.vue               # Page de connextion
-│   │   │   └── About.vue                   # Page à propos (en développement)
-│   │   ├── App.vue                         # Composant racine                             
-│   │   └── main.js                         # Point d'entrée de l'application
-│   ├── jsconfig.json                       # fichier js de configuration (VueJS)
-│   ├── package-lock.json                   # fichier de package-lock (VueJS)
-│   ├── package.json                        # fichier de package (VueJS)
-│   ├── vite.config.js                      # fichier vite de VueJS
-|   └── index.html                          # fichier d'entré HTML de VueJS
-├── .gitignore                              # La liste des fichiers ignoré par Git
-├── LICENSE                                 # Fichier de LICENSE (MIT)
-└── README.md                               # README.md du projet (ce fichier...)
-```
-
----
-
-## 🎯 Améliorations récentes
-
-### 🔄 Refactor frontend
-- Suppression du système localStorage utilisateur (ancien système)
-- Passage à une API backend complète
-- Gestion centralisée des appels API (axios)
-
-### 🪄 Inscription améliorée
-- Formulaire complet avec validation HTML5 + Vue
-- Sélection de classe et arme dynamiques
-- Limitation intelligente de l’histoire utilisateur
-- Modale de confirmation avant création du compte
-
-### 🔐 Authentification complète
-- Système JWT mis en place
-- Middleware backend de protection des routes (`/me`)
-- Login sécurisé avec bcrypt
-- Stockage token côté client
-
-### 👤 Profil utilisateur
-- Chargement des données depuis l’API `/me`
-- Protection via token JWT
-- Redirection automatique si non authentifié
-
----
-
-## 🚀 Démarrage Rapide
-
-### Pré-requis
-- Node.js >= 20.19.0 ou >= 22.12.0
-- npm
-- MySQL
+ProjetIsekai est organisé selon une architecture séparant le frontend VueJS de l'API backend NodeJS.
 
 ### Frontend
+
+Le frontend est développé avec React et communique avec l'API backend via des requêtes HTTP.
+
+- VueJS
+    - Views
+    - Components
+    - Composables
+    - Router
+    - Service (api)
+
+La couche API centralise les appels vers le backend, tandis que les hooks et composants gèrent la logique et l'affichage côté client.
+
+### Backend
+
+Le backend suit une séparation en plusieurs couches :
+
+- NodeJS (+ Express)
+    - HTTP Request (Routes)
+    - Controllers — gèrent les requêtes HTTP et les réponses de l'API.
+    - Services — contiennent la logique métier de l'application.
+    - Repositories — gèrent l'accès aux données.
+    - Middleware
+    - MySQL
+    - Zod (validators schemas)
+
+Cette séparation permet de limiter les responsabilités de chaque couche et de rendre le code plus facile à maintenir et à faire évoluer.
+
+---
+
+## 🔐 Authentication & Authorization
+
+### 🔑 Authentification JWT
+
+L'application utilise une authentification basée sur des JSON Web Tokens (JWT).
+
+Le processus d'authentification est le suivant :
+
+- User
+    - Login
+
+- NodeJS Frontend
+    - HTTP Request (Routes)
+
+- JWT Service
+    - JWT
+
+- NodeJS Frontend
+    - Authenticated requests
+
+> Note: ⚠️ les tokens JWT sont stockés dans le `localStorage`.
+> Cette approche est conservée pour simplifier l'implémentation côté frontend.
+> Une évolution prévue consiste à utiliser des cookies `HttpOnly` afin de limiter
+> l'exposition du token côté JavaScript.
+
+---
+
+## 🌐 API Endpoints
+
+### 🔐 Authentication
+
+| Route               | Description                                                |
+|---------------------|------------------------------------------------------------|
+| `POST /users/login` | Route pour se connecter avec son email et son mot de passe |
+| `POST /users/`      | Route pour la création d'un compte d'un nouveau profile    |
+
+### 👤 Users
+
+| Route               | Description                                                |
+|---------------------|------------------------------------------------------------|
+| `GET /users/:id`    | Route pour obtenir un utilisateur selon son id             |
+| `PUT /users/:id`    | Route pour modifier les infos d'un utilisateur par son id  |
+| `DELETE /users/:id` | Route pour supprimer un utilisateur par son id             |
+
+### 👤 Profile (Utilisateur connecté)
+
+| Route               | Description                                                |
+|---------------------|------------------------------------------------------------|
+| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté     |
+| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté    |
+| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                |
+
+---
+
+## 🚀 Installation et démarrage
+
+### Prérequis
+- Node.js 18+
+- npm
+- MySQL 8+
+
+### Installation
+
+#### 1. Cloner le projet
+
+```bash
+# Cloner le projet
+git clone <repository-url>
+cd ProjetIsekai
+```
+
+#### 2. Backend
+```bash
+cd backend
+npm install
+npm run start-dev
+```
+
+#### 3. Frontend
 
 ```bash
 cd frontend
@@ -169,48 +174,28 @@ npm install
 npm run dev
 ```
 
-## Backend
+### Configuration
 
-```bash
-cd backend
-npm install
-npm run start-dev
-```
+Le backend accepte l'origine définie par `FRONTEND_URL` dans `backend/.env` (par défaut : `http://localhost:5173`).
 
-## 📋 Routes du FRONTEND
+De plus modifier le fichier .env pour ajouter vos identifiants et mdp de votre BDD en local.
 
-| Route          | Description                             |
-|----------------|-----------------------------------------|
-| `/`            | Page d'accueil avec introduction        |
-| `/inscription` | Formulaire d'inscription personnage     |
-| `/profile`     | Profil utilisateur avec carte de guilde |
-| `/connexion`   | Formulaire de connexion du personnage   |
-| `/about`       | Page à propos (en développement)        |
+> Ne jamais commit de secrets ou de mots de passe dans le repository.
 
-## 📋 Routes du BACKEND (app)
+### 🌐 URLs
 
-| Route        | Description        |
-|--------------|--------------------|
-│ `/`          │ Route Home         │
-| `/users`     | Route Utilisateurs |
-| `/me`        | Route Profil       |
+- Frontend : `http://localhost:5173`
+- API : `https://localhost:3000`
 
-## 📋 ENDPOINT de l'API :
+---
 
-| Route               | Description                                                    |
-|---------------------|----------------------------------------------------------------|
-| `GET /users/`       | Route pour obtenir la liste des infos des utilisateurs inscrit |
-| `GET /users/:id`    | Route pour obtenir un utilisateur selon son id                 |
-| `POST /users/`      | Route pour créer un utilisateur                                |
-| `POST /users/login` | Route pour se connecter avec son email et son mot de passe     |
-| `PUT /users/:id`    | Route pour modifier les infos d'un utilisateur par son id      |
-| `DELETE /users/:id` | Route pour supprimer un utilisateur par son id                 |
-|                     |                                                                |
-| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté         |
-| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté        |
-| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                    |
-|---------------------|----------------------------------------------------------------|
+## 📁 Structure du projet
 
+La structure détaillée du projet est disponible dans la documentation dédiée :
+
+👉 [Voir la structure détaillée du projet](./docs/PROJECT_STRUCTURE.md)
+
+---
 
 ## 🎮 Système de Jeu
 
@@ -228,40 +213,44 @@ npm run start-dev
 
 Chaque classe possède des armes spécifiques.
 
-## 🔮 Fonctionnalités
+---
 
-### ✅ Actuelles
-- Inscription complète avec modale de confirmation
-- Connexion avec JWT
-- Profil utilisateur sécurisé
-- Backend REST structuré (controllers/services/routes)
-- Authentification middleware
-- UI Vue 3 modulaire
-- API MySQL fonctionnelle
+## 🚧 Roadmap
 
-### 🔜 À Venir
+### 🔮 Évolutions à prévoir
+
+- Modifications minimes du codes (titre des fichiers, espaces, résolution de bugs...)
 - Pinia (state management auth)
 - Axios interceptors (auto logout)
 - Guards Vue Router avancés
-- Amélioration UX (loading, errors globales)
-- Déploiement (frontend + backend)
-- Dashboard utilisateur
 
-## 📝 Licence
+---
 
-MIT License - Voir le fichier [LICENSE](LICENSE) pour plus de détails.
+## 🧪 Tests
 
-### Pourquoi MIT ?
-La licence MIT est une licence open source permissive qui permet :
-- ✅ Utilisation commerciale du code
-- ✅ Modification et distribution
-- ✅ Utilisation privée
-- ⚠️ Obligation de conserver l'attribution originale
+Les tests automatisés ne sont pas encore implémentés.
+Ils font partie des prochaines améliorations prévues.
 
-Elle est idéale pour les projets open source qui veulent maximiser la compatibilité et l'adoption.
-Cette licence autorise n'importe qui à utiliser, modifier et distribuer ce code, même commercialement, tant que le copyright original et la licence sont conservés. C'est une licence très permissive qui encourage le partage et la collaboration.
+---
 
-## 👨‍💻 Auteur
+## 📌 Objectif du projet
 
-Magniez Clément
-Projet Isekai – Refactorisation d’un projet frontend vers une application fullstack moderne (Vue 3 + Node.js + MySQL)
+Ce projet a été réalisé pour approfondir mes connaissances en développement web full-stack, en concevant une application complète allant du frontend jusqu'à la base de données.
+
+Les principaux objectifs étaient de :
+
+- créer un frontend en VueJS consommant une API REST
+- développer une API RESTful avec NodeJS (Express)
+- mettre en œuvre l'authentification et l'autorisation via JWT
+- structurer le backend en utilisant des contrôleurs, des services et des dépôts (repository)
+- gérer le contenu généré par les utilisateurs ainsi que les accès basés sur les rôles
+
+---
+
+## 📄 Licence
+
+Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
+
+---
+
+**🔮🎮 Merci d'avoir pris le temps de découvrir ProjetIsekai ! J'espère que vous avez apprécié le projet. Et surtout... rêver d'aventure ! 🔮🎮! ^^ ! 🔮**

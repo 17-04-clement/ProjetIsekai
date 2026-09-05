@@ -56,7 +56,7 @@ export function useInscription(formRef) {
     const getUserPayload = () => ({
         lastname: form.nom,
         firstname: form.prenom,
-        email: form.email,
+        email: form.email.trim(),
         password: form.motdepasse,
         age: form.age,
         story: form.histoire,
@@ -72,26 +72,24 @@ export function useInscription(formRef) {
             return;
         }
 
+        if (form.motdepasse !== form.confirmMotdepasse) {
+            error_message.value = "Les mots de passe ne correspondent pas.";
+            return;
+        }
+
         showModalInscription.value = true;
     };
 
     const handleRegister = async () => {
-
         try {
-            await api.post('/users', getUserPayload());
-
-            // auto login après inscription
-            const login = await api.post('/users/login', {
-                email: form.email,
-                password: form.motdepasse
-            });
-
-            localStorage.setItem('token', login.data.token);
-
-            router.push('/profile');
-
+            const registration = await api.post('/users', getUserPayload());
+            localStorage.setItem('token', registration.data.token);
+            router.push('/dashboard');
         } catch (err) {
-            error_message.value = "Erreur inscription";
+            const details = err.response?.data?.details;
+            error_message.value = details?.length
+                ? details.map((detail) => `${detail.field}: ${detail.message}`).join(' | ')
+                : (err.response?.data?.error || "Erreur lors de l'inscription");
         }
     };
 

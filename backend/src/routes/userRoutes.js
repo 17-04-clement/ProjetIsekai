@@ -1,24 +1,28 @@
-const express = require("express");
+import express from "express";
+
 const router = express.Router();
 
-const userController = require("../controllers/userControllers");
+import * as userController from "../controllers/userControllers.js";
 
-// GET /users/
-router.get("/", userController.getAllUsers);
+import authMiddleware from "../middleware/auth.js";
+import ownerMiddleware from "../middleware/owner.js";
+import { validate } from "../middleware/validate.js";
+
+import { createUserSchema, loginSchema, updateUserSchema, userIdSchema } from "../validators/userSchemas.js";
 
 // GET /users/:id
-router.get("/:id", userController.getUserByID);
+router.get("/:id", authMiddleware, validate(userIdSchema, "params"), ownerMiddleware, userController.getUserByID);
 
 // POST /users/
-router.post("/", userController.createUser);
+router.post("/", validate(createUserSchema), userController.createUser);
 
 // POST /users/login
-router.post("/login", userController.loginUser);
+router.post("/login", validate(loginSchema), userController.loginUser);
 
 // PUT /users/:id
-router.put("/:id", userController.updateUser);
+router.put("/:id", authMiddleware, validate(userIdSchema, "params"), ownerMiddleware, validate(updateUserSchema), userController.updateUser);
 
 // DELETE /users/:id
-router.delete("/:id", userController.deleteUser);
+router.delete("/:id", authMiddleware, validate(userIdSchema, "params"), ownerMiddleware, userController.deleteUser);
 
-module.exports = router;
+export default router;

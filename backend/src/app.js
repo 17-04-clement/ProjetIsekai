@@ -1,16 +1,19 @@
-const express = require("express");
+import express from "express";
 const app = express();
-const cors = require('cors');
+import cors from 'cors';
+import { frontendUrl } from './config/env.js';
+import errorHandler from './middleware/errorHandler.js';
 
-app.use(cors());
+import loggerMiddleware from "./middleware/logger.js";
+
+app.use(cors({ origin: frontendUrl }));
 app.use(express.json());
 
-// middleware de l'authentification
-const authMiddleware = require("./middleware/auth");
+app.use(loggerMiddleware); // Pour afficher la requête que le serveur reçoit (GET, POST, PUT, DELETE)
 
 // routes
-const userRoutes = require("./routes/userRoutes");
-const meRoutes = require("./routes/profileRoutes");
+import userRoutes from "./routes/userRoutes.js";
+import meRoutes from "./routes/profileRoutes.js";
 
 app.use("/users", userRoutes);
 app.use("/me", meRoutes); // Route protégé (Route du profile de l'utilisateur connecté au site...)
@@ -27,7 +30,13 @@ app.get("/", (req, res) => {
 });
 
 app.all('/*splat', (req, res) => {
-    res.redirect('/');
+
+    res.status(404).json({
+        error: "Route introuvable"
+    });
+
 });
 
-module.exports = app;
+app.use(errorHandler);
+
+export default app;

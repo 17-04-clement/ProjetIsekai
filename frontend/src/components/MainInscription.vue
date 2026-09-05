@@ -42,13 +42,13 @@ const { form, showModalInscription, armesDisponibles, error_message, handleSubmi
                     <div class="motdepasse">
                         <!-- Mot de passe -->
                         <label class="required" for="motdepasse">Mot de passe :</label>
-                        <input v-model="form.motdepasse" class="inputform" type="password" @input="clearErrorMessage" maxlength="100" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
+                        <input v-model="form.motdepasse" class="inputform" type="password" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
                     </div>
 
                     <div class="confirm-motdepasse">
                         <!-- Confirmation mot de passe -->
                         <label class="required" for="confirm-motdepasse">Confirmer mot de passe :</label>
-                        <input v-model="form.confirmMotdepasse" class="inputform" type="password" @input="clearErrorMessage" maxlength="100" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
+                        <input v-model="form.confirmMotdepasse" class="inputform" type="password" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
                     </div>
 
                     <div class="sexe">
@@ -141,7 +141,7 @@ const { form, showModalInscription, armesDisponibles, error_message, handleSubmi
     height: 100vh;
     width: 80%;
     margin: 20px 0px;
-    background-image: url(../images/FeuilleIncriptionBackground.jpg);
+    background-image: url('/images/FeuilleIncriptionBackground.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;

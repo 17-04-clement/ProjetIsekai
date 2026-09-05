@@ -4,49 +4,87 @@ import About from '../views/About.vue'
 import Accueil from '../views/Accueil.vue'
 import Inscription from '../views/Inscription.vue'
 import Profile from '../views/Profile.vue'
-import Connexion from '@/views/Connexion.vue'
+import Connexion from '../views/Connexion.vue'
+import UpdateProfile from '../views/UpdateProfile.vue'
+import Dashboard from '@/views/HomeDashboard.vue'
+import UrlNotFound from '../views/UrlNotFound.vue'
+
+import MainProfile from '../components/MainProfile.vue'
+import MainUpdateProfile from '../components/MainUpdateProfile.vue'
 
 const routes = [
-  {
-    path: '/',
-    name: 'accueil',
-    component: Accueil
-  },
-  {
-    path: '/about',
-    name: 'about',
-    component: About
-  },
-  {
-    path: '/inscription',
-    name: 'inscription',
-    component: Inscription
-  },
-  {
-    path: '/profile',
-    name: 'profile',
-    component: Profile
-  },
-  {
-    path: '/connexion',
-    name: 'connexion',
-    component: Connexion
-  }
+    {
+        path: '/',
+        name: 'accueil',
+        component: Accueil
+    },
+    {
+        path: '/about',
+        name: 'about',
+        component: About
+    },
+    {
+        path: '/inscription',
+        name: 'inscription',
+        component: Inscription
+    },
+    {
+        path: '/connexion',
+        name: 'connexion',
+        component: Connexion
+    },
+    {
+        path: '/dashboard',
+        name: 'dashboard',
+        meta: { requiresAuth: true },
+        component: Dashboard
+    },
+    {
+        path: '/dashboard/profile',
+        meta: { requiresAuth: true },
+        children: [
+            {
+                path: '',
+                component: Profile,
+                children: [
+                    {
+                        path:'',
+                        component: MainProfile,
+                    }
+                ]
+            },
+            {
+                path: 'update_profile',
+                component: UpdateProfile,
+                children: [
+                    {
+                        path:'',
+                        component: MainUpdateProfile,
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        name: 'url-not-found',
+        component: UrlNotFound
+    }
 ]
 
 const router = createRouter({
-  history: createWebHistory(), routes
+    history: createWebHistory(), routes
 })
 
 router.beforeEach((to, from) => {
 
   const token = localStorage.getItem('token');
 
-  if (to.path === '/profile' && !token) {
-    return '/connexion';
-  }
+    if (to.matched.some((record) => record.meta.requiresAuth) && !token) {
+        return '/connexion';
+    }
 
-  return true;
+    return true;
 });
 
 export default router

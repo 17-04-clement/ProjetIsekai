@@ -21,7 +21,7 @@ const { form, error_message, handleLogin, clearErrorMessage } = useConnexion(for
                 <div class="connexion-container">
                     <!-- Champ pour l'adresse e-mail -->
                     <label class="required" for="emailConnexion">Adresse e-mail :</label>
-                    <input v-model="form.email" class="inputform" type="email" @input="clearErrorMessage" maxlength="75" id="emailConnexion" name="email" required autocomplete="current-email">
+                    <input v-model="form.email" class="inputform" type="email" @input="clearErrorMessage" maxlength="75" id="emailConnexion" name="email" required autocomplete="username">
 
                     <!-- Champ pour le mot de passe -->
                     <label class="required" for="motdepasseConnexion">Mot de passe :</label>
@@ -63,7 +63,7 @@ const { form, error_message, handleLogin, clearErrorMessage } = useConnexion(for
     height: 100vh;
     width: 80%;
     margin: 20px 0px;
-    background-image: url(../images/FeuilleIncriptionBackground.jpg);
+    background-image: url('/images/FeuilleIncriptionBackground.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;

@@ -1,14 +1,11 @@
-// Charge les variables d'environnement définies dans .env
-require('dotenv').config({ path: './.env', quiet:true })
+import { port } from './src/config/env.js';
 
 // Définition du n° de port sur lequel le serveur va écouter
-const port = process.env.PORT || 3000;
-
-const http = require('http')
-const app = require('./src/app'); // inclusion d'Express
+import { createServer } from 'http';
+import app from './src/app.js'; // inclusion d'Express
 
 // mise en oeuvre : on délègue la gestion des requêtes à Express
-const server = http.createServer(app);
+const server = createServer(app);
 
 // Démarrage de l'écoute des requêtes sur le port indiqué
 server.listen(port, () => {

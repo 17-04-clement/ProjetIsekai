@@ -1,72 +1,56 @@
-const db = require("../config/db");
-const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import * as userRepository from "../repositories/userRepository.js";
+import { createHttpError } from "../utils/errors.js";
 
 // GET /users
-exports.getAllUsers = async () => {
-
-    const [allUser] = await db.query("SELECT * FROM users")
-
-    return allUser;
+export const getAllUsers = async () => {
+    return userRepository.findAll();
 };
 
 // GET /users/:id
-exports.getUserByID = async (UserId) => {
-
-    const [userById] = await db.query("SELECT * FROM users WHERE id = ?", [UserId]);
-    
-    if (userById.length === 0) {
-        throw new Error("User not found"); // logique métier
-    }
-
-    return userById[0];
+export const getUserByID = async (UserId) => {
+    const user = await userRepository.findById(UserId);
+    if (!user) throw createHttpError(404, "Utilisateur introuvable");
+    return user;
 };
 
 // POST /users
-exports.createUser = async (UserData) => {
+export const createUser = async (UserData) => {
+    if (await userRepository.findByEmail(UserData.email)) {
+        throw createHttpError(409, "Cette adresse email est déjà utilisée");
+    }
 
-    const {
-        lastname,
-        firstname,
-        email,
-        password,
-        age,
-        story,
-        sex,
-        weapon,
-        class_user
-    } = UserData;
+    const password = await bcrypt.hash(UserData.password, 10);
+    const userId = await userRepository.create({ ...UserData, password });
 
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-    const [newUser] = await db.query(
-                        `INSERT INTO users (lastname, firstname, email, password, age, story, sex, weapon, class)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`, 
-                        [lastname, firstname, email, hashedPassword , age, story, sex, weapon, class_user]
-                    );
-    return newUser;
+    return jwt.sign(
+        { userId, email: UserData.email },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
 }
 
 // POST /login
-exports.loginUser = async (LoginData) => {
-
-    const { 
-        email, 
-        password 
-    } = LoginData;
-
-    const [rows] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
-    const userByEmail = rows[0];
+export const loginUser = async (LoginData) => {
+    const userByEmail = await userRepository.findByEmailWithPassword(LoginData.email);
 
     if (!userByEmail){
-        throw new Error("User not found associate with this email"); // logique métier
+        throw createHttpError(401, "Identifiants invalides");
     }
 
-    const isMatchPassword = await bcrypt.compare(password, userByEmail.password);
+    const isBcryptHash = /^\$2[aby]\$\d{2}\$/.test(userByEmail.password);
+    const isMatchPassword = isBcryptHash
+        ? await bcrypt.compare(LoginData.password, userByEmail.password)
+        : LoginData.password === userByEmail.password;
 
     if (!isMatchPassword) {
-        throw new Error("Mot de passe incorrect");
+        throw createHttpError(401, "Identifiants invalides");
+    }
+
+    if (!isBcryptHash) {
+        const password = await bcrypt.hash(LoginData.password, 10);
+        await userRepository.updatePassword(userByEmail.id, password);
     }
 
     // Création du token JWT
@@ -80,54 +64,25 @@ exports.loginUser = async (LoginData) => {
 }
 
 // PUT /users/:id
-exports.updateUser = async (UserId, UserData) => {
-
-    const {
-        lastname,
-        firstname,
-        email,
-        password,
-        age,
-        story,
-        sex,
-        weapon,
-        class_user
-    } = UserData;
-
-    const [updatedUser] = await db.query("SELECT * FROM users WHERE id = ?", [UserId]);
-    
-    if (updatedUser.length === 0) {
-        throw new Error("User not found"); // logique métier
+export const updateUser = async (UserId, UserData) => {
+    const updates = { ...UserData };
+    if (updates.email && await userRepository.findByEmailExceptId(updates.email, UserId)) {
+        throw createHttpError(409, "Cette adresse email est déjà utilisée");
     }
-
-    if (UserData.password) {
-        const saltRounds = 10;
-        UserData.password = await bcrypt.hash(UserData.password, saltRounds);
+    if (updates.password) updates.password = await bcrypt.hash(updates.password, 10);
+    if (updates.class_user !== undefined) {
+        updates.class = updates.class_user;
+        delete updates.class_user;
     }
-
-    // Mettre à jour l'utilisateur
-    await db.query(
-        `UPDATE users
-         SET lastname = ?, firstname = ?, email = ?, password = ?, age = ?, story = ?, sex = ?, weapon = ?, class = ?
-         WHERE id = ?`,
-        [lastname, firstname, email, UserData.password, age, story, sex, weapon, class_user, UserId]
-    );
-
-    const [updatedRows] = await db.query("SELECT * FROM users WHERE id = ?", [UserId]);
-
-    return updatedRows;
+    const updated = await userRepository.updateById(UserId, updates);
+    if (!updated) throw createHttpError(404, "Utilisateur introuvable");
+    return userRepository.findById(UserId);
 
 }
 
 //DELETE /users/:id
-exports.deleteUser = async (UserId) => {
+export const deleteUser = async (UserId) => {
+    const deleted = await userRepository.deleteById(UserId);
+    if (!deleted) throw createHttpError(404, "Utilisateur introuvable");
 
-    const [deleteUserById] = await db.query("DELETE FROM users WHERE id = ?", [UserId]);
-
-    if (deleteUserById.affectedRows == 0) {
-        throw new Error("User not found");
-    }
-
-    return deleteUserById;
-
-} 
+}
