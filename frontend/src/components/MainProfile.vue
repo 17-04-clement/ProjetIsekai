@@ -74,8 +74,16 @@ onMounted(async () => {
 
         </section>
 
-        <div class="btn-container-back-dashboard">
-            <router-link to="/dashboard/profile/update_profile" class="btn-updateProfile">Modifier le profil</router-link>
+        <div class="btn-container-update">
+
+            <div class="btn-container-go-profile-update">
+                <router-link to="/dashboard/profile/update_profile" class="btn-updateProfile">Modifier le profil</router-link>
+            </div>
+
+            <div class="btn-container-go-profile-update">
+                <router-link to="/dashboard/profile/update_password" class="btn-updateProfile">Modifier le mot de passe</router-link>
+            </div>
+
         </div>
 
     </main>
@@ -84,8 +92,14 @@ onMounted(async () => {
 
 <style scoped>
 
-.btn-container-back-dashboard {
-    flex: 1;
+.btn-container-update {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-container-go-profile-update {
     display: flex;
     flex-direction: column;
     align-items: center;

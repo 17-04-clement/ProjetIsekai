@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import * as userRepository from "../repositories/userRepository.js";
 import { createHttpError } from "../utils/errors.js";
+import { jwtSecret } from "../config/env.js";
 
 // GET /users
 export const getAllUsers = async () => {
@@ -25,9 +26,9 @@ export const createUser = async (UserData) => {
     const userId = await userRepository.create({ ...UserData, password });
 
     return jwt.sign(
-        { userId, email: UserData.email },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
+        { userId, email: UserData.email, role: "user" },
+        jwtSecret,
+        { expiresIn: "2h" }
     );
 }
 
@@ -39,25 +40,17 @@ export const loginUser = async (LoginData) => {
         throw createHttpError(401, "Identifiants invalides");
     }
 
-    const isBcryptHash = /^\$2[aby]\$\d{2}\$/.test(userByEmail.password);
-    const isMatchPassword = isBcryptHash
-        ? await bcrypt.compare(LoginData.password, userByEmail.password)
-        : LoginData.password === userByEmail.password;
+    const isMatchPassword = await bcrypt.compare(LoginData.password, userByEmail.password);
 
     if (!isMatchPassword) {
         throw createHttpError(401, "Identifiants invalides");
     }
 
-    if (!isBcryptHash) {
-        const password = await bcrypt.hash(LoginData.password, 10);
-        await userRepository.updatePassword(userByEmail.id, password);
-    }
-
     // Création du token JWT
     const token = jwt.sign(
-        { userId: userByEmail.id, email: userByEmail.email },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
+        { userId: userByEmail.id, email: userByEmail.email, role: userByEmail.role },
+        jwtSecret,
+        { expiresIn: "2h" }
     );
 
     return token;
@@ -69,7 +62,6 @@ export const updateUser = async (UserId, UserData) => {
     if (updates.email && await userRepository.findByEmailExceptId(updates.email, UserId)) {
         throw createHttpError(409, "Cette adresse email est déjà utilisée");
     }
-    if (updates.password) updates.password = await bcrypt.hash(updates.password, 10);
     if (updates.class_user !== undefined) {
         updates.class = updates.class_user;
         delete updates.class_user;

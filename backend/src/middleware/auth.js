@@ -1,17 +1,21 @@
 import jwt from "jsonwebtoken";
+import { jwtSecret } from "../config/env.js";
 
 export default (req, res, next) => {
 
     const header = req.headers.authorization;
 
     if (!header) {
-        return res.status(401).json({ error: "No token provided" });
+        return res.status(401).json({ error: "Token requis" });
     }
 
-    const token = header.split(" ")[1];
+    const match = header.match(/^Bearer\s+(\S+)$/i);
+    if (!match) {
+        return res.status(401).json({ error: "Format de token invalide" });
+    }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(match[1], jwtSecret);
 
         req.user = decoded; // on stocke les infos user
         next();

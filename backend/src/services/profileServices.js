@@ -4,7 +4,6 @@ import { createHttpError } from "../utils/errors.js";
 
 // GET /me
 export const getProfileById = async (UserId) => {
-
     const user = await profileRepository.findById(UserId);
     if (!user) throw createHttpError(404, "Utilisateur introuvable");
     return user;
@@ -16,7 +15,6 @@ export const updateProfile = async (UserId, UserData) => {
         "lastname",
         "firstname",
         "email",
-        "password",
         "age",
         "story",
         "sex",
@@ -30,13 +28,8 @@ export const updateProfile = async (UserId, UserData) => {
         throw createHttpError(409, "Cette adresse email est déjà utilisée");
     }
 
-    // Si mot de passe est fourni, on le hash
-    if (UserData.password) {
-        updates.password = await bcrypt.hash(UserData.password, 10);
-    }
-
     for (const field of allowedFields) {
-        if (UserData[field] !== undefined && field !== "password") {
+        if (UserData[field] !== undefined) {
             const dbField = field === "class_user" ? "class" : field;
             updates[dbField] = UserData[field];
         }
@@ -44,6 +37,24 @@ export const updateProfile = async (UserId, UserData) => {
 
     await profileRepository.updateById(UserId, updates);
     return profileRepository.findById(UserId);
+};
+
+// PATCH /me/password
+export const changePassword = async (UserId, PasswordData) => {
+    const user = await profileRepository.findByIdWithPassword(UserId);
+    if (!user) throw createHttpError(404, "Utilisateur introuvable");
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+        PasswordData.currentPassword,
+        user.password
+    );
+
+    if (!isCurrentPasswordValid) {
+        throw createHttpError(401, "Mot de passe actuel incorrect");
+    }
+
+    const newPassword = await bcrypt.hash(PasswordData.newPassword, 10);
+    await profileRepository.updatePassword(UserId, newPassword);
 };
 
 // DELETE /me/delete

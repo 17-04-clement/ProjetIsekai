@@ -11,6 +11,12 @@ export const updateProfile = async (req, res) => {
     res.json({ message: "Profil mis à jour" });
 }
 
+// PATCH /me/password
+export const changePassword = async (req, res) => {
+    await profileService.changePassword(req.user.userId, req.body);
+    res.json({ message: "Mot de passe mis à jour" });
+}
+
 // DELETE /me/delete
 export const deleteProfile = async (req, res) => {
     await profileService.deleteProfile(req.user.userId, req.body.password);

@@ -1,6 +1,6 @@
 import db from "../config/db.js";
 
-const publicFields = "id, lastname, firstname, email, age, story, sex, weapon, class";
+const publicFields = "id, lastname, firstname, email, age, story, sex, weapon, class, role, created_at, updated_at";
 
 export const findAll = async () => {
     const [rows] = await db.query(`SELECT ${publicFields} FROM users`);
@@ -13,7 +13,7 @@ export const findById = async (userId) => {
 };
 
 export const findByEmailWithPassword = async (email) => {
-    const [rows] = await db.query("SELECT id, email, password FROM users WHERE email = ?", [email]);
+    const [rows] = await db.query("SELECT id, email, password, role FROM users WHERE email = ?", [email]);
     return rows[0] || null;
 };
 

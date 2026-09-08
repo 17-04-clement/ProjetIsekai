@@ -153,7 +153,7 @@ const { form, showModalInscription, armesDisponibles, error_message, handleSubmi
 .inscription-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin: 160px 50px 0px 50px;
+    margin: 175px 50px 0px 50px;
     grid-gap: 15px;
 }
 

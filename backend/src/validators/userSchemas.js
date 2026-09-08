@@ -3,7 +3,7 @@ import { z } from "zod";
 const userFields = {
     lastname: z.string().trim().min(1).max(100),
     firstname: z.string().trim().min(1).max(100),
-    email: z.string().trim().email().max(255).transform((email) => email.toLowerCase()),
+    email: z.string().trim().max(255).pipe(z.email()).transform((email) => email.toLowerCase()),
     password: z.string().min(8).max(72),
     age: z.coerce.number().int().min(1).max(120),
     story: z.string().max(5000),
@@ -19,9 +19,21 @@ export const loginSchema = z.object({
     password: userFields.password
 }).strict();
 
-export const updateUserSchema = z.object(userFields).partial().strict();
+export const updateUserSchema = z.object(userFields).omit({ password: true }).partial().strict();
 
 export const updateProfileSchema = updateUserSchema;
+
+export const changePasswordSchema = z.object({
+    currentPassword: userFields.password,
+    newPassword: userFields.password,
+    confirmPassword: userFields.password
+}).refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Les mots de passe ne correspondent pas"
+}).refine((data) => data.currentPassword !== data.newPassword, {
+    path: ["newPassword"],
+    message: "Le nouveau mot de passe doit être différent de l'ancien"
+}).strict();
 
 export const userIdSchema = z.object({
     id: z.coerce.number().int().positive()

@@ -1,16 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import About from '../views/About.vue'
-import Accueil from '../views/Accueil.vue'
-import Inscription from '../views/Inscription.vue'
-import Profile from '../views/Profile.vue'
-import Connexion from '../views/Connexion.vue'
-import UpdateProfile from '../views/UpdateProfile.vue'
+import About from '@/views/About.vue'
+import Accueil from '@/views/Accueil.vue'
+import Inscription from '@/views/Inscription.vue'
+import Profile from '@/views/Profile.vue'
+import Connexion from '@/views/Connexion.vue'
+import UpdateProfile from '@/views/UpdateProfile.vue'
 import Dashboard from '@/views/HomeDashboard.vue'
-import UrlNotFound from '../views/UrlNotFound.vue'
+import UrlNotFound from '@/views/UrlNotFound.vue'
+import HomeAdmin from '@/views/HomeAdmin.vue'
 
 import MainProfile from '../components/MainProfile.vue'
 import MainUpdateProfile from '../components/MainUpdateProfile.vue'
+import MainUpdatePassword from '@/components/MainUpdatePassword.vue'
 
 const routes = [
     {
@@ -62,8 +64,24 @@ const routes = [
                         component: MainUpdateProfile,
                     }
                 ]
+            },
+            {
+                path: 'update_password',
+                component: UpdateProfile,
+                children: [
+                    {
+                        path:'',
+                        component: MainUpdatePassword,
+                    }
+                ]
             }
         ]
+    },
+    {
+        path: '/dashboard/admin/home',
+        name: 'admin-home',
+        meta: { requiresAuth: true },
+        component: HomeAdmin
     },
     {
         path: '/:pathMatch(.*)*',

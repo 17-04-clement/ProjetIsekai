@@ -117,28 +117,30 @@ Le processus d'authentification est le suivant :
 
 ## 🌐 API Endpoints
 
-### 🔐 Authentication
+### 🔐 Authentication (Tous public)
 
 | Route               | Description                                                |
 |---------------------|------------------------------------------------------------|
 | `POST /users/login` | Route pour se connecter avec son email et son mot de passe |
 | `POST /users/`      | Route pour la création d'un compte d'un nouveau profile    |
 
-### 👤 Users
+### 👤 Users (Utilisé par l'admin)
 
 | Route               | Description                                                |
 |---------------------|------------------------------------------------------------|
+| `GET /users/`       | Route pour obtenir tous les utilisateur                    |
 | `GET /users/:id`    | Route pour obtenir un utilisateur selon son id             |
 | `PUT /users/:id`    | Route pour modifier les infos d'un utilisateur par son id  |
 | `DELETE /users/:id` | Route pour supprimer un utilisateur par son id             |
 
-### 👤 Profile (Utilisateur connecté)
+### 👤 Profile (Utilisé par l'utilisateur connecté)
 
-| Route               | Description                                                |
-|---------------------|------------------------------------------------------------|
-| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté     |
-| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté    |
-| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                |
+| Route               | Description                                                   |
+|---------------------|---------------------------------------------------------------|
+| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté        |
+| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté       |
+| `PATCH /me/password`| Route pour modifier le mot de passe de l'utilisateur connecté |
+| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                   |
 
 ---
 

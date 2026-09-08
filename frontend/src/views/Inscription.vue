@@ -29,8 +29,17 @@ useHead({
         <!-- Le contenu de la page (header, main, footer) -->
 
         <HeaderDefault title="🌌 Portail d'inscription 🌌" intro="Bienvenue, futur héros !">
-          <p class="phraseIntro">⚠️ Ce formulaire est une étape cruciale pour rejoindre l’Isekai. Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique ! ⚠️</p>
-          <p class="phraseIntro">Merci de votre (future) bravoure !</p>
+
+            <div class="intro-form-text">
+
+                <p class="intro-text">Ce formulaire est une étape cruciale pour rejoindre l’Isekai. Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique !</p>
+
+                <p class="intro-text">⚠️ N'oubliez pas de garder votre mot de passe en sécurité car il est nécessaire pour accéder à votre compte et le modifier ! ⚠️</p>
+                
+                <p class="intro-text">Merci de votre (future) bravoure !</p>
+
+            </div>
+
         </HeaderDefault>
 
         <MainInscription />
@@ -42,4 +51,25 @@ useHead({
 </template>
 
 <style scoped>
+
+.intro-text {
+    margin: 5px;
+    padding: 5px;
+}
+
+.intro-form-text {
+    width: 80%; /* Pour laisser de la place autour */
+    margin-left: auto;
+    margin-right: auto;
+    background-size: cover;
+    border: 10px solid #616468;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    align-items: center;
+}
+
 </style>

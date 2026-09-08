@@ -1,32 +1,40 @@
 <script setup>
 
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
-
-function returnHome() {
-    router.push('/');
-}
-
 </script>
 
 <template>
 
     <main class="not-found-page">
 
-        <p class="not-found-code">Erreur 404</p>
+        <div class="not-found-content">
+            
+            <h1 class="not-found-code">Erreur 404 - URL non trouvé</h1>
 
-        <h1>URL non trouvé</h1>
+            <p class="not-found-message">Vous vous êtes perdu dans l'univers Isekai. Retrouvez votre chemin pour continuer votre aventure !!!</p>
 
-        <p>Vous vous êtes perdu dans l'univers Isekai. Retrouvez votre chemin pour continuer votre aventure !!!</p>
-
-        <button type="button" @click="returnHome">Retour à l'accueil</button>
+        </div>
 
     </main>
 
 </template>
 
 <style scoped>
+
+.not-found-content {
+    margin: 20px;
+    padding: 20px;
+    background: url(/images/bois-fond.jpg) no-repeat center center;
+    background-size: cover;
+    border: 10px solid #616468;
+    border-radius: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    align-items: center;
+}
 
 .not-found-page {
     min-height: 50vh;
@@ -39,10 +47,20 @@ function returnHome() {
 }
 
 .not-found-code {
+    background: #ffffff;
+    border: 2px solid;
+    border-radius: 10px;
     margin: 0;
-    font-size: 4rem;
+    font-size: 2.5rem;
     font-weight: bold;
-    color: #7b3af5;
+    color: #5a0bec;
+}
+
+.not-found-message {
+    margin: 20px;
+    padding: 20px;
+    font-size: 1.5rem;
+    color: #ffffff;
 }
 
 button {

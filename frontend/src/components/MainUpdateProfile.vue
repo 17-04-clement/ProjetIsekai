@@ -6,6 +6,11 @@ import { ref } from 'vue';
 const formRef = ref(null);
 const { form, error_message, handleUpdateProfile } = useUpdateProfile(formRef);
 
+// Remettre l'erreur à null lorsque l'utilisateur modifie les champs du formulaire
+function resetErrorMessage() {
+    error_message.value = null;
+}
+
 </script>
 
 <template>
@@ -17,7 +22,9 @@ const { form, error_message, handleUpdateProfile } = useUpdateProfile(formRef);
 
             <div class="carte-guilde fiche-personnage">
 
-                <p> Vous pouvez uniquement modifier votre nom, prénom, âge ou l'adresse magique !</p>
+                <h3>Modifier votre profil</h3>
+
+                <p>Modifier vos informations personnelles pour montrer votre vraie identité dans le monde d'Isekai.</p>
 
                 <form @submit.prevent="handleUpdateProfile" class="formIsekai formUpdateProfileIsekai" ref="formRef">
 
@@ -26,37 +33,37 @@ const { form, error_message, handleUpdateProfile } = useUpdateProfile(formRef);
                         <div class="nom">
                             <!-- Nom -->
                             <label class="required" for="nom">Nom :</label>
-                            <input v-model="form.lastname" class="inputform" type="text" maxlength="30" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
+                            <input v-model="form.lastname" @input="resetErrorMessage" class="inputform" type="text" maxlength="30" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
                         </div>
                         
                         <div class="prenom">
                             <!-- Prénom -->
                             <label class="required" for="prenom">Prénom :</label>
-                            <input v-model="form.firstname" class="inputform" type="text" maxlength="30" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
+                            <input v-model="form.firstname" @input="resetErrorMessage" class="inputform" type="text" maxlength="30" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
                         </div>
 
                         <div class="email">
                             <!-- Email -->
                             <label class="required" for="email">Adresse magique :</label>
-                            <input v-model="form.email" class="inputform" type="email" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
+                            <input v-model="form.email" @input="resetErrorMessage" class="inputform" type="email" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
                         </div>
 
                         <div class="age">
                             <!-- Âge -->
                             <label class="required" for="age">Âge :</label>
-                            <input v-model="form.age" class="inputform" type="number" maxlength="3" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
+                            <input v-model="form.age" @input="resetErrorMessage" class="inputform" type="number" maxlength="3" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
                         </div>
 
-                        <button class="btn-updateProfile buttonUpdateProfile" type="submit"> Mettre à jour votre profil !</button>
-
                     </div>
 
-                    <div>
-                        <!-- Affichage du message d'erreur en cas de problème de connexion -->
-                        <p v-if="error_message" class="error-message">{{ error_message }}</p>
-                    </div>
+                    <button class="btn-updateProfile buttonUpdateProfile" type="submit"> Mettre à jour votre profil !</button>
 
                 </form>
+
+                <div v-if="error_message">
+                    <!-- Affichage du message d'erreur en cas de problème de connexion -->
+                    <p class="error-message">{{ error_message }}</p>
+                </div>
 
             </div>
 
@@ -94,6 +101,17 @@ const { form, error_message, handleUpdateProfile } = useUpdateProfile(formRef);
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-gap: 15px;
+}
+
+.password-container {
+    margin: 30px 50px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.password-container > div:last-of-type {
+    grid-column: 1 / -1;
 }
 
 /* On cible le début du texte, que ce soit un label ou une légende */

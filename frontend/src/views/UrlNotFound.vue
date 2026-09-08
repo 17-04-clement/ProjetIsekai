@@ -32,7 +32,7 @@ useHead({
 
         <MainUrlNotFound/>
 
-        <DefaultFooter :showHomeButton="false"/>
+        <DefaultFooter :showHomeButton="false" :showNotFoundReturnButton="true"/>
 
     </div>
 

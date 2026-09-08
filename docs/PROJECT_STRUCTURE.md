@@ -9,11 +9,13 @@ ProjetIsekai/
 │   │   ├── controllers/
 │   │   │   ├── profileControllers.js       # Controller des routes Profile
 │   │   │   └── userControllers.js          # Controller des routes User
+│   │   ├── database/
+│   │   │   └── migrations/...              # Fichiers JS des migrations de la BDD (Knex)
 │   │   ├── middleware/
+│   │   │   ├── admin.js                    # Fichier JS qui s'occupe de la gestion des utilisateurs administrateur du site
 │   │   │   ├── auth.js                     # Fichier JS qui s'occupe de l'authentification JWT de l'utilisateur
 │   │   │   ├── errorHandler.js             # Fichier JS qui s'occupe des erreurs
 │   │   │   ├── logger.js                   # Fichier JS qui s'occupe de l'affichage dans la console du serveur et routes consomées
-│   │   │   ├── owner.js                    # Fichier JS qui s'occupe la propriété des routes (utilisateur connecté ou non)
 │   │   │   └── validate.js                 # Fichier JS qui s'occupe de la validité des données (formulaires) reçu de l'utilisateur
 │   │   ├── repositories/
 │   │   │   ├── profileRepository.js        # Fichier couche persistante pour un profile (utilisateur connecté)
@@ -30,6 +32,7 @@ ProjetIsekai/
 │   │   │   └── userSchemas.js              # Fichier JS du Schèma d'un utilisateur (Bibliothèque ZOD (pour la vérification des données))
 │   │   └── app.js                          # Fichier JS (l'app du backend)
 │   ├── .env                                # Variable d'environnement du projet (pas dans ce git...)
+│   ├── .knexfile                           # Fichier JS de configuration de Knex pour les migrations
 │   ├── package-lock.json                   # fichier de package(lock) (NodeJS/npm)
 │   ├── package.json                        # fichier de package (NodeJS/npm)
 │   └── server.js                           # Serveur JS du backend
@@ -45,11 +48,13 @@ ProjetIsekai/
 │   │   │   ├── BaseModal.vue               # Composant modal réutilisable (styles partagés)
 │   │   │   ├── DefaultFooter.vue           # Footer réutilisable avec prop showHomeButton
 │   │   │   ├── DefaultHeader.vue           # Header réutilisable avec props/slots
-│   │   │   ├── MainAcceuil.vue             # Contenu principal accueil
-│   │   │   ├── MainConnexion.vue           # Contenu principal de connexion
+│   │   │   ├── MainAcceuil.vue             # Contenu principal de l'accueil principale du site
+│   │   │   ├── MainConnexion.vue           # Contenu principal de connexion du site
 │   │   │   ├── MainDasboard.vue            # Contenu principal du tableau de bord (de l'utilsateur connecté)
-│   │   │   ├── MainInscription.vue         # Contenu principal du formulaire d'inscription
+│   │   │   ├── MainHomeDashboard.vue       # Contenu principal du tableau de bord (de l'admistrateur connecté)
+│   │   │   ├── MainInscription.vue         # Contenu principal du formulaire d'inscription du site
 │   │   │   ├── MainProfile.vue             # Contenu principal de l'affichage du profil (utilisateur connecté)
+│   │   │   ├── MainUpdatePassword.vue      # Contenu principal du formulaire de modification du mot de passe (utilisateur connecté)
 │   │   │   ├── MainUpdateProfile.vue       # Contenu principal du formulaire de mise à jour des informations (utilisateur connecté)
 │   │   │   ├── MainUrlNotFound.vue         # Contenu principal de mise à jour des informations (utilisateur connecté)
 │   │   │   ├── ModalAccueil.vue            # Contenu principal de la modale d'accueil
@@ -70,6 +75,7 @@ ProjetIsekai/
 │   │   │   ├── About.vue                   # Page à propos (en développement)
 │   │   │   ├── Accueil.vue                 # Page d'accueil
 │   │   │   ├── Connexion.vue               # Page de connextion
+│   │   │   ├── HomeAdmin.vue               # Page du tableau de bord administrateur (administrateur connecté)
 │   │   │   ├── HomeDashboard.vue           # Page du tableau de bord (utilisateur connecté)
 │   │   │   ├── Inscription.vue             # Page d'inscription
 │   │   │   ├── Profile.vue                 # Page de profil utilisateur

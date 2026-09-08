@@ -9,6 +9,8 @@ export const findByIdWithPassword = async (userId) => {
     return rows[0] || null;
 };
 
+export const updatePassword = userRepository.updatePassword;
+
 export const updateById = async (userId, updates) => userRepository.updateById(userId, updates);
 
 export const deleteById = async (userId) => userRepository.deleteById(userId);

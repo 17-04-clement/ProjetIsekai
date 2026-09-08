@@ -24,7 +24,7 @@ app.get("/", (req, res) => {
     res.json({
 
         status: "API en ligne",
-        message: "Utilise /users pour récupérer la liste des utilisateurs"
+        message: "API ProjetIsekai opérationnelle"
 
     });
 });
