@@ -1,14 +1,14 @@
 <script setup>
 
-import { ref } from 'vue';
+    import { ref } from 'vue';
 
-import ModalAccueil from '@/components/ModalAccueil.vue';
+    import HomeModal from '@/components/HomeModal.vue';
 
-const showModalAccueil = ref(false);
+    const showModalAccueil = ref(false);
 
-function openModal() {
-    showModalAccueil.value = true;
-}
+    function openModal() {
+        showModalAccueil.value = true;
+    }
 
 </script>
 
@@ -44,43 +44,43 @@ function openModal() {
 
     </main>
 
-    <ModalAccueil :visible="showModalAccueil" @close="showModalAccueil = false"/>
+    <HomeModal :visible="showModalAccueil" @close="showModalAccueil = false"/>
 
 </template>
 
 <style scoped>
 
-.paysage {
-    height: 530px;
-    width: 600px;
-    margin: 20px;
-}
-
-.btn-aventure {
-    font-size: 20px;
-    margin: 30px 0px 30px 0px;
-    background: linear-gradient(90deg, #8e44ad, #3498db);
-}
-
-.btn-aventure:hover {
-    background: linear-gradient(90deg, #3498db, #8e44ad);
-    transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
-    box-shadow: 0 0 15px rgba(255,255,255,0.4);
-}
-
-@media (max-width: 640px) {
-
     .paysage {
-        height: 280px;
-        width: 280px;
-        margin: 5px;
+        height: 530px;
+        width: 600px;
+        margin: 20px;
     }
 
     .btn-aventure {
-        font-size: 18px;
-        margin: 20px 0px 20px 0px;
+        font-size: 20px;
+        margin: 30px 0px 30px 0px;
+        background: linear-gradient(90deg, #8e44ad, #3498db);
     }
 
-}
+    .btn-aventure:hover {
+        background: linear-gradient(90deg, #3498db, #8e44ad);
+        transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+        box-shadow: 0 0 15px rgba(255,255,255,0.4);
+    }
+
+    @media (max-width: 640px) {
+
+        .paysage {
+            height: 280px;
+            width: 280px;
+            margin: 5px;
+        }
+
+        .btn-aventure {
+            font-size: 18px;
+            margin: 20px 0px 20px 0px;
+        }
+
+    }
 
 </style>

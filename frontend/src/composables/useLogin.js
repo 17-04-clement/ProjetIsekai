@@ -1,8 +1,9 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router';
+
 import api from '@/services/api';
 
-export function useConnexion(formRef) {
+export function useLogin(formRef) {
 
     const router = useRouter();
     const error_message = ref('');

@@ -1,15 +1,15 @@
-import { classesArmes } from '@/constants/isekaiGame.js'
+import { ref, computed, reactive, watch } from 'vue'
+import { useRouter } from 'vue-router';
+
 import api from '@/services/api';
 
-import { useRouter } from 'vue-router';
-import { ref, computed, reactive, watch } from 'vue'
+import { classesArmes } from '@/constants/isekaiGame.js'
 
-export function useInscription(formRef) {
+export function useRegister(formRef) {
 
     const router = useRouter();
-
     const error_message = ref('');
-    const showModalInscription = ref(false);
+    const showRegisterModal = ref(false);
     const MAX_WORD_LENGTH = 30;
 
     const form = reactive({
@@ -72,24 +72,37 @@ export function useInscription(formRef) {
             return;
         }
 
-        if (form.motdepasse !== form.confirmMotdepasse) {
-            error_message.value = "Les mots de passe ne correspondent pas.";
-            return;
-        }
+        error_message.value = '';
 
-        showModalInscription.value = true;
+        showRegisterModal.value = true;
     };
 
     const handleRegister = async () => {
+
+        if (form.motdepasse !== form.confirmMotdepasse) {
+            error_message.value = "Les mots de passe ne correspondent pas.";
+            return false;
+        }
+
         try {
+
             const registration = await api.post('/users', getUserPayload());
+
             localStorage.setItem('token', registration.data.token);
+
             router.push('/dashboard');
+
+            return true;
+
         } catch (err) {
+
             const details = err.response?.data?.details;
+            
             error_message.value = details?.length
                 ? details.map((detail) => `${detail.field}: ${detail.message}`).join(' | ')
-                : (err.response?.data?.error || "Erreur lors de l'inscription");
+                : (err.response?.data?.error || "Erreur lors de l'Register");
+
+            return false;
         }
     };
 
@@ -113,7 +126,7 @@ export function useInscription(formRef) {
     return {
         form,
         formRef,
-        showModalInscription,
+        showRegisterModal,
         armesDisponibles,
         error_message,
         handleRegister,

@@ -1,32 +1,10 @@
 <script setup>
 
-import { useRouter } from 'vue-router';
-import { onMounted, ref } from 'vue';
+    import { useCurrentUser } from '@/composables/useCurrentUser.js'
 
-import api from '@/services/api';
+    import { formatKey } from '@/utils/helpers.js'
 
-import { formatKey } from '@/utils/helpers.js';
-
-const router = useRouter();
-const user = ref({
-    firstname: '',
-    lastname: ''
-});
-
-onMounted(async () => {
-    try {
-        const response = await api.get('/me');
-        user.value = response.data.user;
-    } catch (err) {
-        localStorage.removeItem('token');
-        router.push('/connexion');
-    }
-});
-
-function deconnexion(){
-    localStorage.removeItem('token');
-    router.push('/connexion');
-}
+    const { user, loading, logout } = useCurrentUser()
 
 </script>
 
@@ -36,11 +14,13 @@ function deconnexion(){
 
         <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai !</h3>
 
-        <div class="dashboard-container" v-if="user.role === 'admin'">
+        <div v-if="loading">Chargement...</div>
+
+        <div class="dashboard-container" v-else-if="user?.role === 'admin'">
 
             <div class="dashboard-text-intro">
 
-                <p class="text-intro">Bonjour Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</p>
+                <h1 class="text-intro">Bonjour Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h1>
 
                 <p class="text-intro">Vous êtes maintenant dans votre espace personnel et administrateur de l'isekai.</p>
 
@@ -61,13 +41,13 @@ function deconnexion(){
 
                 <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">Plonger dans la mini aventure de l'isekai</router-link>
                 
-                <button class="btn-deconnexion" @click="deconnexion" >🚪 Déconnexion</button>
+                <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
 
             </div>
 
         </div>
 
-        <div class="dashboard-container" v-if="user.role === 'user'">
+        <div class="dashboard-container" v-else-if="user?.role === 'user'">
 
             <div class="dashboard-text-intro">
 
@@ -90,7 +70,7 @@ function deconnexion(){
 
                 <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">Plonger dans la mini aventure de l'isekai</router-link>
                 
-                <button class="btn-deconnexion" @click="deconnexion" >🚪 Déconnexion</button>
+                <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
 
             </div>
             

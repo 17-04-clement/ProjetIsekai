@@ -1,22 +1,23 @@
 <script setup>
 
-import HeaderDefault from '@/components/DefaultHeader.vue';
-import DefaultFooter from '@/components/DefaultFooter.vue';
+    import { useHead } from '@vueuse/head';
 
-import { useHead } from '@vueuse/head';
+    import DefaultHeader from '@/components/DefaultHeader.vue';
+    import UpdateProfileContent from '@/views/page-contents/UpdateProfileContent.vue';
+    import DefaultFooter from '@/components/DefaultFooter.vue';
 
-useHead({
-    title: 'Portail Isekai - Profil Update',
-    meta: [
-        // Metadonnées de la page de profil update
-        { name: 'description', content: 'Menu pour mettre à jour le profile de l\'aventurier ! un monde parallèle d\'aventure et de magie vous attend. Mettez à jour vos informations de héros !' },
-        { name: 'keywords', content: 'Isekai, profile, carte, héros, magie, aventures, statistiques, modification' },
-        // Métadonnées Open Graph pour les réseaux sociaux
-        { property: 'og:title', content: 'Profil Update - Portail Isekai' },
-        { property: 'og:description', content: 'Découvrez le menu pour modifier le profil dans le monde fantastique de l\'Isekai.' },
-        { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
-    ]
-});
+    useHead({
+        title: 'Portail Isekai - Modification du profil',
+        meta: [
+            // Metadonnées de la page de mise à jour du mot de passe
+            { name: 'description', content: 'Modifiez les informations de votre profil aventurier dans le portail Isekai.' },
+            { name: 'keywords', content: 'Isekai, profil, modification, aventurier' },
+            // Métadonnées Open Graph pour les réseaux sociaux
+            { property: 'og:title', content: 'Modification du profil - Portail Isekai' },
+            { property: 'og:description', content: 'Modifiez les informations de votre profil aventurier.' },
+            { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
+        ]
+    });
 
 </script>
 
@@ -27,9 +28,9 @@ useHead({
 
         <!-- Le contenu de la page (header, main, footer) -->
 
-        <HeaderDefault title="🎉 Votre profil d'aventurier ! 🎉" intro="Mettre à jour vos informations !"/>
+        <DefaultHeader title="🎉 Votre profil d'aventurier ! 🎉" intro="Mettre à jour vos informations !"/>
 
-        <RouterView/>
+        <UpdateProfileContent/>
 
         <DefaultFooter :showHomeButton="false" :showBackProfileButton="true"/>
 

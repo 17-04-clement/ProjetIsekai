@@ -1,5 +1,6 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router';
+
 import api from '@/services/api';
 
 export function useUpdateProfile(formRef) {
@@ -42,6 +43,7 @@ export function useUpdateProfile(formRef) {
     const handleUpdateProfile = async () => {
 
         try {
+
             // On crée un objet PATCH avec les champs non vides
             const updateData = {};
 
@@ -73,6 +75,7 @@ export function useUpdateProfile(formRef) {
     }
 
     const handleChangePassword = async () => {
+
         try {
 
             await api.patch('/me/password', passwordForm);
@@ -87,15 +90,20 @@ export function useUpdateProfile(formRef) {
         } catch (err) {
 
             if (err.response?.status === 401) {
+                
                 error_message.value = "Le mot de passe actuel est incorrect.";
+
                 return;
             }
 
             if (err.response?.status === 400) {
+
                 const details = err.response.data?.details;
+
                 error_message.value = details?.length
                     ? details.map((detail) => detail.message).join(' | ')
                     : "Les données du mot de passe sont invalides.";
+
                 return;
             }
 

@@ -1,50 +1,52 @@
 <script setup>
 
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import api from '@/services/api';
+    import { ref } from 'vue';
+    import { useRouter } from 'vue-router';
 
-const router = useRouter();
-const isAuthenticated = ref(Boolean(localStorage.getItem('token')));
+    const router = useRouter();
+    const isAuthenticated = ref(Boolean(localStorage.getItem('token')));
 
-defineProps({
-    showHomeButton: {
-        type: Boolean,
-        default: true,
-    },
-    showBackDashboardButton: {
-        type: Boolean,
-        default: false,
-    },
-    showBackProfileButton: {
-        type: Boolean,
-        default: false,
-    },
-    showNotFoundReturnButton: {
-        type: Boolean,
-        default: false,
-    },
-});
+    defineProps({
+        showHomeButton: {
+            type: Boolean,
+            default: true,
+        },
+        showBackDashboardButton: {
+            type: Boolean,
+            default: false,
+        },
+        showBackDashboardAdminButton: {
+            type: Boolean,
+            default: false,
+        },
+        showBackProfileButton: {
+            type: Boolean,
+            default: false,
+        },
+        showNotFoundReturnButton: {
+            type: Boolean,
+            default: false,
+        },
+    });
 
-async function returnFromNotFound() {
-    const token = localStorage.getItem('token');
+    async function returnFromNotFound() {
 
-    if (!token) {
-        isAuthenticated.value = false;
-        router.push('/');
-        return;
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            isAuthenticated.value = false;
+            router.push('/');
+            return;
+        }
+
+        try {
+            router.push('/dashboard');
+        } catch (err) {
+            localStorage.removeItem('token');
+            isAuthenticated.value = false;
+            router.push('/');
+        }
     }
-
-    try {
-        const response = await api.get('/me');
-        const user = response.data.user;
-        router.push(user.role === 'admin' ? '/dashboard/admin/home' : '/dashboard');
-    } catch (err) {
-        localStorage.removeItem('token');
-        isAuthenticated.value = false;
-        router.push('/');
-    }
-}
 
 </script>
 
@@ -72,6 +74,10 @@ async function returnFromNotFound() {
             </button>
         </div>
 
+        <div v-if="showBackDashboardAdminButton">
+            <router-link to="/dashboard/admin/home" class="btn-retour">🔙 Retour au tableau de bord admin</router-link>
+        </div>
+
         <slot />
 
         <p>&copy; 2025 Isekai Portal - Tous droits réservés - Auteur Magniez Clément</p>
@@ -82,9 +88,9 @@ async function returnFromNotFound() {
 
 <style scoped>
 
-.btn-retour{
-    margin: 15px 10px 30px 10px;
-    background-color: #005dff;
-}
+    .btn-retour{
+        margin: 15px 10px 30px 10px;
+        background-color: #005dff;
+    }
 
 </style>

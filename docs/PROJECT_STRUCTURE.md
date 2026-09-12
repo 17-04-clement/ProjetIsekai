@@ -48,20 +48,12 @@ ProjetIsekai/
 │   │   │   ├── BaseModal.vue               # Composant modal réutilisable (styles partagés)
 │   │   │   ├── DefaultFooter.vue           # Footer réutilisable avec prop showHomeButton
 │   │   │   ├── DefaultHeader.vue           # Header réutilisable avec props/slots
-│   │   │   ├── MainAcceuil.vue             # Contenu principal de l'accueil principale du site
-│   │   │   ├── MainConnexion.vue           # Contenu principal de connexion du site
-│   │   │   ├── MainDasboard.vue            # Contenu principal du tableau de bord (de l'utilsateur connecté)
-│   │   │   ├── MainHomeDashboard.vue       # Contenu principal du tableau de bord (de l'admistrateur connecté)
-│   │   │   ├── MainInscription.vue         # Contenu principal du formulaire d'inscription du site
-│   │   │   ├── MainProfile.vue             # Contenu principal de l'affichage du profil (utilisateur connecté)
-│   │   │   ├── MainUpdatePassword.vue      # Contenu principal du formulaire de modification du mot de passe (utilisateur connecté)
-│   │   │   ├── MainUpdateProfile.vue       # Contenu principal du formulaire de mise à jour des informations (utilisateur connecté)
-│   │   │   ├── MainUrlNotFound.vue         # Contenu principal de mise à jour des informations (utilisateur connecté)
-│   │   │   ├── ModalAccueil.vue            # Contenu principal de la modale d'accueil
-│   │   │   └── ModalInscription.vue        # Modale de confirmation d'inscription
+│   │   │   ├── HomeModal.vue               # Contenu principal de la modale d'accueil       
+│   │   │   └── RegisterModal.vue           # Modale de confirmation de l'inscription
 │   │   ├── composables/
-│   │   │   ├── useConnexion.js             # Logique réutilisable du formulaire de connexion
-│   │   │   ├── useInscription.js           # Logique réutilisable du formulaire d'inscription
+│   │   │   ├── useCurrentUser.js           # Logique réutilisable de la récupération de l'utilisateur connecté
+│   │   │   ├── useLogin.js                 # Logique réutilisable du formulaire de connexion
+│   │   │   ├── useRegister.js              # Logique réutilisable du formulaire d'inscription
 │   │   │   └── useUpdateProfile.js         # Logique réutilisable du formulaire de mise à jour des informations (utilisateur connecté)
 │   │   ├── constants/
 │   │   │   └── isekaiGame.js               # Données du jeu (classes, armes, emojis)
@@ -72,15 +64,29 @@ ProjetIsekai/
 │   │   ├── utils/
 │   │   │   └── helpers.js                  # Fonctions utilitaires (formatage, etc.)
 │   │   ├── views/
-│   │   │   ├── About.vue                   # Page à propos (en développement)
-│   │   │   ├── Accueil.vue                 # Page d'accueil
-│   │   │   ├── Connexion.vue               # Page de connextion
-│   │   │   ├── HomeAdmin.vue               # Page du tableau de bord administrateur (administrateur connecté)
-│   │   │   ├── HomeDashboard.vue           # Page du tableau de bord (utilisateur connecté)
-│   │   │   ├── Inscription.vue             # Page d'inscription
-│   │   │   ├── Profile.vue                 # Page de profil utilisateur
-│   │   │   ├── UpdateProfile.vue           # Page de mise à jour des informations (utilisateur connecté)
-│   │   │   └── UrlNotFound.vue             # Page url non trouvé (404)
+│   │   │   ├── page-contents/
+│   │   │   │   ├── DashboardAdminContent.vue       # Contenu principal du tableau de bord (de l'admistrateur connecté)
+│   │   │   │   ├── DashboardContent.vue            # Contenu principal du tableau de bord (de l'utilsateur connecté)
+│   │   │   │   ├── HomeContent.vue                 # Contenu principal de l'accueil principale du site
+│   │   │   │   ├── LoginContent.vue                # Contenu principal de connexion du site
+│   │   │   │   ├── ProfileContent.vue              # Contenu principal de l'affichage du profil (utilisateur connecté)
+│   │   │   │   ├── RegisterContent.vue             # Contenu principal du formulaire d'inscription du site
+│   │   │   │   ├── UpdatePasswordContent.vue       # Contenu principal du formulaire de modification du mot de passe (utilisateur connecté)
+│   │   │   │   ├── UpdateProfileContent.vue        # Contenu principal du formulaire de mise à jour des informations (utilisateur connecté)
+│   │   │   │   ├── UrlNotFoundContent.vue          # Contenu principal de mise à jour des informations (utilisateur connecté)
+│   │   │   │   └── UserListContent.vue             # Contenu principal de la liste des utilisateurs (de l'admistrateur connecté)
+│   │   │   ├── About.vue                       # Page à propos (en développement)
+│   │   │   ├── Home.vue                        # Page d'accueil
+│   │   │   ├── Login.vue                       # Page de connextion
+│   │   │   ├── HomeDashboard.vue               # Page du tableau de bord (utilisateur connecté)
+│   │   │   ├── HomeDashboardAdmin.vue          # Page du tableau de bord administrateur (administrateur connecté)
+│   │   │   ├── Login.vue                       # Page de connexion
+│   │   │   ├── Profile.vue                     # Page de profil utilisateur
+│   │   │   ├── Register.vue                    # Page d'inscription
+│   │   │   ├── UpdatePassword.vue              # Page de mise à jour du mot de passe de l'utilisateur
+│   │   │   ├── UpdateProfile.vue               # Page de mise à jour des informations de l'utilisateur
+│   │   │   ├── UrlNotFound.vue                 # Page url non trouvé (404)
+│   │   │   └── UserList.vue                    # Page de la listes des utilisateurs (administrateur connecté)
 │   │   ├── App.vue                         # Composant racine                             
 │   │   └── main.js                         # Point d'entrée de l'application
 |   ├── index.html                          # Fichier d'entré HTML de VueJS

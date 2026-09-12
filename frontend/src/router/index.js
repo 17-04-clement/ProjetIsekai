@@ -1,24 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import About from '@/views/About.vue'
-import Accueil from '@/views/Accueil.vue'
-import Inscription from '@/views/Inscription.vue'
+import Home from '@/views/Home.vue'
+import Register from '@/views/Register.vue'
 import Profile from '@/views/Profile.vue'
-import Connexion from '@/views/Connexion.vue'
+import Login from '@/views/Login.vue'
 import UpdateProfile from '@/views/UpdateProfile.vue'
+import UpdatePassword from '@/views/UpdatePassword.vue'
 import Dashboard from '@/views/HomeDashboard.vue'
 import UrlNotFound from '@/views/UrlNotFound.vue'
-import HomeAdmin from '@/views/HomeAdmin.vue'
-
-import MainProfile from '../components/MainProfile.vue'
-import MainUpdateProfile from '../components/MainUpdateProfile.vue'
-import MainUpdatePassword from '@/components/MainUpdatePassword.vue'
+import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
+import UserList from '@/views/UserList.vue'
 
 const routes = [
     {
         path: '/',
-        name: 'accueil',
-        component: Accueil
+        name: 'home',
+        component: Home
     },
     {
         path: '/about',
@@ -26,14 +24,14 @@ const routes = [
         component: About
     },
     {
-        path: '/inscription',
-        name: 'inscription',
-        component: Inscription
+        path: '/register',
+        name: 'Register',
+        component: Register
     },
     {
-        path: '/connexion',
-        name: 'connexion',
-        component: Connexion
+        path: '/login',
+        name: 'login',
+        component: Login
     },
     {
         path: '/dashboard',
@@ -43,45 +41,33 @@ const routes = [
     },
     {
         path: '/dashboard/profile',
+        name: 'profile',
         meta: { requiresAuth: true },
-        children: [
-            {
-                path: '',
-                component: Profile,
-                children: [
-                    {
-                        path:'',
-                        component: MainProfile,
-                    }
-                ]
-            },
-            {
-                path: 'update_profile',
-                component: UpdateProfile,
-                children: [
-                    {
-                        path:'',
-                        component: MainUpdateProfile,
-                    }
-                ]
-            },
-            {
-                path: 'update_password',
-                component: UpdateProfile,
-                children: [
-                    {
-                        path:'',
-                        component: MainUpdatePassword,
-                    }
-                ]
-            }
-        ]
+        component: Profile
+    },
+    {
+        path: '/dashboard/profile/update_profile',
+        name: 'profile-update',
+        meta: { requiresAuth: true },
+        component: UpdateProfile
+    },
+    {
+        path: '/dashboard/profile/update_password',
+        name: 'password-update',
+        meta: { requiresAuth: true },
+        component: UpdatePassword
     },
     {
         path: '/dashboard/admin/home',
         name: 'admin-home',
-        meta: { requiresAuth: true },
-        component: HomeAdmin
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: HomeDashboardAdmin
+    },
+    {
+        path: '/dashboard/admin/users',
+        name: 'admin-users',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: UserList
     },
     {
         path: '/:pathMatch(.*)*',
@@ -94,12 +80,34 @@ const router = createRouter({
     history: createWebHistory(), routes
 })
 
+function getTokenPayload(token) {
+
+    try {
+
+        const payload = token.split('.')[1];
+
+        return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+
+    } catch {
+        return null;
+    }
+}
+
 router.beforeEach((to, from) => {
 
-  const token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
 
     if (to.matched.some((record) => record.meta.requiresAuth) && !token) {
-        return '/connexion';
+        return '/login';
+    }
+
+    if (to.matched.some((record) => record.meta.requiresAdmin)) {
+
+        const user = getTokenPayload(token);
+
+        if (user?.role !== 'admin') {
+            return '/dashboard';
+        }
     }
 
     return true;

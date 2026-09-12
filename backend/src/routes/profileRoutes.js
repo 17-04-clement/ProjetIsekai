@@ -9,16 +9,19 @@ import { validate } from "../middleware/validate.js";
 
 import { changePasswordSchema, deleteProfileSchema, updateProfileSchema } from "../validators/userSchemas.js";
 
-// GET /me/
-router.get("/", authMiddleware, profileController.getProfile);
+// Toutes les routes de ce fichier nécessitent une authentification (token JWT valide)
+router.use(authMiddleware);
 
-// PATCH /me/udpate
-router.patch("/update", authMiddleware, validate(updateProfileSchema), profileController.updateProfile);
+// GET /me/
+router.get("/", profileController.getProfile);
+
+// PATCH /me/update
+router.patch("/update", validate(updateProfileSchema), profileController.updateProfile);
 
 // PATCH /me/password
-router.patch("/password", authMiddleware, validate(changePasswordSchema), profileController.changePassword);
+router.patch("/password", validate(changePasswordSchema), profileController.changePassword);
 
 // DELETE /me/delete
-router.delete("/delete", authMiddleware, validate(deleteProfileSchema), profileController.deleteProfile);
+router.delete("/delete", validate(deleteProfileSchema), profileController.deleteProfile);
 
 export default router;

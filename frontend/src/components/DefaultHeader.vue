@@ -1,15 +1,15 @@
 <script setup>
 
-const props = defineProps({
-  title: {
-    type: String,
-    default: '',
-  },
-  intro: {
-    type: String,
-    default: '',
-  }
-});
+    const props = defineProps({
+        title: {
+            type: String,
+            default: '',
+        },
+        intro: {
+            type: String,
+            default: '',
+        }
+    });
 
 </script>
 
@@ -30,12 +30,12 @@ const props = defineProps({
 
 <style scoped>
 
-.header-intro {
-  font-style: italic;
-}
+    .header-intro {
+        font-style: italic;
+    }
 
-header {
-  text-align: center;
-}
+    header {
+        text-align: center;
+    }
 
 </style>
