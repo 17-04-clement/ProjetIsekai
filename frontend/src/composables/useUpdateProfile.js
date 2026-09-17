@@ -119,4 +119,4 @@ export function useUpdateProfile(formRef) {
         handleUpdateProfile,
         handleChangePassword
     }
-}
+};

@@ -1,18 +1,219 @@
 <script setup>
 
+    import { ref } from 'vue';
+
+    import { useAllUsers } from '@/composables/useAllUsers';
+
+    import { formatDate } from '@/utils/helpers.js'
+
+    import DeleteUserModal from '@/components/DeleteUserModal.vue';
+    import UpdateUserRoleModal from '@/components/UpdateUserRoleModal.vue';
+
+    const { users, loadUsers } = useAllUsers();
+
+    const showDeleteModal = ref(false);
+    const showRoleModal = ref(false);
+    const userSelected = ref(null);
+    const userCurrentRole = ref(null);
+
+    function openDeleteModal(userId) {
+        showDeleteModal.value = true;
+        userSelected.value = userId;
+    }
+
+    function openRoleModal(userId, role) {
+        showRoleModal.value = true;
+        userSelected.value = userId;
+        userCurrentRole.value = role;
+    }
+
+    async function handleUserDeleted() {
+        showDeleteModal.value = false;
+        await loadUsers();
+    }
+
+    async function handleUserRoleUpdated() {
+        showRoleModal.value = false;
+        await loadUsers();
+    }
+
 </script>
 
 <template>
 
-    <!-- Contenu principal de la page profile -->
+    <!-- Contenu principal de la page de la liste des utilisateurs -->
     <main>
 
-        <p>EN DEVELOPPEMENT...</p>
+        <div class="users-collection-container">
+
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Adresse magique</th>
+                        <th>Role</th>
+                        <th>Compte crée le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr v-for="(value, key) in users" :key="key">
+
+                        <td>{{value.lastname}}</td>
+
+                        <td>{{value.firstname}}</td>
+
+                        <td>
+                            <div class="scroll-email">
+                                {{value.email}}
+                            </div>
+                        </td>
+
+                        <td>{{value.role}}</td>
+
+                        <td>{{formatDate(value.created_at)}}</td>
+
+                        <td>
+                            <div class="manage-container">
+
+                                <button title="Supprimer un utilisateur" class="manage-button" @click="openDeleteModal(value.id)">
+                                    ❌
+                                </button>
+                                
+                                <button title="Modifier le rôle" class="manage-button" @click="openRoleModal(value.id, value.role)">
+                                    <span v-if="value.role == 'admin'">🔓</span>
+                                    <span v-else>🔒</span>
+                                </button> 
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     </main>
+
+    <DeleteUserModal :visible="showDeleteModal" :userId="userSelected" @close="handleUserDeleted"/>
+
+    <UpdateUserRoleModal :visible="showRoleModal" :userId="userSelected" :userCurrentRole="userCurrentRole" @close="handleUserRoleUpdated"/>
 
 </template>
 
 <style scoped>
+
+    .users-collection-container {
+        display: flex;
+        margin: 10px;
+        padding: 15px;
+        flex: 1;
+        flex-direction: column;
+        align-items: stretch;
+        background-image: linear-gradient(rgba(20, 30, 60, 0), rgba(20, 30, 60, 0)), url(/images/bois-fond-2.jpg);
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        border: 2px solid white;
+        border-radius: 10px;
+    }
+
+    .users-table {
+        width: auto;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        border-collapse: separate;
+        border: 2px solid #4fa3ff;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        background: linear-gradient(135deg, rgba(13, 129, 236, 0.92), rgba(45, 76, 145, 0.92)); /* Fond légèrement magique */
+        box-shadow: 0 0 8px rgba(79, 163, 255, 0.8), 0 0 20px rgba(79, 163, 255, 0.35), inset 0 0 15px rgba(255, 255, 255, 0.08); /* Effet lumineux */
+        border-radius: 6px;
+        overflow: hidden;
+        table-layout: fixed; 
+    }
+
+    .users-table th {
+        padding: 20px;
+        background: linear-gradient(to bottom, #163b70, #0b2850);
+        color: #dff2ff;
+        border: 1px solid #4fa3ff;
+        font-weight: 700;
+        text-align: left;
+        text-shadow: 0 0 5px rgba(120, 210, 255, 0.8);
+        box-shadow: inset 0 -2px 0 rgba(100, 190, 255, 0.3);
+    }
+
+    .users-table thead th {
+        text-align: center;
+    }
+
+    .users-table td {
+        word-break: break-all;
+        overflow-wrap: anywhere;
+        max-width: 200px;
+        padding: 20px 5px;
+        color: #f0f7ff;
+        border: 1px solid rgba(130, 200, 255, 0.35);
+        background: rgba(8, 45, 90, 0.45);
+        transition: background-color 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .users-table tbody tr:nth-child(even) td {
+        background: rgba(20, 65, 115, 0.5);
+    }
+
+    .users-table tbody tr:hover td {
+        background: rgba(80, 170, 255, 0.25);
+        color: white;
+        text-shadow: 0 0 6px rgba(130, 220, 255, 0.9);
+        border-color: rgba(130, 220, 255, 0.8);
+    }
+
+    .users-table tbody tr {
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .users-table tbody tr:hover {
+        transform: scale(1.002);
+        filter: drop-shadow(0 0 4px rgba(80, 180, 255, 0.5));
+    }
+
+    .manage-button {
+        background-color: dodgerblue;
+        padding: 10px;
+    }
+
+    .manage-button:hover {
+        background-color: white;
+        padding: 10px;
+    }
+
+    .scroll-email {
+        overflow-x: auto; 
+        white-space: nowrap;
+    }
+
+    /* Pour personnaliser la barre de scroll sur Chrome/Safari */
+    .scroll-email::-webkit-scrollbar {
+        height: 4px;
+    }
+    .scroll-email::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+    }
+
+    .manage-container {
+        display: flex;
+        flex-direction: row;
+    }
 
 </style>

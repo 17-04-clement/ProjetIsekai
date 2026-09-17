@@ -48,13 +48,18 @@ ProjetIsekai/
 │   │   │   ├── BaseModal.vue               # Composant modal réutilisable (styles partagés)
 │   │   │   ├── DefaultFooter.vue           # Footer réutilisable avec prop showHomeButton
 │   │   │   ├── DefaultHeader.vue           # Header réutilisable avec props/slots
-│   │   │   ├── HomeModal.vue               # Contenu principal de la modale d'accueil       
-│   │   │   └── RegisterModal.vue           # Modale de confirmation de l'inscription
+│   │   │   ├── DeleteUserModal.vue         # Modale de confirmation/annulation de suppression d'un utilisateur
+│   │   │   ├── HomeModal.vue               # Contenu principal de la modale d'accueil
+│   │   │   ├── RegisterModal.vue           # Modale de confirmation de l'inscription
+│   │   │   └── UpdateUserRoleModal.vue     # Modale de confirmation/annulation de mise à jour du rôle d'un utilisateur
 │   │   ├── composables/
+│   │   │   ├── useAllUsers.js              # Logique réutilisable de la récupération de tous les utilisateurs inscrit sur le site
 │   │   │   ├── useCurrentUser.js           # Logique réutilisable de la récupération de l'utilisateur connecté
+│   │   │   ├── useDeleteUser.js            # Logique réutilisable de la suppression d'un utilisateur inscrit sur le site
 │   │   │   ├── useLogin.js                 # Logique réutilisable du formulaire de connexion
 │   │   │   ├── useRegister.js              # Logique réutilisable du formulaire d'inscription
-│   │   │   └── useUpdateProfile.js         # Logique réutilisable du formulaire de mise à jour des informations (utilisateur connecté)
+│   │   │   ├── useUpdateProfile.js         # Logique réutilisable du formulaire de mise à jour des informations (utilisateur connecté)
+│   │   │   └── useUpdateUserRole.js        # Logique réutilisable de la mise à jour d'un rôle (utilisateur connecté)
 │   │   ├── constants/
 │   │   │   └── isekaiGame.js               # Données du jeu (classes, armes, emojis)
 │   │   ├── router/

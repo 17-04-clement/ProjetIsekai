@@ -36,3 +36,12 @@ export const getLabel = (key, value, formData) => {
     const handler = handlers[key];
     return handler ? handler(value, formData) : strUcFirst(value);
 };
+
+// Fonction d'affichage d'un format de Date
+export const formatDate = (value) => {
+    if (!value) return "";
+
+    const date = new Date(value);
+    
+    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('fr-FR');
+};

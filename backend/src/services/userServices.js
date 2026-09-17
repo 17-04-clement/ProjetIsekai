@@ -12,7 +12,9 @@ export const getAllUsers = async () => {
 // GET /users/:id
 export const getUserByID = async (UserId) => {
     const user = await userRepository.findById(UserId);
+
     if (!user) throw createHttpError(404, "Utilisateur introuvable");
+
     return user;
 };
 
@@ -59,22 +61,40 @@ export const loginUser = async (LoginData) => {
 // PUT /users/:id
 export const updateUser = async (UserId, UserData) => {
     const updates = { ...UserData };
+
     if (updates.email && await userRepository.findByEmailExceptId(updates.email, UserId)) {
         throw createHttpError(409, "Cette adresse email est déjà utilisée");
     }
+
     if (updates.class_user !== undefined) {
         updates.class = updates.class_user;
         delete updates.class_user;
     }
-    const updated = await userRepository.updateById(UserId, updates);
-    if (!updated) throw createHttpError(404, "Utilisateur introuvable");
-    return userRepository.findById(UserId);
 
+    const updated = await userRepository.updateById(UserId, updates);
+
+    if (!updated) throw createHttpError(404, "Utilisateur introuvable");
+
+    return userRepository.findById(UserId);
+}
+
+// PATCH /users/update-role/:id
+export const updateUserRole = async (UserId, RoleData) => {
+    const role = typeof RoleData === "string" ? RoleData : RoleData?.role;
+
+    if (!role || !["user", "admin"].includes(role)) {
+        throw createHttpError(400, "Le rôle fourni est invalide");
+    }
+
+    const updatedRole = await userRepository.updateRoleById(UserId, role);
+
+    if (!updatedRole) throw createHttpError(404, "Utilisateur introuvable");
+
+    return userRepository.findById(UserId);
 }
 
 //DELETE /users/:id
 export const deleteUser = async (UserId) => {
     const deleted = await userRepository.deleteById(UserId);
     if (!deleted) throw createHttpError(404, "Utilisateur introuvable");
-
 }

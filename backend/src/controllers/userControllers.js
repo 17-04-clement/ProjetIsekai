@@ -28,6 +28,12 @@ export const loginUser = async (req, res) => {
     res.json({ message: "Connexion réussie", token });
 }
 
+// PATCH /users/update-role/:id
+export const updateUserRole = async (req, res) => {
+    await userService.updateUserRole(req.params.id, req.body);
+    res.json({ message: "Rôle utilisateur mis à jour avec succès"});
+}
+
 //DELETE /users/:id
 export const deleteUser = async (req, res) => {
     await userService.deleteUser(req.params.id);

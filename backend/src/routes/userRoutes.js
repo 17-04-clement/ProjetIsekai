@@ -28,6 +28,9 @@ router.get("/:id", validate(userIdSchema, "params"), userController.getUserByID)
 // PUT /users/:id
 router.put("/:id", validate(userIdSchema, "params"), validate(updateUserSchema), userController.updateUser);
 
+// PATCH /users/update-role/:id
+router.patch('/update-role/:id', userController.updateUserRole);
+
 // DELETE /users/:id
 router.delete("/:id", validate(userIdSchema, "params"), userController.deleteUser);
 

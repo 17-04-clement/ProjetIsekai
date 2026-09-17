@@ -80,7 +80,7 @@
 
         <slot />
 
-        <p>&copy; 2025 Isekai Portal - Tous droits réservés - Auteur Magniez Clément</p>
+        <p>&copy; 2026 Portail Isekai, vers un autre monde - Tous droits réservés</p>
 
     </footer>
 

@@ -26,6 +26,14 @@ Le projet repose sur :
 
 <img src="docs/screenshots/home.png" alt="Home" width="800">
 
+### Dashboard (Utilisateur)
+
+<img src="docs/screenshots/dashboard.png" alt="Home" width="800">
+
+### Dashboard (Administrateur)
+
+<img src="docs/screenshots/dashboard-user-admin.png" alt="Home" width="800">
+
 ---
 
 ## 🛠️ Technologies
@@ -126,12 +134,13 @@ Le processus d'authentification est le suivant :
 
 ### 👤 Users (Utilisé par l'admin)
 
-| Route               | Description                                                |
-|---------------------|------------------------------------------------------------|
-| `GET /users/`       | Route pour obtenir tous les utilisateur                    |
-| `GET /users/:id`    | Route pour obtenir un utilisateur selon son id             |
-| `PUT /users/:id`    | Route pour modifier les infos d'un utilisateur par son id  |
-| `DELETE /users/:id` | Route pour supprimer un utilisateur par son id             |
+| Route                          | Description                                               |
+|--------------------------------|-----------------------------------------------------------|
+| `GET /users/`                  | Route pour obtenir tous les utilisateur                   |
+| `GET /users/:id`               | Route pour obtenir un utilisateur selon son id            |
+| `PUT /users/:id`               | Route pour modifier les infos d'un utilisateur par son id |
+| `PATCH /users/update-role/:id` | Route pour modifier le rôle d'un utilisateur par son id   |
+| `DELETE /users/:id`            | Route pour supprimer un utilisateur par son id            |
 
 ### 👤 Profile (Utilisé par l'utilisateur connecté)
 

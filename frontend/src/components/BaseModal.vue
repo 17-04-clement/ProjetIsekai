@@ -15,19 +15,19 @@
 
 <template>
 
-  <div v-if="visible" class="modal-overlay" @click="$emit('close')">
+    <div v-if="visible" class="modal-overlay" @click="$emit('close')">
 
-    <div class="modal-content" @click.stop>
+        <div class="modal-content" @click.stop>
 
-        <button class="modal-close" :aria-label="closeLabel" @click="$emit('close')">&times;</button>
+            <button class="modal-close" :aria-label="closeLabel" @click="$emit('close')">&times;</button>
 
-        <h2 v-if="title" class="modal-title">{{ title }}</h2>
+            <h2 v-if="title" class="modal-title">{{ title }}</h2>
 
-        <slot />
+            <slot />
+
+        </div>
 
     </div>
-
-  </div>
 
 </template>
 
