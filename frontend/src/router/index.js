@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { getToken, getTokenRole } from '@/composables/useAuth.js'
+
 import About from '@/views/About.vue'
 import Home from '@/views/Home.vue'
 import Register from '@/views/Register.vue'
@@ -80,22 +82,9 @@ const router = createRouter({
     history: createWebHistory(), routes
 })
 
-function getTokenPayload(token) {
-
-    try {
-
-        const payload = token.split('.')[1];
-
-        return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-
-    } catch {
-        return null;
-    }
-}
-
 router.beforeEach((to, from) => {
 
-    const token = localStorage.getItem('token');
+    const token = getToken();
 
     if (to.matched.some((record) => record.meta.requiresAuth) && !token) {
         return '/login';
@@ -103,9 +92,7 @@ router.beforeEach((to, from) => {
 
     if (to.matched.some((record) => record.meta.requiresAdmin)) {
 
-        const user = getTokenPayload(token);
-
-        if (user?.role !== 'admin') {
+        if (getTokenRole(token) !== 'admin') {
             return '/dashboard';
         }
     }

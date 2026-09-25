@@ -30,7 +30,7 @@
 
     <BaseModal :visible="visible" title="Bonjour aventurier admin !" @close="$emit('close')">
 
-        <p>Voulez-vous vraiment supprimer cet aventurier ?</p>
+        <p class="delete-text">Voulez-vous vraiment supprimer cet aventurier ?</p>
 
         <div class="buttons-modal-container">
 
@@ -50,12 +50,8 @@
 
 <style setup>
 
-    .confirm-modal {
-        background-color: darkgreen;
-    }
-
-    .cancel-modal {
-        background-color: darkred;
+    .delete-text {
+        font-size: medium;
     }
 
     .buttons-modal-container {
@@ -63,6 +59,22 @@
         display: flex;
         flex-direction: row;
         justify-content: space-evenly;
+    }
+
+    @media (max-width: 640px) {
+
+        .confirm-modal {
+            font-size: small;
+        }
+
+        .cancel-modal {
+            font-size: small;
+        }
+
+        .delete-text {
+            font-size: small;
+        }
+        
     }
 
 </style>

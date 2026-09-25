@@ -20,20 +20,26 @@
         <section>
 
             <!-- Logo du portail Isekai dans un conteneur sémantique -->
-            <figure>
+            <figure class="figure-container">
+
                 <img class="paysage" src="/images/PaysageIsekai_2.jpg" alt="Le Paysage Isekai">
+
             </figure>
-
+            
             <!-- Texte d'introduction -->
-            <p>Voyageur d'un autre monde, un portail mystique s’est ouvert devant vous...</p>
+            <div class="introduction-container">
+    
+                <p class="introduction-text">Voyageur d'un autre monde, un portail mystique s’est ouvert devant vous...</p>
 
-            <p>
-                Au-delà de cette porte se trouvent des terres inconnues, des alliés inattendus et des combats épiques. 
-                Mais votre voyage ne sera pas sans danger, de redoutables ennemis se dresseront sur votre chemin prêts 
-                à tout pour vous empêcher d’atteindre votre destinée.
-            </p>
+                <p class="introduction-text">
+                    Au-delà de cette porte se trouvent des terres inconnues, des alliés inattendus et des combats épiques. 
+                    Mais votre voyage ne sera pas sans danger, de redoutables ennemis se dresseront sur votre chemin prêts 
+                    à tout pour vous empêcher d’atteindre votre destinée.
+                </p>
 
-            <p>Serez-vous prêt à franchir le seuil ?</p>
+                <p class="introduction-text">Serez-vous prêt à franchir le seuil ?</p>
+
+            </div>
 
             <!-- Lien stylisé en bouton pour commencer l'aventure -->
             <button class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" @click="openModal()">
@@ -50,10 +56,19 @@
 
 <style scoped>
 
+    section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 auto;
+        width: 100%;
+        max-width: 980px;
+    }
+
     .paysage {
-        height: 530px;
+        height: 500px;
         width: 600px;
-        margin: 20px;
+        margin: 15px;
     }
 
     .btn-aventure {
@@ -68,12 +83,31 @@
         box-shadow: 0 0 15px rgba(255,255,255,0.4);
     }
 
+    .figure-container {
+        display: flex;
+        justify-content: center;
+        flex-direction: row;
+    }
+
+    .introduction-container {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .introduction-text {
+        padding: 10px;
+        width: auto;
+        max-width: 80%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
     @media (max-width: 640px) {
 
         .paysage {
-            height: 280px;
-            width: 280px;
-            margin: 5px;
+            height: 250px;
+            width: 250px;
         }
 
         .btn-aventure {

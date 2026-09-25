@@ -2,10 +2,12 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
+import { useAuth } from '@/composables/useAuth.js';
 
 export function useLogin(formRef) {
 
     const router = useRouter();
+    const { setToken } = useAuth();
     const error_message = ref('');
 
     const form = reactive({
@@ -24,8 +26,7 @@ export function useLogin(formRef) {
 
             const token = response.data.token;
 
-            // Stokage du token dans le localstorage pour l'instant
-            localStorage.setItem('token', token);
+            setToken(token);
 
             router.push('/dashboard');
 

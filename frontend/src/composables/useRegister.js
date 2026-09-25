@@ -2,12 +2,14 @@ import { ref, computed, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
+import { useAuth } from '@/composables/useAuth.js';
 
 import { classesArmes } from '@/constants/isekaiGame.js'
 
 export function useRegister(formRef) {
 
     const router = useRouter();
+    const { setToken } = useAuth();
     const error_message = ref('');
     const showRegisterModal = ref(false);
     const MAX_WORD_LENGTH = 30;
@@ -88,7 +90,7 @@ export function useRegister(formRef) {
 
             const registration = await api.post('/users', getUserPayload());
 
-            localStorage.setItem('token', registration.data.token);
+            setToken(registration.data.token);
 
             router.push('/dashboard');
 

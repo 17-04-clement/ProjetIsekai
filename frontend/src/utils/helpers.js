@@ -1,47 +1,58 @@
-// Imports des constantes du jeu Isekai
+// Import des constantes du jeu Isekai
 import { classesArmes, emojisSexe } from '@/constants/isekaiGame.js';
 
-// Ré-export des constantes pour que les importeurs puissent y accéder via helpers.js
-export { classesArmes, emojisSexe };
-
-// Fonction pour mettre la première lettre en majuscule
+// Convertit une valeur en texte et met sa première lettre en majuscule.
 export function strUcFirst(value) {
-    // 1. On convertit la valeur en string (pour gérer les nombres comme l'âge)
-    const string = String(value); 
-    
-    // 2. On vérifie si la chaîne n'est pas vide
-    if (!string) return ""; 
+    if (value === null || value === undefined) return "";
+
+    const string = String(value);
+    if (!string) return "";
     
     return string[0].toLocaleUpperCase() + string.slice(1);
 }
 
-// Fonction pour transformer "adresse_magique" en "Adresse magique"
+// Transforme une clé technique comme "adresse_magique" en texte lisible.
 export const formatKey = (key) => {
+    if (key === null || key === undefined) return "";
+
     return strUcFirst(
-        key.replace(/_/g, ' ').toLowerCase()
+        String(key).replace(/_/g, ' ').toLowerCase()
     );
 };
 
 const handlers = {
     arme: (value, formData) => {
-        const listeArmes = classesArmes[formData.classe] || [];
+        const listeArmes = classesArmes[formData?.classe] || [];
         return listeArmes.find(a => a.id === value)?.label || strUcFirst(value);
     },
-    sexe: (value) => emojisSexe[value]?.label || strUcFirst(value),
+    sexe: (value) => {
+        const sexKey = {
+            'féminin': 'feminin',
+            'non-binaire': 'nonbinaire'
+        }[value] || value;
+
+        return emojisSexe[sexKey]?.label || strUcFirst(value);
+    },
     classe: (value) => strUcFirst(value),
-    adresse_magique: (value) => value
+    adresse_magique: (value) => value ?? ""
 };
 
+// Retourne le libellé adapté au type de donnée reçu.
 export const getLabel = (key, value, formData) => {
     const handler = handlers[key];
     return handler ? handler(value, formData) : strUcFirst(value);
 };
 
-// Fonction d'affichage d'un format de Date
+// Convertit une date en format local français, ou retourne une chaîne vide si elle est invalide.
 export const formatDate = (value) => {
     if (!value) return "";
 
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const [year, month, day] = value.split('-').map(Number);
+        return new Date(year, month - 1, day).toLocaleDateString('fr-FR');
+    }
+
     const date = new Date(value);
     
-    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('fr-FR');
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString('fr-FR');
 };

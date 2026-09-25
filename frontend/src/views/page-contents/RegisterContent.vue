@@ -16,116 +16,131 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
 
 <template>
 
-    <!-- Contenu principal de la page d'Register -->
+    <!-- Contenu principal de la page d'inscription -->
     <main>
 
         <section class="section-formulaire">
 
-            <!-- Formulaire -->
-            <form @submit.prevent="handleSubmit" class="formIsekai" ref="formRef">
+            <div class="intro-form-text">
 
-                <div class="Register-container">
+                <p class="intro-text">Ce formulaire est une étape cruciale pour rejoindre l’Isekai. Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique ! Merci de votre (future) bravoure !</p>
 
-                    <div class="nom">
-                        <!-- Nom -->
-                        <label class="required" for="nom">Nom :</label>
-                        <input v-model="form.nom" class="inputform" type="text" maxlength="30" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
-                    </div>
-                    
-                    <div class="prenom">
-                        <!-- Prénom -->
-                        <label class="required" for="prenom">Prénom :</label>
-                        <input v-model="form.prenom" class="inputform" type="text" maxlength="30" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
-                    </div>
+                <p class="intro-text">⚠️ N'oubliez pas de garder votre mot de passe en sécurité car il est nécessaire pour accéder à votre compte et le modifier ! ⚠️</p>
 
-                    <div class="email">
-                        <!-- Email -->
-                        <label class="required" for="email">Adresse magique :</label>
-                        <input v-model="form.email" class="inputform" type="email" @input="clearErrorMessage" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
-                    </div>
+            </div>
 
-                    <div class="age">
-                        <!-- Âge -->
-                        <label class="required" for="age">Âge :</label>
-                        <input v-model="form.age" class="inputform" type="number" maxlength="3" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
-                    </div>
+            <!-- Formulaire d'inscription -->
+            <form @submit.prevent="handleSubmit" class="form-isekai" ref="formRef">
 
-                    <div class="motdepasse">
-                        <!-- Mot de passe -->
-                        <label class="required" for="motdepasse">Mot de passe :</label>
-                        <div class="password-input-wrapper">
-                            <input v-model="form.motdepasse" class="inputform" :type="showNewPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
-                            <button class="password-visibility-button" type="button" :aria-label="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" :title="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" @click="showNewPassword = !showNewPassword">
-                                <svg v-if="showNewPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-                            </button>
+                <div class="formulaire-container">
+
+                    <div class="register-container">
+
+                        <div class="nom">
+                            <!-- Nom -->
+                            <label class="required" for="nom">Nom :</label>
+                            <input v-model="form.nom" class="input-form" type="text" maxlength="30" placeholder="Nom de votre personnage" id="nom" name="nom" required autocomplete="name">
                         </div>
-                    </div>
-
-                    <div class="confirm-motdepasse">
-                        <!-- Confirmation mot de passe -->
-                        <label class="required" for="confirm-motdepasse">Confirmer mot de passe :</label>
-                        <div class="password-input-wrapper">
-                            <input v-model="form.confirmMotdepasse" class="inputform" :type="showConfirmPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
-                            <button class="password-visibility-button" type="button" :aria-label="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" :title="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" @click="showConfirmPassword = !showConfirmPassword">
-                                <svg v-if="showConfirmPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-                            </button>
+                        
+                        <div class="prenom">
+                            <!-- Prénom -->
+                            <label class="required" for="prenom">Prénom :</label>
+                            <input v-model="form.prenom" class="input-form" type="text" maxlength="30" placeholder="Prénom de votre personnage" id="prenom" name="prenom" required autocomplete="given-name">
                         </div>
-                    </div>
 
-                    <div class="classe">
-                        <!-- Classe -->
-                        <label class="required" for="classe">Classe :</label>
-                        <select v-model="form.classe" id="classe" name="classe" required>
-                            <option value="guerrier">Guerrier</option>
-                            <option value="tank">Tank</option>
-                            <option value="archer">Archer</option>
-                            <option value="mage">Mage</option>
-                            <option value="voleur">Voleur</option>
-                            <option value="invocateur">Invocateur</option>
-                            <option value="soigneur">Soigneur</option>
-                            <option value="nain">Nain</option>
-                            <option value="fermier">Fermier</option>
-                        </select>
-                    </div>
+                        <div class="email">
+                            <!-- Email -->
+                            <label class="required" for="email">Adresse magique :</label>
+                            <input v-model="form.email" class="input-form" type="email" @input="clearErrorMessage" maxlength="75" placeholder="Adresse email de votre personnage" id="email" name="email" required autocomplete="email">
+                        </div>
 
-                    <div class="sexe">
-                        <!-- Sexe -->
-                        <label class="required" for="sexe">Sexe :</label>
-                        <select v-model="form.sexe" id="sexe" name="sexe" required>
-                            <option value="masculin">Masculin</option>
-                            <option value="féminin">Féminin</option>
-                            <option value="non-binaire">Non-binaire</option>
-                        </select>
-                    </div>
-                                                
-                    <div class="armes">
-                        <!-- Armes -->
-                        <fieldset class="required" for="armes">
-                            <legend id="armes" name="armes">Choisissez votre arme :</legend>
+                        <div class="age">
+                            <!-- Âge -->
+                            <label class="required" for="age">Âge :</label>
+                            <input v-model="form.age" class="input-form" type="number" maxlength="3" placeholder="Âge de votre personnage" id="age" name="age" min="5" max="100" required>
+                        </div>
 
-                            <div v-for="arme in armesDisponibles" :key="arme.id" class="arme-option">
-                                <input v-model="form.arme" type="radio" name="armes" :id="arme.id" :value="arme.id" required/>
-                                <label :for="arme.id"> {{ arme.icon }} {{ arme.label }} </label>
+                        <div class="motdepasse">
+                            <!-- Mot de passe -->
+                            <label class="required" for="motdepasse">Mot de passe :</label>
+                            <div class="password-input-wrapper">
+                                <input v-model="form.motdepasse" class="input-form" :type="showNewPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
+                                <button class="password-visibility-button" type="button" :aria-label="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" :title="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" @click="showNewPassword = !showNewPassword">
+                                    <svg v-if="showNewPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                                </button>
                             </div>
+                        </div>
 
-                        </fieldset>
+                        <div class="confirm-motdepasse">
+                            <!-- Confirmation mot de passe -->
+                            <label class="required" for="confirm-motdepasse">Confirmation :</label>
+                            <div class="password-input-wrapper">
+                                <input v-model="form.confirmMotdepasse" class="input-form" :type="showConfirmPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
+                                <button class="password-visibility-button" type="button" :aria-label="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" :title="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" @click="showConfirmPassword = !showConfirmPassword">
+                                    <svg v-if="showConfirmPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="classe">
+                            <!-- Classe -->
+                            <label class="required" for="classe">Classe :</label>
+                            <select v-model="form.classe" id="classe" name="classe" required>
+                                <option value="guerrier">Guerrier</option>
+                                <option value="tank">Tank</option>
+                                <option value="archer">Archer</option>
+                                <option value="mage">Mage</option>
+                                <option value="voleur">Voleur</option>
+                                <option value="invocateur">Invocateur</option>
+                                <option value="soigneur">Soigneur</option>
+                                <option value="nain">Nain</option>
+                                <option value="fermier">Fermier</option>
+                            </select>
+                        </div>
+
+                        <div class="sexe">
+                            <!-- Sexe -->
+                            <label class="required" for="sexe">Sexe :</label>
+                            <select v-model="form.sexe" id="sexe" name="sexe" required>
+                                <option value="masculin">Masculin</option>
+                                <option value="feminin">Féminin</option>
+                                <option value="nonbinaire">Non-binaire</option>
+                            </select>
+                        </div>
+                                                    
+                        <div class="armes">
+                            <!-- Armes -->
+                            <fieldset class="required" for="armes">
+                                <legend id="armes" name="armes">Choisissez votre arme de départ :</legend>
+
+                                <div v-for="arme in armesDisponibles" :key="arme.id" class="arme-option">
+                                    <input v-model="form.arme" type="radio" name="armes" :id="arme.id" :value="arme.id" required/>
+                                    <label :for="arme.id"> {{ arme.icon }} {{ arme.label }} </label>
+                                </div>
+
+                            </fieldset>
+                        </div>
+
+                        <div class="histoire">
+                            <!-- Histoire -->
+                            <label for="histoire">Décrivez votre histoire tragique :</label>
+                            <textarea v-model="form.histoire" @input="handleHistoryInput" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
+                            <p class="hint">Les mots de plus de 30 caractères sont automatiquement tronqués.</p>
+                        </div>
+
                     </div>
 
-                    <div class="histoire">
-                        <!-- Histoire -->
-                        <label for="histoire">Décrivez votre histoire tragique :</label>
-                        <textarea v-model="form.histoire" @input="handleHistoryInput" id="histoire" name="histoire" rows="4" placeholder="Ex : renversé par un camion..." maxlength="500"></textarea>
-                        <p class="hint">Les mots de plus de 30 caractères sont automatiquement tronqués.</p>
+                    <!-- Soumission -->
+                    <div class="button-soumission">
+
+                        <p class="submit-text">Si vous êtes prêt alors appuyez sur ce bouton pour découvrir l'isekai :</p>
+                        
+                        <button class="submitBtn" type="submit">✨ S’inscrire dans l’Isekai ✨</button>
+
                     </div>
 
-                </div>
-
-                <!-- Soumission -->
-                <div class="btnSoumission">
-                    <p>Si vous êtes prêt alors appuyez sur ce bouton :</p>
-                    <button class="submitBtn" type="submit">✨ S’inscrire dans l’Isekai ✨</button>
                 </div>
 
             </form>
@@ -145,6 +160,35 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
 </template>
 
 <style scoped>
+
+    .intro-text {
+        margin: 5px;
+        padding: 5px;
+    }
+
+    .intro-form-text {
+        width: 80%;
+        margin-top: 12px;
+        margin-left: auto;
+        margin-right: auto;
+        background-size: cover;
+        border: 5px solid #616468;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        align-items: center;
+    }
+
+    .formulaire-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+    }
 
     .password-input-wrapper {
         position: relative;
@@ -171,7 +215,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         stroke: currentColor;
         stroke-linecap: round;
         stroke-linejoin: round;
-        stroke-width: 2;
+        stroke-width: 1px;
     }
 
     .error-message {
@@ -187,23 +231,29 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         align-items: center;
     }
 
-    .formIsekai {
-        height: 100vh;
-        width: 80%;
+    .form-isekai {
+        height: 110vh;
+        width: 100%;
+        max-width: 700px;
         margin: 20px 0px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         background-image: url('/images/FeuilleIncriptionBackground.jpg');
         background-position: center;
         background-repeat: no-repeat;
-        background-size: cover;
+        background-size: 100% 100%;
         border-radius: 12px;
         border: 2px solid #ccc;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        overflow: overlay;
     }
 
-    .Register-container {
+    .register-container {
+        width: 80%;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        margin: 170px 50px 0px 50px;
+        margin: 50px 50px 5px 50px;
         grid-gap: 15px;
     }
 
@@ -219,6 +269,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
     }
 
     .arme-option label {
+        font-weight: normal;
         cursor: pointer;
         font-size: 16px;
         display: inline-block;
@@ -237,17 +288,17 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
     }
 
     fieldset {
-    border: none;
-    padding: 0;
-    margin: 0;
+        border: none;
+        padding: 0;
+        margin: 0;
     }
 
     legend {
-    font-weight: bold;
-    margin-bottom: 5px;
+        font-weight: bold;
+        margin-bottom: 5px;
     }
 
-    .inputform, select, textarea {
+    .input-form, select, textarea {
         background: bisque;
         width: 100%;
         padding: 8px;
@@ -261,18 +312,68 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         white-space: pre-wrap;
     }
 
-    .btnSoumission {
-        margin: 10px 30px 5px 30px;
+    textarea {
+        resize: none;
+    }
+
+    .button-soumission {
+        margin: 10px 30px 50px 30px;
+        margin-bottom: 8%;
+        width: 60%;
     }
 
     .submitBtn {
         margin-top: 15px;
-        background: linear-gradient(90deg, #f73434, #7b3af5);
     }
 
-    .submitBtn:hover {
-        background: linear-gradient(90deg, #7b3af5, #f73434);
-        transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+    @media (max-width: 640px) {
+
+        .intro-text {
+            font-size: small;
+            padding: 0px;
+        }
+        
+        .form-isekai {
+            height: 60vh;
+        }
+
+        .register-container {
+            margin: 100px 5px 0px 5px;
+            grid-template-columns: 1fr;
+            grid-gap: 8px;
+        }
+
+        label, legend {
+            margin-top: 10px;
+            font-size: small;
+        }
+
+        .input-form, select {
+            margin-top: 0px;
+            margin-bottom: 0px;
+            padding: 5px;
+        }
+
+        .arme-option label {
+            font-weight: normal;
+            cursor: pointer;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .submit-text {
+            font-size: small;
+        }
+
+        .submitBtn {
+            font-size: xx-small;
+            padding: 10px;
+        }
+
+        .button-soumission {
+            margin: 10px 30px 115px 30px;
+        }
+        
     }
 
 </style>

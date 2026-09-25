@@ -1,39 +1,35 @@
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 
 import api from '@/services/api'
+import { useAuth } from '@/composables/useAuth.js'
 
 export function useCurrentUser() {
 
-    const router = useRouter()
+    const { logout } = useAuth()
     const user = ref(null)
     const loading = ref(true)
+    const error = ref(null)
 
     async function loadUser() {
 
         try {
             const response = await api.get('/me')
-            
             user.value = response.data.user
-            
-            return response.data.user
+            error.value = null
+            return user.value
 
-        } catch (error) {
+        } catch (requestError) {
+            error.value = requestError
 
-            localStorage.removeItem('token')
-
-            await router.push('/login')
+            if (requestError.response?.status === 401) {
+                await logout()
+            }
 
             return null
 
         } finally {
             loading.value = false
         }
-    }
-
-    function logout() {
-        localStorage.removeItem('token')
-        router.push('/login')
     }
 
     onMounted(() => {
@@ -43,7 +39,7 @@ export function useCurrentUser() {
     return {
         user,
         loading,
+        error,
         loadUser,
-        logout
     }
 }

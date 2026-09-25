@@ -1,19 +1,22 @@
 <script setup>
     
+    // Outil utilisé pour définir les informations de la page.
     import { useHead } from '@vueuse/head';
 
+    // Composants qui composent la page d'accueil.
     import DefaultHeader from '@/components/DefaultHeader.vue';
     import HomeContent from '@/views/page-contents/HomeContent.vue';
     import DefaultFooter from '@/components/DefaultFooter.vue';
 
+    // Définit le titre et les métadonnées visibles par les moteurs de recherche.
     useHead({
         title: 'Portail Isekai - Accueil',
         meta: [
-            // Metadonnées de la page d'accueil
+            // Metadonnées de la page d'accueil.
             { name: 'description', content: 'Portail vers un univers Isekai : commencez votre aventure fantastique et découvrez des mondes inconnus.' },
             { name: 'keywords', content: 'Isekai, aventure, fantastique, univers parallèle, portail, monde inconnu' },
-            // Métadonnées Open Graph pour les réseaux sociaux
-            { property: 'og:title', content: 'Accueil - Portail Isekai' },
+            // Métadonnées Open Graph pour les réseaux sociaux.
+            { property: 'og:title', content: 'Accueil - Isekai' },
             { property: 'og:description', content: 'Entrez dans un nouveau monde fantastique rempli d\'aventures et de mystères. Découvrez notre portail vers l\'univers Isekai et commencez votre voyage dès aujourd\'hui !' },
             { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
         ]
@@ -26,12 +29,15 @@
     <!-- Page wrapper -->
     <div class="page-wrapper">
 
-        <!-- Le contenu de la page (header, main, footer) -->
+        <!-- Le contenu de la page -->
 
+        <!-- En-tête de la page -->
         <DefaultHeader title="🌌 Portail Isekai 🌌" intro="Entrez dans un nouveau monde... si vous osez."/>
 
+        <!-- Contenu principal -->
         <HomeContent/>
 
+        <!-- Pied de page -->
         <DefaultFooter :showHomeButton="false"/>
 
     </div>

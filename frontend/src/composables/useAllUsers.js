@@ -1,11 +1,11 @@
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router';
 
 import api from '@/services/api'
+import { useAuth } from '@/composables/useAuth.js'
 
 export function useAllUsers() {
 
-    const router = useRouter()
+    const { logout } = useAuth()
     const users = ref(null)
     const loading = ref(true)
 
@@ -19,10 +19,9 @@ export function useAllUsers() {
             return users;
 
         } catch (error) {
-
-            localStorage.removeItem('token')
-
-            await router.push('/login')
+            if (error.response?.status === 401) {
+                await logout()
+            }
 
             return null
 

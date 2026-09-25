@@ -1,10 +1,12 @@
 <script setup>
 
     import { useCurrentUser } from '@/composables/useCurrentUser.js'
+    import { useAuth } from '@/composables/useAuth.js'
 
     import { formatKey } from '@/utils/helpers.js'
 
-    const { user, loading, logout } = useCurrentUser()
+    const { user, loading } = useCurrentUser()
+    const { logout } = useAuth()
 
 </script>
 
@@ -84,7 +86,6 @@
 
     .dashboard-text-intro {
         margin: 20px;
-        font-size: 20px;
         text-align: center;
         color: #ffffff;
     }
@@ -206,7 +207,45 @@
 
     .btn-router-container {
         display: flex;
+        align-items: center;
         gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+        
+        .dashboard-container {
+            padding: 5px;
+            margin: 5px;
+        }
+
+        .dashboard-text-intro {
+            margin: 5px;
+        }
+
+        .text-intro {
+            font-size: small;
+        }
+
+        .btn-router-container {
+            gap: 0px;
+        }
+
+        .button-go-game {
+            height: 150px;
+            width: 150px;
+            font-size: small;
+        }
+
+        .button-go-profile, .button-go-admin {
+            margin: 10px;
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        .btn-deconnexion {
+            font-size: small;
+        }
+        
     }
 
 </style>

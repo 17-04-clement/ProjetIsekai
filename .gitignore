@@ -45,3 +45,5 @@ frontend/build/
 frontend/.env
 frontend/.next/
 frontend/out/
+
+.github/

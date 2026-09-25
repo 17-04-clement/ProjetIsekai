@@ -84,9 +84,11 @@
         font-size: 18px;
         text-align: center;
         color: #ffffff;
+        text-align: center;
     }
 
     .dasboard-title {
+        text-align: center;
         margin: 30px 20px 0px 20px;
         font-size: 25px;
     }
@@ -102,15 +104,10 @@
         background-size: cover;
         border: 10px solid #616468;
         border-radius: 20px;
-    }
-
-    .dashboard-text-intro {
-        text-align: center;
+        gap: 20px;
     }
 
     .btn-container-actions {
-        height: 350px;
-        width: 350px;
         margin: 10px;
         padding: 10px;
         display: flex;
@@ -119,6 +116,33 @@
         border: 1px solid black;
         border-radius: 10px;
         gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+
+        .dashboard-container {
+            padding: 5px;
+            margin: 5px;
+        }
+
+        .dashboard-text-intro {
+            margin: 5px;
+        }
+
+        .text-intro {
+            font-size: small;
+        }
+
+        .btn-router-container {
+            margin: 5px;
+            padding: 5px;
+            gap: 0px;
+        }
+        
+        .button-go-users-list {
+            font-size: small;
+            padding: 10px;
+        }
     }
 
 </style>

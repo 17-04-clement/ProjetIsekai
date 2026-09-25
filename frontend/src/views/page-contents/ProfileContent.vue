@@ -8,12 +8,15 @@
 
     const { user } = useCurrentUser();
 
+    const profileFields = ['age', 'sexe', 'arme', 'classe', 'histoire'];
+    const profileLabels = { histoire: 'Votre histoire tragique : ' };
+
     const formData = reactive({
         nom: "",
         prenom: "",
         adresse_magique: "",
-        sexe: "",
         age: "",
+        sexe: "",
         arme: "",
         classe: "",
         histoire: "",
@@ -27,8 +30,8 @@
         formData.nom = currentUser.lastname;
         formData.prenom = currentUser.firstname;
         formData.adresse_magique = currentUser.email;
-        formData.sexe = currentUser.sex;
         formData.age = currentUser.age;
+        formData.sexe = currentUser.sex;
         formData.arme = currentUser.weapon;
         formData.classe = currentUser.class;
         formData.histoire = currentUser.story;
@@ -43,20 +46,24 @@
 
         <section>
 
-            <div class="carte-guilde" id="fiche-personnage">
+            <div class="carte-guilde fiche-personnage">
 
                 <!-- Affichage personnalisé pour Nom et Prénom -->
                 <p>
-                    <strong class="titleResume">Nom et Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
+                    <strong class="title-resume">Nom et Prénom : </strong>
+                    <span class="value-name">{{ formData.nom }} {{ formData.prenom }}</span>
                 </p>
 
-                <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
-                <template v-for="(value, key) in formData" :key="key">
+                <p class="profile-email">
+                    <strong class="title-resume">Adresse magique : </strong>
+                    <span class="scroll-email-profile value-adresse_magique">{{ formData.adresse_magique }}</span>
+                </p>
 
-                    <p v-if="key !== 'nom' && key !== 'prenom' && key !== 'motdepasse'">
-                        <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
+                <template v-for="key in profileFields" :key="key">
+                    <p>
+                        <strong class="title-resume">{{ profileLabels[key] || `${formatKey(key)} : ` }}</strong>
+                        <span :class="'value-' + key">{{ getLabel(key, formData[key], formData) }}</span>
                     </p>
-                    
                 </template>
 
             </div>
@@ -66,11 +73,11 @@
         <div class="btn-container-update">
 
             <div class="btn-container-go-profile-update">
-                <router-link to="/dashboard/profile/update_profile" class="btn-updateProfile">Modifier le profil</router-link>
+                <router-link to="/dashboard/profile/update_profile" class="btn-update-profile">Modifier le profil</router-link>
             </div>
 
             <div class="btn-container-go-profile-update">
-                <router-link to="/dashboard/profile/update_password" class="btn-updateProfile">Modifier le mot de passe</router-link>
+                <router-link to="/dashboard/profile/update_password" class="btn-update-profile">Modifier le mot de passe</router-link>
             </div>
 
         </div>
@@ -80,6 +87,18 @@
 </template>
 
 <style scoped>
+
+    .title-resume {
+        font-style: italic;
+        color: #e7b307;
+        font-weight: bold;
+    }
+
+    .fiche-personnage p {
+        font-size: 1rem;
+        margin-bottom: 15px;
+        animation: apparition 1s ease-in-out; /* Animation de la carte*/
+    }
 
     .btn-container-update {
         display: flex;
@@ -95,100 +114,77 @@
         justify-content: flex-start;
     }
 
-    .btn-updateProfile{
-        margin: 15px 10px 30px 10px;
-        background: linear-gradient(90deg, #2de045, #0a72e9);
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 8px;
-        cursor: pointer;
-        text-decoration: none;
-        font-size: 16px;
-        font-weight: bold;
-        transition: all 0.3s ease;
+    .carte-guilde .value-name {
+        margin-top: 5px;
+        font-size: large;
+        color: red;
     }
 
-    .btn-updateProfile:hover {
-        background: linear-gradient(90deg, #0a72e9, #2de045);
-        transform: scale(1.05);
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    .carte-guilde .value-adresse_magique {
+        display: block;
+        margin-top: 5px;
+        font-size: large;
+        color: orange;
     }
 
-    .submitBtn {
-        background: linear-gradient(90deg, #f73434, #7b3af5);
+    .scroll-email-profile {
+        overflow-x: auto;
+        white-space: nowrap;
     }
 
-    .submitBtn:hover {
-        background: linear-gradient(90deg, #7b3af5, #f73434);
-        transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
+    .carte-guilde .value-age {
+        margin-top: 5px;
+        font-size: large;
+        color: yellow;
     }
 
-    #fiche-personnage p {
-        font-size: 1.3rem; /* Augmenté pour plus de lisibilité */
-        line-height: 1.8; /* Espacement légèrement augmenté */
-        margin-bottom: 15px; /* Plus d'espace entre les paragraphes */
-        animation: apparition 1s ease-in-out;
+    .carte-guilde .value-sexe {
+        margin-top: 5px;
+        font-size: large;
+        color: green;
     }
 
-    /* ======= CARTE DE GUILDE ======= */
-
-    .carte-guilde {
-        max-width: 650px; /* Augmenté pour une carte plus large */
-        margin: 30px auto; /* Plus de marge verticale */
-        background: url('/images/bois-fond.jpg') no-repeat center center;
-        background-size: cover; /* couvre toute la carte */
-        border: 10px solid #616468; /* Bordure légèrement plus épaisse */
-        border-radius: 20px; /* Coins plus arrondis */
-        padding: 20px; /* Padding augmenté pour plus d'espace intérieur */
-        box-shadow: 0 10px 25px rgba(0,0,0,0.3); /* Ombre plus prononcée */
-        font-family: 'Segoe UI', sans-serif;
-        color: #fff;
-        text-align: center;
-        transform: scale(1); /* Préparation pour une animation d'entrée */
-        transition: transform 0.5s ease; /* Transition douce */
+    .carte-guilde .value-arme {
+        margin-top: 5px;
+        font-size: large;
+        color: rgb(52, 117, 238);
+    }
+    
+    .carte-guilde .value-classe {
+        margin-top: 5px;
+        font-size: large;
+        color: blue;
     }
 
-    .carte-guilde:hover {
-        transform: scale(1.02); /* Léger zoom au survol pour un effet interactif */
-    }
-
-    .carte-guilde h2 {
-        color: #ffecb3; /* couleur crème pour contraster avec le bois */
-        margin-bottom: 15px; /* Plus d'espace */
-        font-size: 1.8rem; /* Titre plus grand */
-    }
-
-    .carte-guilde p {
-        margin: 10px 0; /* Plus d'espace vertical */
-        font-size: 1.2rem; /* Texte plus grand */
-        text-shadow: 1px 1px 2px #000; /* léger ombrage pour la lisibilité */
-    }
-
-    .carte-guilde .classe, .carte-guilde .arme {
-        font-weight: bold;
-        color: #ffd700; /* doré façon “magique” */
-    }
-
-    .carte-guilde .email {
-        font-style: italic;
-        font-size: 1rem; /* Légèrement augmenté */
-        color: #eee;
-    }
-
-    .carte-guilde .histoire {
-        font-style: italic;
-        color: #ff9999; /* rose pastel pour le fun */
-    }
-
-    .titleResume {
-        color: #e7b307;
-        font-weight: bold;
+    .carte-guilde .value-histoire {
+        display: block;
+        margin-top: 5px;
+        font-size: large;
+        color: violet;
     }
 
     @keyframes apparition {
         from { opacity: 0; transform: translateY(30px); }
         to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+
+        .fiche-personnage p {
+            font-size: small;
+        }
+
+        .carte-guilde {
+            max-width: 350px;
+            margin: 15px auto;
+        }
+
+        .btn-update-profile {
+            margin: 10px;
+            padding: 10px;
+            font-size: small;
+        }
+
     }
 
 </style>

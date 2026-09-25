@@ -44,17 +44,21 @@
 
         <div class="role-modal-content">
 
-            <p>Changer le rôle de cet aventurier</p>
+            <p class="update-text">Changer le rôle de cet aventurier</p>
 
             <div class="role-summary">
                 <span class="label">Rôle actuel :</span>
                 <span class="badge current-role">{{ userCurrentRole }}</span>
             </div>
 
-            <label for="role-select" class="field-label">Nouveau rôle proposé</label>
-            <select id="role-select" v-model="selectedRole" class="role-select">
-                <option :value="otherRole">{{ otherRole }}</option>
-            </select>
+            <div class="role-select-container">
+
+                <label for="role-select" class="field-label">Nouveau rôle proposé</label>
+                <select id="role-select" v-model="selectedRole" class="role-select">
+                    <option :value="otherRole">{{ otherRole }}</option>
+                </select>
+                
+            </div>
 
             <p v-if="error" class="error-message">
                 {{ error }}
@@ -77,6 +81,10 @@
 </template>
 
 <style setup>
+
+    .update-text {
+        font-size: medium;
+    }
 
     .role-modal-content {
         display: flex;
@@ -140,23 +148,16 @@
         font-weight: 600;
     }
 
-    .confirm-modal {
-        background: linear-gradient(135deg, #0d7a2d, #0a5820);
-        border: 1px solid #8ef0a1;
-        color: white;
-        font-weight: 700;
-    }
-
-    .cancel-modal {
-        background: linear-gradient(135deg, #9a1d1d, #691010);
-        border: 1px solid #ff9b9b;
-        color: white;
-        font-weight: 700;
+    .role-select-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
     }
 
     .role-select {
-        width: 100%;
-        padding: 10px 12px;
+        width: 50%;
+        padding: 10px;
         border-radius: 10px;
         border: 1px solid #4fa3ff;
         background: rgba(8, 45, 90, 0.8);
@@ -166,24 +167,32 @@
     }
 
     .buttons-modal-container {
-        margin-top: 6px;
+        margin-top: 5px;
+        padding: 10px 16px;
         display: flex;
         flex-direction: row;
         justify-content: space-evenly;
         gap: 12px;
-    }
-
-    .buttons-modal-container button {
-        min-width: 120px;
-        padding: 10px 16px;
         border-radius: 10px;
         cursor: pointer;
         transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .buttons-modal-container button:hover {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         opacity: 0.95;
+    }
+
+    @media (max-width: 640px) {
+
+        .buttons-modal-container {
+            padding: 0px;
+        }
+
+        .update-text {
+            font-size: small;
+        }
+
     }
 
 </style>

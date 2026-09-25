@@ -46,19 +46,19 @@
 
             <!-- Affichage personnalisé pour Nom et Prénom -->
             <p>
-                <strong class="titleResume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
+                <strong class="title-resume">Nom/Prénom :</strong> {{ formatKey(formData.nom) }} {{ formatKey(formData.prenom) }}
             </p>
 
             <!-- Affichage de l'email sans mise en forme -->
             <p>
-                <strong class="titleResume">Email :</strong> {{ formData.email }}
+                <strong class="title-resume">Email :</strong> {{ formData.email }}
             </p>
 
             <!-- Boucle pour le reste des infos (en excluant nom et prenom) -->
             <template v-for="(value, key) in formData" :key="key">
 
                 <p v-if="key !== 'nom' && key !== 'prenom' && key !== 'motdepasse' && key !== 'confirmMotdepasse' && key !== 'email'">
-                    <strong class="titleResume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
+                    <strong class="title-resume">{{ formatKey(key) }} :</strong> {{ getLabel(key, value, formData) }}
                 </p>
                 
             </template>
@@ -69,11 +69,7 @@
 
         <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
 
-        <button
-            @click="handleConfirm"
-            class="btn-aventure"
-            :disabled="Boolean(errorMessage)"
-        >
+        <button @click="handleConfirm" class="btn-aventure" :disabled="Boolean(errorMessage)">
             ✅ Confirmer
         </button>
 
@@ -98,7 +94,7 @@
         text-align: center;
     }
 
-    .titleResume {
+    .title-resume {
         color: #e7b307;
         font-weight: bold;
     }

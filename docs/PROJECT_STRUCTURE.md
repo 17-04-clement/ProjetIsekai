@@ -54,6 +54,7 @@ ProjetIsekai/
 │   │   │   └── UpdateUserRoleModal.vue     # Modale de confirmation/annulation de mise à jour du rôle d'un utilisateur
 │   │   ├── composables/
 │   │   │   ├── useAllUsers.js              # Logique réutilisable de la récupération de tous les utilisateurs inscrit sur le site
+│   │   │   ├── useAuth.js                  # Logique réutilisable de l'authentification (fonctions lié à la récupération du token, déconnexion, ect...)
 │   │   │   ├── useCurrentUser.js           # Logique réutilisable de la récupération de l'utilisateur connecté
 │   │   │   ├── useDeleteUser.js            # Logique réutilisable de la suppression d'un utilisateur inscrit sur le site
 │   │   │   ├── useLogin.js                 # Logique réutilisable du formulaire de connexion

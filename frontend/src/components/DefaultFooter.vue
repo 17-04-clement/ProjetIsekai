@@ -1,10 +1,10 @@
 <script setup>
 
-    import { ref } from 'vue';
     import { useRouter } from 'vue-router';
+    import { useAuth } from '@/composables/useAuth.js';
 
     const router = useRouter();
-    const isAuthenticated = ref(Boolean(localStorage.getItem('token')));
+    const { isAuthenticated } = useAuth();
 
     defineProps({
         showHomeButton: {
@@ -30,22 +30,7 @@
     });
 
     async function returnFromNotFound() {
-
-        const token = localStorage.getItem('token');
-
-        if (!token) {
-            isAuthenticated.value = false;
-            router.push('/');
-            return;
-        }
-
-        try {
-            router.push('/dashboard');
-        } catch (err) {
-            localStorage.removeItem('token');
-            isAuthenticated.value = false;
-            router.push('/');
-        }
+        await router.push(isAuthenticated.value ? '/dashboard' : '/');
     }
 
 </script>
@@ -80,7 +65,7 @@
 
         <slot />
 
-        <p>&copy; 2026 Portail Isekai, vers un autre monde - Tous droits réservés</p>
+        <p class="copyright">&copy; 2026 Portail Isekai, vers un autre monde - Tous droits réservés</p>
 
     </footer>
 
@@ -88,9 +73,24 @@
 
 <style scoped>
 
-    .btn-retour{
+    .btn-retour {
         margin: 15px 10px 30px 10px;
         background-color: #005dff;
+    }
+
+    .copyright {
+        font-size: medium;
+    }
+
+    @media (max-width: 640px) {
+
+        .btn-retour {
+            font-size: small;
+        }
+
+        .copyright {
+            font-size: small;
+        }
     }
 
 </style>

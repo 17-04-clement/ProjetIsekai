@@ -19,7 +19,7 @@
 
         <div class="modal-content" @click.stop>
 
-            <button class="modal-close" :aria-label="closeLabel" @click="$emit('close')">&times;</button>
+            <button title="Annuler" class="modal-close" :aria-label="closeLabel" @click="$emit('close')">&times;</button>
 
             <h2 v-if="title" class="modal-title">{{ title }}</h2>
 
@@ -53,7 +53,7 @@
         background: linear-gradient(135deg, #f0e6f6, #ffffff);
         border: 3px solid #663399;
         border-radius: 15px;
-        padding: 20px;
+        padding: 15px;
         max-width: 500px;
         text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -63,8 +63,9 @@
     }
 
     .modal-title {
+        font-size: x-large;
         color: #663399;
-        margin-bottom: 10px;
+        margin-bottom: 15px;
     }
 
     .modal-close {
@@ -96,6 +97,18 @@
         to {
             opacity: 1;
         }
+    }
+
+    @media (max-width: 640px) {
+
+        .modal-title {
+            font-size: small;
+        }
+
+        .modal-content {
+            max-width: 280px
+        }
+
     }
 
 </style>

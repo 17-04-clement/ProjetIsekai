@@ -50,7 +50,7 @@
         border: 2px solid;
         border-radius: 10px;
         margin: 0;
-        font-size: 2.5rem;
+        font-size: 2rem;
         font-weight: bold;
         color: #5a0bec;
     }
@@ -62,15 +62,16 @@
         color: #ffffff;
     }
 
-    button {
-        margin-top: 16px;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 8px;
-        background: linear-gradient(90deg, #f73434, #7b3af5);
-        color: white;
-        cursor: pointer;
-        font-size: 16px;
+    @media (max-width: 640px) {
+
+        .not-found-code {
+            font-size: large;
+        }
+
+        .not-found-message {
+            font-size: large;
+        }
+
     }
 
 </style>

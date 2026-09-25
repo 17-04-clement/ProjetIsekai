@@ -38,4 +38,12 @@
         text-align: center;
     }
 
+    @media (max-width: 640px) {
+
+        .header-intro {
+            font-size: 12px;
+        }
+        
+    }
+
 </style>

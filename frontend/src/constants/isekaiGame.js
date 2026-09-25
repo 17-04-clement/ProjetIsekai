@@ -51,5 +51,5 @@ export const classesArmes = {
 export const emojisSexe = {
     masculin: { id: "masculin", label: "Masculin", icon: "♂️" },
     feminin: { id: "feminin", label: "Féminin", icon: "♀️" },
-    nonbinaire: { id: "non_binaire", label: "Non-binaire", icon: "⚧️" }
+    nonbinaire: { id: "nonbinaire", label: "Non-binaire", icon: "⚧️" }
 };

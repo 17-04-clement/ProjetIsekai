@@ -111,6 +111,8 @@
 <style scoped>
 
     .users-collection-container {
+        max-height: 500px;
+        overflow-y: auto;
         display: flex;
         margin: 10px;
         padding: 15px;
@@ -142,7 +144,7 @@
     }
 
     .users-table th {
-        padding: 20px;
+        padding: 15px;
         background: linear-gradient(to bottom, #163b70, #0b2850);
         color: #dff2ff;
         border: 1px solid #4fa3ff;
@@ -157,8 +159,6 @@
     }
 
     .users-table td {
-        word-break: break-all;
-        overflow-wrap: anywhere;
         max-width: 200px;
         padding: 20px 5px;
         color: #f0f7ff;
@@ -197,6 +197,11 @@
         padding: 10px;
     }
 
+    .manage-container {
+        display: flex;
+        flex-direction: row;
+    }
+
     .scroll-email {
         overflow-x: auto; 
         white-space: nowrap;
@@ -206,14 +211,22 @@
     .scroll-email::-webkit-scrollbar {
         height: 4px;
     }
+
     .scroll-email::-webkit-scrollbar-thumb {
         background: #ccc;
         border-radius: 4px;
     }
 
-    .manage-container {
-        display: flex;
-        flex-direction: row;
+    @media (max-width: 640px) {
+
+        .users-collection-container {
+            overflow: scroll;
+        }
+
+        .users-table th, tr {
+            font-size: small;
+        }
+
     }
 
 </style>
