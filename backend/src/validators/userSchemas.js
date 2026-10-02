@@ -4,7 +4,7 @@ const userFields = {
     lastname: z.string().trim().min(1).max(100),
     firstname: z.string().trim().min(1).max(100),
     email: z.string().trim().max(255).pipe(z.email()).transform((email) => email.toLowerCase()),
-    password: z.string().min(8).max(72),
+    password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères").max(72),
     age: z.coerce.number().int().min(1).max(120),
     story: z.string().max(5000),
     sex: z.string().trim().min(1).max(30),

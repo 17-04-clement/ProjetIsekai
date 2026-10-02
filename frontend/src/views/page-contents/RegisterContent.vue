@@ -6,11 +6,10 @@ import { useRegister } from '@/composables/useRegister.js';
 
 import RegisterModal from '@/components/RegisterModal.vue';
 
-const formRef = ref(null);
 const showNewPassword = ref(false);
 const showConfirmPassword = ref(false);
 
-const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, handleHistoryInput, handleRegister, clearErrorMessage } = useRegister(formRef);
+const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, handleHistoryInput, handleRegister, clearErrorMessage } = useRegister();
 
 </script>
 
@@ -30,7 +29,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
             </div>
 
             <!-- Formulaire d'inscription -->
-            <form @submit.prevent="handleSubmit" class="form-isekai" ref="formRef">
+            <form @submit.prevent="handleSubmit" class="form-isekai">
 
                 <div class="formulaire-container">
 
@@ -64,7 +63,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
                             <!-- Mot de passe -->
                             <label class="required" for="motdepasse">Mot de passe :</label>
                             <div class="password-input-wrapper">
-                                <input v-model="form.motdepasse" class="input-form" :type="showNewPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
+                                <input v-model="form.motdepasse" class="input-form" :type="showNewPassword ? 'text' : 'password'" @input="clearErrorMessage" maxlength="72" placeholder="Mot de passe pour votre personnage" id="motdepasse" name="motdepasse" required autocomplete="new-password">
                                 <button class="password-visibility-button" type="button" :aria-label="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" :title="showNewPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'" @click="showNewPassword = !showNewPassword">
                                     <svg v-if="showNewPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
@@ -76,7 +75,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
                             <!-- Confirmation mot de passe -->
                             <label class="required" for="confirm-motdepasse">Confirmation :</label>
                             <div class="password-input-wrapper">
-                                <input v-model="form.confirmMotdepasse" class="input-form" :type="showConfirmPassword ? 'text' : 'password'" @input="clearErrorMessage" minlength="8" maxlength="72" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
+                                <input v-model="form.confirmMotdepasse" class="input-form" :type="showConfirmPassword ? 'text' : 'password'" @input="clearErrorMessage" maxlength="72" placeholder="Confirmez votre mot de passe" id="confirm-motdepasse" name="confirm-motdepasse" required autocomplete="new-password">
                                 <button class="password-visibility-button" type="button" :aria-label="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" :title="showConfirmPassword ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'" @click="showConfirmPassword = !showConfirmPassword">
                                     <svg v-if="showConfirmPassword" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>

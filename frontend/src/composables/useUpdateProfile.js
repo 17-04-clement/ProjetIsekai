@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
 
-export function useUpdateProfile(formRef) {
+export function useUpdateProfile() {
 
     const router = useRouter();
     const error_message = ref('');
@@ -114,7 +114,6 @@ export function useUpdateProfile(formRef) {
     return {
         form,
         passwordForm,
-        formRef,
         error_message,
         handleUpdateProfile,
         handleChangePassword

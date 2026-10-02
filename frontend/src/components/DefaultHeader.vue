@@ -31,6 +31,7 @@
 <style scoped>
 
     .header-intro {
+        margin: 10px;
         font-style: italic;
     }
 

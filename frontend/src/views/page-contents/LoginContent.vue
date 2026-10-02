@@ -4,10 +4,9 @@
     
     import { useLogin } from '@/composables/useLogin.js';
 
-    const formRef = ref(null);
     const showUserPassword = ref(false);
 
-    const { form, error_message, handleLogin, clearErrorMessage } = useLogin(formRef);
+    const { form, error_message, handleLogin, clearErrorMessage } = useLogin();
 
 </script>
 
@@ -19,16 +18,18 @@
         <section class="section-formulaire">
 
             <!-- Formulaire de connexion -->
-            <form @submit.prevent="handleLogin" class="form-isekai" ref="formRef">
+            <form @submit.prevent="handleLogin" class="form-login-isekai">
 
-                <div class="formulaire-container">
+                <div class="form-container">
 
-                    <div class="connexion-container">
+                    <div class="login-container">
 
                         <!-- Champ pour l'adresse e-mail -->
-                        <label class="required" for="emailConnexion">Adresse e-mail :</label>
-                        <input v-model="form.email" class="input-form" type="email" @input="clearErrorMessage" maxlength="75" id="emailConnexion" name="email" required autocomplete="username">
-
+                        <label class="required" for="emailConnexion">Adresse magique :</label>
+                        <div>
+                            <input v-model="form.email" class="input-form" type="email" @input="clearErrorMessage" maxlength="75" id="emailConnexion" name="email" required autocomplete="username">
+                        </div>
+                        
                         <!-- Champ pour le mot de passe -->
                         <label class="required" for="motdepasseConnexion">Mot de passe :</label>
                         <div class="password-input-wrapper">
@@ -38,6 +39,10 @@
                                 <svg v-else aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
                             </button>
                         </div>
+
+                        <router-link to="/forgot-password">
+                            Mot de passe oublié ?
+                        </router-link>
 
                     </div>
 
@@ -61,13 +66,46 @@
 
 <style scoped>
 
-    .formulaire-container {
+    .section-formulaire {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .form-login-isekai {
+        height: 70vh;
+        width: 50%;
+        max-width: 700px;
+        margin: 20px 0px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        background-image: url('/images/FeuilleIncriptionBackground.jpg');
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        border-radius: 12px;
+        border: 2px solid #ccc;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        overflow: overlay;
+    }
+
+    .form-container {
         flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         gap: 15px;
+    }
+
+    .login-container {
+        width: 80%;
+        display: grid;
+        grid-template-columns: 1fr;
+        justify-items: stretch;
+        grid-gap: 15px;
     }
 
     .password-input-wrapper {
@@ -104,38 +142,6 @@
         margin-top: 20px;
     }
 
-    .section-formulaire {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .form-isekai {
-        height: 70vh;
-        width: 50%;
-        max-width: 700px;
-        margin: 20px 0px;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        background-image: url('/images/FeuilleIncriptionBackground.jpg');
-        background-position: center;
-        background-repeat: no-repeat;
-        background-size: 100% 100%;
-        border-radius: 12px;
-        border: 2px solid #ccc;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-        overflow: overlay;
-    }
-
-    .connexion-container {
-        width: 80%;
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-gap: 15px;
-    }
-
     label.required::before {
         content: "* ";
         color: rgb(2, 35, 83);
@@ -166,12 +172,12 @@
 
     @media (max-width: 640px) {
 
-        .form-isekai {
+        .form-login-isekai {
             height: 60vh;
             width: 100%;
         }
 
-        .connexion-container {
+        .login-container {
             grid-gap: 15px;
         }
 

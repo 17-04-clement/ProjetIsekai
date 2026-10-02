@@ -1,10 +1,12 @@
 import express from "express";
-const app = express();
 import cors from 'cors';
-import { frontendUrl } from './config/env.js';
-import errorHandler from './middleware/errorHandler.js';
 
+import errorHandler from './middleware/errorHandler.js';
 import loggerMiddleware from "./middleware/logger.js";
+
+import { frontendUrl } from './config/env.js';
+
+const app = express();
 
 app.use(cors({ origin: frontendUrl }));
 app.use(express.json());
@@ -14,9 +16,11 @@ app.use(loggerMiddleware); // Pour afficher la requête que le serveur reçoit (
 // routes
 import userRoutes from "./routes/userRoutes.js";
 import meRoutes from "./routes/profileRoutes.js";
+import passwordRoutes from "./routes/passwordRoutes.js";
 
 app.use("/users", userRoutes);
 app.use("/me", meRoutes); // Route protégé (Route du profile de l'utilisateur connecté au site...)
+app.use("/password", passwordRoutes);
 
 // route home
 app.get("/", (req, res) => {

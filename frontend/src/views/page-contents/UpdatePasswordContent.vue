@@ -4,12 +4,11 @@
 
     import { useUpdateProfile } from '@/composables/useUpdateProfile.js';
 
-    const formRef = ref(null);
     const showCurrentPassword = ref(false);
     const showNewPassword = ref(false);
     const showConfirmPassword = ref(false);
 
-    const { passwordForm, error_message, handleChangePassword } = useUpdateProfile(formRef);
+    const { passwordForm, error_message, handleChangePassword } = useUpdateProfile();
 
     // Remettre l'erreur à null lorsque l'utilisateur modifie les champs du formulaire
     function resetErrorMessage() {
@@ -31,7 +30,7 @@
 
                 <p>Modifier votre mot de passe pour vous protéger contre les aventuriers qui pourraient tenter de s'authentifier avec vos identifiants.</p>
 
-                <form @submit.prevent="handleChangePassword" ref="formRef">
+                <form @submit.prevent="handleChangePassword">
 
                     <div class="password-container">
 

@@ -2,16 +2,20 @@ import { ref, computed, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
+
 import { useAuth } from '@/composables/useAuth.js';
 
 import { classesArmes } from '@/constants/isekaiGame.js'
 
-export function useRegister(formRef) {
+export function useRegister() {
 
     const router = useRouter();
+
     const { setToken } = useAuth();
+
     const error_message = ref('');
     const showRegisterModal = ref(false);
+
     const MAX_WORD_LENGTH = 30;
 
     const form = reactive({
@@ -68,14 +72,7 @@ export function useRegister(formRef) {
     });
 
     const handleSubmit = () => {
-
-        if (!formRef.value.checkValidity()) {
-            formRef.value.reportValidity();
-            return;
-        }
-
         error_message.value = '';
-
         showRegisterModal.value = true;
     };
 
@@ -101,7 +98,7 @@ export function useRegister(formRef) {
             const details = err.response?.data?.details;
             
             error_message.value = details?.length
-                ? details.map((detail) => `${detail.field}: ${detail.message}`).join(' | ')
+                ? details.map((detail) => detail.message).join(' | ')
                 : (err.response?.data?.error || "Erreur lors de l'Register");
 
             return false;
@@ -127,7 +124,6 @@ export function useRegister(formRef) {
 
     return {
         form,
-        formRef,
         showRegisterModal,
         armesDisponibles,
         error_message,

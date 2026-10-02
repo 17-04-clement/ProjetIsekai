@@ -1,12 +1,12 @@
 # 🚪 ProjetIsekai - Fullstack Web App
 
-ProjetIsekai est une application web fullstack permettant aux utilisateurs de découvrir et se plonger dans un univers inspiré des animé style isekai (des mondes parallèles), où ils peuvent s’inscrire en créant un personnage d'aventurier, se connecter et accéder à un profil personnalisé et pouvoir modifier ces informations. Ce projet provient également d’une refactorisation progressive d’un ancien projet frontend HTML/CSS/JS personnel que j'avais commencé et que j'ai voulu désormais transformé en application moderne connectée à une API.
+ProjetIsekai est une application web fullstack permettant aux utilisateurs de découvrir et se plonger dans un univers inspiré du genre isekai, mettant en scène des mondes parallèles, où ils peuvent s’inscrire en créant un personnage d'aventurier, se connecter et accéder à un profil personnalisé et pouvoir modifier ses informations. Ce projet provient également d’une refactorisation progressive d’un ancien projet frontend HTML/CSS/JS personnel que j'avais commencé et que j'ai voulu désormais transformé en application moderne connectée à une API.
 
 Le projet repose sur :
 
-- **Frontend** : VueJS + Vite
-- **Backend**  : Node.js + Express
-- **Database** : MySQL
+- **Frontend** : Vue.js + Vite
+- **Backend** : Node.js + Express
+- **Base de données** : MySQL
 
 ---
 
@@ -16,6 +16,7 @@ Le projet repose sur :
 
 - Création de compte et connexion
 - Authentification et autorisation via JWT
+- Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil
 
 ---
@@ -28,11 +29,11 @@ Le projet repose sur :
 
 ### Dashboard (Utilisateur)
 
-<img src="docs/screenshots/dashboard.png" alt="Home" width="800">
+<img src="docs/screenshots/dashboard.png" alt="Dashboard utilisateur" width="800">
 
 ### Dashboard (Administrateur)
 
-<img src="docs/screenshots/dashboard-user-admin.png" alt="Home" width="800">
+<img src="docs/screenshots/dashboard-user-admin.png" alt="Dashboard administrateur" width="800">
 
 ---
 
@@ -40,22 +41,26 @@ Le projet repose sur :
 
 ### Frontend
 - Vite
-- Vue 3 (Composition API)
+- Vue 3
 - Vue Router
 - @vueuse/head
 - Axios
 - CSS
 
 ### Backend
-- NodeJS
+- Node.js
+- Express
+- MySQL
+- Nodemailer
+- Zod
+
+### Dépendances principales du backend
 - mysql2
 - jsonwebtoken
 - bcrypt
-- express
 - cors
 - dotenv
 - nodemon
-- zod
 
 ### Authentication
 - JWT
@@ -64,92 +69,163 @@ Le projet repose sur :
 
 ## 🏗️ Architecture
 
-ProjetIsekai est organisé selon une architecture séparant le frontend VueJS de l'API backend NodeJS.
+ProjetIsekai est organisé selon une architecture séparant le frontend Vue.js de l'API backend Node.js.
 
 ### Frontend
 
-Le frontend est développé avec React et communique avec l'API backend via des requêtes HTTP.
+Le frontend est développé avec Vue 3 et communique avec l'API backend via des requêtes HTTP.
 
-- VueJS
+- Vue.js
     - Views
     - Components
     - Composables
     - Router
-    - Service (api)
+    - Services API
 
-La couche API centralise les appels vers le backend, tandis que les hooks et composants gèrent la logique et l'affichage côté client.
+La couche API centralise les appels vers le backend, tandis que les composables et composants gèrent la logique et l'affichage côté client.
 
 ### Backend
 
 Le backend suit une séparation en plusieurs couches :
 
-- NodeJS (+ Express)
+- Node.js (+ Express)
     - HTTP Request (Routes)
     - Controllers — gèrent les requêtes HTTP et les réponses de l'API.
     - Services — contiennent la logique métier de l'application.
     - Repositories — gèrent l'accès aux données.
     - Middleware
     - MySQL
-    - Zod (validators schemas)
+    - Nodemailer (pour le mot de passe oublié et envoi d'un e-mail de réinitialisation)
+    - Zod (validation des données)
 
 Cette séparation permet de limiter les responsabilités de chaque couche et de rendre le code plus facile à maintenir et à faire évoluer.
 
+### Architecture du projet :
+
+```text
+┌────────────────────────┐
+│       Vue 3 / Vite     │
+│                        │
+│ Views / Components     │
+│ Composables / Router   │
+│ Axios                  │
+└───────────┬────────────┘
+            │ HTTP / JWT
+            ▼
+┌────────────────────────┐
+│    Node.js / Express   │
+│                        │
+│ Routes                 │
+│ Controllers            │
+│ Services               │
+│ Repositories           │
+│ Middleware             │
+└──────┬────────────┬────┘
+       │            │
+       ▼            ▼
+  ┌─────────┐ ┌────────────┐
+  │  MySQL  │ │ Nodemailer │
+  │         │ │    SMTP    │
+  └─────────┘ └────────────┘
+```
+
 ---
 
-## 🔐 Authentication & Authorization
+## 🔐 Authentification & Autorisation
 
-### 🔑 Authentification JWT
+### 🔐 Authentification JWT
 
 L'application utilise une authentification basée sur des JSON Web Tokens (JWT).
 
 Le processus d'authentification est le suivant :
 
-- User
-    - Login
+```text
+Utilisateur
+    │
+    │ POST /users/login
+    ▼
+Frontend Vue.js
+    │
+    │ HTTP Request
+    ▼
+API Node.js / Express
+    │
+    ├── Vérification des identifiants
+    │
+    └── Génération du JWT
+            │
+            ▼
+        Frontend Vue.js
+            │
+            │ JWT
+            ▼
+        Requêtes authentifiées
+            │
+            ▼
+        API Node.js
+```
 
-- NodeJS Frontend
-    - HTTP Request (Routes)
+> ⚠️ **Note concernant la sécurité**
+>
+> Les JWT sont actuellement stockés dans le `localStorage`.
+> Cette approche a été retenue pour simplifier la gestion de
+> l'authentification côté frontend.
+>
+> Une évolution prévue consiste à utiliser des cookies `HttpOnly`
+> et `Secure`, afin de réduire l'exposition du token côté JavaScript
+> et de garantir sa transmission uniquement via HTTPS.
 
-- JWT Service
-    - JWT
+### 🔑 Réinitialisation du mot de passe
 
-- NodeJS Frontend
-    - Authenticated requests
+L'application dispose d'un système de récupération de mot de passe via e-mail.
 
-> Note: ⚠️ les tokens JWT sont stockés dans le `localStorage`.
-> Cette approche est conservée pour simplifier l'implémentation côté frontend.
-> Une évolution prévue consiste à utiliser des cookies `HttpOnly` afin de limiter
-> l'exposition du token côté JavaScript.
+Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 en base de données, permettant à l'utilisateur de définir un nouveau mot de passe sans avoir accès à son ancien mot de passe.
+
+1. L'utilisateur renseigne son adresse e-mail via le formulaire « Mot de passe oublié ».
+2. Le backend génère un token aléatoire temporaire.
+3. Seul le hash SHA-256 du token est enregistré en base de données.
+4. Un e-mail contenant le lien de réinitialisation est envoyé via Nodemailer.
+5. L'utilisateur accède au formulaire de réinitialisation depuis ce lien.
+6. Le backend vérifie le hash du token ainsi que sa date d'expiration.
+7. Le nouveau mot de passe est hashé avec bcrypt avant d'être enregistré en base de données.
+8. Après une réinitialisation réussie, le token est supprimé de la base de données et devient inutilisable.
 
 ---
 
 ## 🌐 API Endpoints
 
-### 🔐 Authentication (Tous public)
+### 🔐 Authentication — Routes publiques
 
 | Route               | Description                                                |
 |---------------------|------------------------------------------------------------|
 | `POST /users/login` | Route pour se connecter avec son email et son mot de passe |
-| `POST /users/`      | Route pour la création d'un compte d'un nouveau profile    |
+| `POST /users/`      | Route pour créer un nouveau compte utilisateur             |
 
-### 👤 Users (Utilisé par l'admin)
+### 🔑 Password Reset — Routes publiques
 
-| Route                          | Description                                               |
-|--------------------------------|-----------------------------------------------------------|
-| `GET /users/`                  | Route pour obtenir tous les utilisateur                   |
-| `GET /users/:id`               | Route pour obtenir un utilisateur selon son id            |
-| `PUT /users/:id`               | Route pour modifier les infos d'un utilisateur par son id |
-| `PATCH /users/update-role/:id` | Route pour modifier le rôle d'un utilisateur par son id   |
-| `DELETE /users/:id`            | Route pour supprimer un utilisateur par son id            |
+| Route                  | Description                                    |
+|------------------------|------------------------------------------------|
+| `POST /forgot-password`| Route pour obtenir le lien de réinitialisation |
+| `POST /reset-password` | Route pour réinitialiser son mot de passe      |
 
-### 👤 Profile (Utilisé par l'utilisateur connecté)
+### 👤 Users — Routes administrateur
+
+| Route                          | Description                                        |
+|--------------------------------|----------------------------------------------------|
+| `GET /users/`                  | Récupérer tous les utilisateurs — Admin            |
+| `GET /users/:id`               | Récupérer un utilisateur par son ID — Admin        |
+| `PUT /users/:id`               | Modifier les informations d'un utilisateur — Admin |
+| `PATCH /users/update-role/:id` | Modifier le rôle d'un utilisateur — Admin          |
+| `DELETE /users/:id`            | Supprimer un utilisateur — Admin                   |
+
+### 👤 Profil — Routes utilisateurs
 
 | Route               | Description                                                   |
 |---------------------|---------------------------------------------------------------|
-| `GET /me/`          | Route pour obtenir les infos de l'utilisateur connecté        |
-| `PUT /me/udpate`    | Route pour modifier les infos de l'utilisateur connecté       |
-| `PATCH /me/password`| Route pour modifier le mot de passe de l'utilisateur connecté |
-| `DELETE /me/delete` | Route pour supprimer l'utilisateur connecté                   |
+| `GET /me/`          | Route pour obtenir ses informations — Utilisateur connecté    |
+| `PUT /me/update`    | Route pour modifier ses informations — Utilisateur connecté   |
+| `PATCH /me/password`| Route pour modifier son mot de passe — Utilisateur connecté   |
+| `DELETE /me/delete` | Route pour supprimer son compte — Utilisateur connecté        |
 
 ---
 
@@ -187,16 +263,60 @@ npm run dev
 
 ### Configuration
 
-Le backend accepte l'origine définie par `FRONTEND_URL` dans `backend/.env` (par défaut : `http://localhost:5173`).
+Le backend utilise un fichier `.env` pour stocker les variables d'environnement nécessaires à son fonctionnement.
 
-De plus modifier le fichier .env pour ajouter vos identifiants et mdp de votre BDD en local.
+Configurez notamment :
 
-> Ne jamais commit de secrets ou de mots de passe dans le repository.
+- les informations de connexion à MySQL ;
+- l'URL du frontend ;
+- les informations SMTP utilisées pour l'envoi des e-mails de réinitialisation.
+
+> ⚠️ Ne jamais commit de secrets ou de mots de passe dans le repository.
+
+#### Configuration : Envoi des e-mails avec Gmail
+
+Le backend utilise Nodemailer avec le serveur SMTP de Gmail pour envoyer les e-mails, notamment lors de la réinitialisation du mot de passe.
+
+Les informations SMTP sont définies dans le fichier `.env`
+
+##### Exemple de configuration `.env` pour Nodemailer
+
+```env
+FRONTEND_URL=http://localhost:5173
+
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USER=example@gmail.com
+MAIL_PASSWORD=xxxx-xxxx-xxxx-xxxx
+MAIL_FROM=example@gmail.com
+```
+
+⚠️ Le fichier `.env` contient des informations sensibles et ne doit jamais être envoyé sur Git.
+
+#### ⚠️ Mot de passe d'application Google ⚠️
+
+Pour envoyer des e-mails via Gmail avec Nodemailer, vous devez utiliser un mot de passe d'application Google plutôt que le mot de passe habituel du compte Google.
+
+Pour créer ce mot de passe :
+
+- Activez la validation en deux étapes sur le compte Google.
+- Accédez aux paramètres de sécurité du compte Google.
+- Ouvrez la section Mots de passe des applications.
+- Créez un nouveau mot de passe d'application pour le projet.
+- Utilisez le mot de passe généré dans MAIL_PASSWORD.
+- Le mot de passe d'application est différent du mot de passe habituel du compte Google et doit rester confidentiel.
+
+#### 🛠️ Problèmes SMTP
+
+Si vous rencontrez une erreur `self-signed certificate in certificate chain`
+avec Nodemailer en environnement local, consultez le guide :
+
+👉 [Guide de dépannage SMTP](./docs/SMTP_TROUBLESHOOTING.md)
 
 ### 🌐 URLs
 
 - Frontend : `http://localhost:5173`
-- API : `https://localhost:3000`
+- API : `http://localhost:3000`
 
 ---
 
@@ -228,12 +348,14 @@ Chaque classe possède des armes spécifiques.
 
 ## 🚧 Roadmap
 
-### 🔮 Évolutions à prévoir
+### 🔮 Évolutions prévues
 
-- Modifications minimes du codes (titre des fichiers, espaces, résolution de bugs...)
-- Pinia (state management auth)
-- Axios interceptors (auto logout)
-- Guards Vue Router avancés
+- Centralisation de l'état d'authentification avec Pinia
+- Mise en place d'intercepteurs Axios pour gérer automatiquement l'expiration des sessions
+- Mise en place de guards Vue Router plus avancés
+- Amélioration et nettoyage progressif du code
+- Correction des bugs éventuels
+- Mise en place de tests automatisés
 
 ---
 
@@ -250,10 +372,10 @@ Ce projet a été réalisé pour approfondir mes connaissances en développement
 
 Les principaux objectifs étaient de :
 
-- créer un frontend en VueJS consommant une API REST
-- développer une API RESTful avec NodeJS (Express)
+- créer un frontend en Vue.js consommant une API REST
+- développer une API RESTful avec Node.js (Express)
 - mettre en œuvre l'authentification et l'autorisation via JWT
-- structurer le backend en utilisant des contrôleurs, des services et des dépôts (repository)
+- structurer le backend en utilisant des contrôleurs, des services et des repositories
 - gérer le contenu généré par les utilisateurs ainsi que les accès basés sur les rôles
 
 ---

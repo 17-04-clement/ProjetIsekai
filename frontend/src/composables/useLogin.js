@@ -1,15 +1,18 @@
-import { reactive, ref } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
+
 import { useAuth } from '@/composables/useAuth.js';
 
-export function useLogin(formRef) {
+export function useLogin() {
 
     const router = useRouter();
-    const { setToken } = useAuth();
-    const error_message = ref('');
 
+    const { setToken } = useAuth();
+
+    const error_message = ref('');
+    
     const form = reactive({
         email: '',
         motdepasse: '',
@@ -32,6 +35,15 @@ export function useLogin(formRef) {
 
         } catch (err) {
 
+            const passwordError = err.response?.data?.details?.find(
+                (detail) => detail.field === "password"
+            );
+
+            if (passwordError) {
+                error_message.value = passwordError.message;
+                return;
+            }
+
             if (err.response && err.response.status === 401) {
                 error_message.value = "Email ou mot de passe incorrect.";
                 return;
@@ -52,10 +64,9 @@ export function useLogin(formRef) {
 
     return {
         form,
-        formRef,
         error_message,
         handleLogin,
         resetForm,
         clearErrorMessage
     };
-}
+};

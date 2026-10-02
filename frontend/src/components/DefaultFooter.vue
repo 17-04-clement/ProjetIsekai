@@ -11,6 +11,10 @@
             type: Boolean,
             default: true,
         },
+        showLoginButton: {
+            type: Boolean,
+            default: false,
+        },
         showBackDashboardButton: {
             type: Boolean,
             default: false,
@@ -43,6 +47,10 @@
         <!-- Bouton retour, visible uniquement quand showHomeButton est vrai -->
         <div v-if="showHomeButton">
             <router-link to="/" class="btn-retour">🏠 Retour à l'accueil</router-link>
+        </div>
+
+        <div v-if="showLoginButton">
+            <router-link to="/login" class="btn-retour">🔙 Retour à la page de connexion</router-link>
         </div>
 
         <div v-if="showBackDashboardButton">

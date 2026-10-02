@@ -13,6 +13,8 @@ import Dashboard from '@/views/HomeDashboard.vue'
 import UrlNotFound from '@/views/UrlNotFound.vue'
 import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
 import UserList from '@/views/UserList.vue'
+import ForgotPassword from '@/views/ForgotPassword.vue'
+import ResetPassword from "../views/ResetPassword.vue";
 
 const routes = [
     {
@@ -34,6 +36,16 @@ const routes = [
         path: '/login',
         name: 'login',
         component: Login
+    },
+    {
+        path: '/forgot-password',
+        name: 'forgot-password',
+        component: ForgotPassword
+    },
+    {
+        path: '/reset-password/:token',
+        name: 'reset-password',
+        component: ResetPassword
     },
     {
         path: '/dashboard',

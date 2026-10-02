@@ -1,11 +1,8 @@
 <script setup>
 
-    import { ref } from 'vue';
-
     import { useUpdateProfile } from '@/composables/useUpdateProfile.js';
 
-    const formRef = ref(null);
-    const { form, error_message, handleUpdateProfile } = useUpdateProfile(formRef);
+    const { form, error_message, handleUpdateProfile } = useUpdateProfile();
 
     // Remettre l'erreur à null lorsque l'utilisateur modifie les champs du formulaire
     function resetErrorMessage() {
@@ -27,7 +24,7 @@
 
                 <p>Modifier vos informations personnelles pour montrer votre vraie identité dans le monde d'Isekai.</p>
 
-                <form @submit.prevent="handleUpdateProfile" ref="formRef">
+                <form @submit.prevent="handleUpdateProfile">
 
                     <div class="update-container">
 
