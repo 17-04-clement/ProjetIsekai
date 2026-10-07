@@ -15,7 +15,7 @@ export function useUpdateProfile() {
         password: '',
         age: '',
         story: '',
-        sex: '',
+        gender: '',
         weapon: '',
         class_user: ''
     });
@@ -29,14 +29,14 @@ export function useUpdateProfile() {
     onMounted(async () => {
 
         const response = await api.get('/me');
-        const user = response.data.user;
+        const user = response.data.data;
 
         form.lastname = user.lastname || '';
         form.firstname = user.firstname || '';
         form.email = user.email || '';
         form.age = user.age || '';
         form.story = user.story || '';
-        form.sex = user.sex || '';
+        form.gender = user.gender || '';
 
     })
 
@@ -98,7 +98,7 @@ export function useUpdateProfile() {
 
             if (err.response?.status === 400) {
 
-                const details = err.response.data?.details;
+                const details = err.response.data?.data?.details;
 
                 error_message.value = details?.length
                     ? details.map((detail) => detail.message).join(' | ')

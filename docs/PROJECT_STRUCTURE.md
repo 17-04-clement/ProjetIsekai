@@ -16,9 +16,12 @@ ProjetIsekai/
 │   │   │   ├── profileControllers.js
 │   │   │   └── userControllers.js
 │   │   │
-│   │   ├── database/                           # Dossier de fichier lié à la base de donnée (les migrations)
-│   │   │   │                                   
-│   │   │   └── migrations/...                  # Dossier JS des migrations de la BDD (avec Knex)
+│   │   ├── database/                           # Dossier des migrations de la base de données
+│   │   │   └── migrations/
+│   │   │       ├── 20260907120000_add_user_metadata.js
+│   │   │       ├── 20260907130000_hash_legacy_passwords.js
+│   │   │       ├── 20260927182000_create_password_reset_tokens.js
+│   │   │       └── 20261005190000_rename_user_sex_to_gender.js
 │   │   │
 │   │   ├── middleware/                         # Dossier des middleware (.js)
 │   │   │   │
@@ -49,6 +52,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── utils/                              # Dossier des fichiers JS utilitaires
 │   │   │   │
+│   │   │   ├── apiResponse.js
 │   │   │   └── errors.js
 │   │   │
 │   │   ├── validators/                         # Dossier des fichiers JS des Schème (avec ZOD (pour la vérification des données))
@@ -83,6 +87,7 @@ ProjetIsekai/
 │   │   │   ├── BaseModal.vue
 │   │   │   ├── DefaultFooter.vue
 │   │   │   ├── DefaultHeader.vue
+│   │   │   ├── DeleteAccountModal.vue
 │   │   │   ├── DeleteUserModal.vue
 │   │   │   ├── HomeModal.vue
 │   │   │   ├── RegisterModal.vue
@@ -93,13 +98,15 @@ ProjetIsekai/
 │   │   │   ├── useAllUsers.js
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCurrentUser.js
+│   │   │   ├── useDeleteAccount.js
 │   │   │   ├── useDeleteUser.js
 │   │   │   ├── useForgotPassword.js
 │   │   │   ├── useLogin.js
 │   │   │   ├── useRegister.js
 │   │   │   ├── useResetPassword.js
 │   │   │   ├── useUpdateProfile.js
-│   │   │   └── useUpdateUserRole.js
+│   │   │   ├── useUpdateUserRole.js
+│   │   │   └── useUserListFilters.js
 │   │   │
 │   │   ├── constants/                          # Dossier des données du jeu
 │   │   │   │
@@ -140,7 +147,6 @@ ProjetIsekai/
 │   │   │   ├── Login.vue
 │   │   │   ├── HomeDashboard.vue
 │   │   │   ├── HomeDashboardAdmin.vue
-│   │   │   ├── Login.vue
 │   │   │   ├── Profile.vue
 │   │   │   ├── Register.vue
 │   │   │   ├── ResetPassword.vue

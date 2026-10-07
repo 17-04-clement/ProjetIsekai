@@ -1,5 +1,5 @@
 // Import des constantes du jeu Isekai
-import { classesArmes, emojisSexe } from '@/constants/isekaiGame.js';
+import { classesArmes, emojisGenre } from '@/constants/isekaiGame.js';
 
 // Convertit une valeur en texte et met sa première lettre en majuscule.
 export function strUcFirst(value) {
@@ -25,13 +25,13 @@ const handlers = {
         const listeArmes = classesArmes[formData?.classe] || [];
         return listeArmes.find(a => a.id === value)?.label || strUcFirst(value);
     },
-    sexe: (value) => {
-        const sexKey = {
+    genre: (value) => {
+        const genderKey = {
             'féminin': 'feminin',
             'non-binaire': 'nonbinaire'
         }[value] || value;
 
-        return emojisSexe[sexKey]?.label || strUcFirst(value);
+        return emojisGenre[genderKey]?.label || strUcFirst(value);
     },
     classe: (value) => strUcFirst(value),
     adresse_magique: (value) => value ?? ""

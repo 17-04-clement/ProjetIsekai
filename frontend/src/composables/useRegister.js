@@ -24,7 +24,7 @@ export function useRegister() {
         email: '',
         motdepasse: '',
         confirmMotdepasse: '',
-        sexe: 'masculin',
+        genre: 'masculin',
         age: '',
         histoire: '',
         arme: '',
@@ -66,7 +66,7 @@ export function useRegister() {
         password: form.motdepasse,
         age: form.age,
         story: form.histoire,
-        sex: form.sexe,
+        gender: form.genre,
         weapon: form.arme,
         class_user: form.classe
     });
@@ -87,7 +87,7 @@ export function useRegister() {
 
             const registration = await api.post('/users', getUserPayload());
 
-            setToken(registration.data.token);
+            setToken(registration.data.data.token);
 
             router.push('/dashboard');
 
@@ -95,11 +95,11 @@ export function useRegister() {
 
         } catch (err) {
 
-            const details = err.response?.data?.details;
+            const details = err.response?.data?.data?.details;
             
             error_message.value = details?.length
                 ? details.map((detail) => detail.message).join(' | ')
-                : (err.response?.data?.error || "Erreur lors de l'Register");
+                : (err.response?.data?.message || "Erreur lors de l'inscription");
 
             return false;
         }
@@ -115,7 +115,7 @@ export function useRegister() {
         form.email = '';
         form.motdepasse = '';
         form.confirmMotdepasse = '';
-        form.sexe = 'masculin';
+        form.genre = 'masculin';
         form.age = '';
         form.histoire = '';
         form.arme = '';

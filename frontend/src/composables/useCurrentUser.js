@@ -14,7 +14,7 @@ export function useCurrentUser() {
 
         try {
             const response = await api.get('/me')
-            user.value = response.data.user
+            user.value = response.data.data
             error.value = null
             return user.value
 
@@ -42,4 +42,4 @@ export function useCurrentUser() {
         error,
         loadUser,
     }
-}
+};

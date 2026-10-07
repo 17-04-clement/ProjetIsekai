@@ -14,7 +14,7 @@ export function useAllUsers() {
         try {
             const response = await api.get('/users')
 
-            users.value = response.data
+            users.value = response.data.data
 
             return users;
 

@@ -194,6 +194,20 @@ Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 
 
 ## 🌐 API Endpoints
 
+Toutes les réponses de l'API utilisent la même enveloppe JSON. `data` vaut `null` lorsqu'une route ne renvoie pas de contenu métier.
+
+```json
+{
+  "success": true,
+  "message": "API ProjetIsekai opérationnelle",
+  "data": {
+    "status": "API en ligne"
+  }
+}
+```
+
+En cas d'erreur, `success` vaut `false`, `message` décrit le problème et `data` contient éventuellement des informations complémentaires (par exemple `data.details` pour les erreurs de validation).
+
 ### 🔐 Authentication — Routes publiques
 
 | Route               | Description                                                |
@@ -205,8 +219,8 @@ Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 
 
 | Route                  | Description                                    |
 |------------------------|------------------------------------------------|
-| `POST /forgot-password`| Route pour obtenir le lien de réinitialisation |
-| `POST /reset-password` | Route pour réinitialiser son mot de passe      |
+| `POST /password/forgot-password` | Route pour obtenir le lien de réinitialisation |
+| `POST /password/reset-password`  | Route pour réinitialiser son mot de passe      |
 
 ### 👤 Users — Routes administrateur
 
@@ -222,8 +236,8 @@ Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 
 
 | Route               | Description                                                   |
 |---------------------|---------------------------------------------------------------|
-| `GET /me/`          | Route pour obtenir ses informations — Utilisateur connecté    |
-| `PUT /me/update`    | Route pour modifier ses informations — Utilisateur connecté   |
+| `GET /me`           | Route pour obtenir ses informations — Utilisateur connecté    |
+| `PATCH /me/update`  | Route pour modifier ses informations — Utilisateur connecté   |
 | `PATCH /me/password`| Route pour modifier son mot de passe — Utilisateur connecté   |
 | `DELETE /me/delete` | Route pour supprimer son compte — Utilisateur connecté        |
 
@@ -232,7 +246,7 @@ Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 
 ## 🚀 Installation et démarrage
 
 ### Prérequis
-- Node.js 18+
+- Node.js 20.19+ ou 22.12+
 - npm
 - MySQL 8+
 
@@ -263,13 +277,14 @@ npm run dev
 
 ### Configuration
 
-Le backend utilise un fichier `.env` pour stocker les variables d'environnement nécessaires à son fonctionnement.
+Le backend utilise le fichier `backend/.env` pour stocker les variables d'environnement nécessaires à son fonctionnement.
 
 Configurez notamment :
 
-- les informations de connexion à MySQL ;
-- l'URL du frontend ;
-- les informations SMTP utilisées pour l'envoi des e-mails de réinitialisation.
+- les informations de connexion à MySQL (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) ;
+- un secret JWT d'au moins 32 caractères (`JWT_SECRET`) ;
+- l'URL du frontend (`FRONTEND_URL`) ;
+- les informations SMTP utilisées pour l'envoi des e-mails de réinitialisation (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`).
 
 > ⚠️ Ne jamais commit de secrets ou de mots de passe dans le repository.
 
@@ -277,11 +292,17 @@ Configurez notamment :
 
 Le backend utilise Nodemailer avec le serveur SMTP de Gmail pour envoyer les e-mails, notamment lors de la réinitialisation du mot de passe.
 
-Les informations SMTP sont définies dans le fichier `.env`
+Les informations SMTP sont définies dans le fichier `backend/.env`.
 
-##### Exemple de configuration `.env` pour Nodemailer
+##### Exemple de configuration `backend/.env`
 
 ```env
+DB_HOST=localhost
+DB_NAME=projetisekai
+DB_USER=root
+DB_PASSWORD=your-database-password
+
+JWT_SECRET=replace-with-a-random-secret-of-at-least-32-characters
 FRONTEND_URL=http://localhost:5173
 
 MAIL_HOST=smtp.gmail.com
@@ -291,7 +312,7 @@ MAIL_PASSWORD=xxxx-xxxx-xxxx-xxxx
 MAIL_FROM=example@gmail.com
 ```
 
-⚠️ Le fichier `.env` contient des informations sensibles et ne doit jamais être envoyé sur Git.
+⚠️ Le fichier `backend/.env` contient des informations sensibles et ne doit jamais être envoyé sur Git. Remplacez toutes les valeurs d'exemple par celles de votre environnement.
 
 #### ⚠️ Mot de passe d'application Google ⚠️
 

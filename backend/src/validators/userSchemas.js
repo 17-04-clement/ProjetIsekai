@@ -7,7 +7,7 @@ const userFields = {
     password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères").max(72),
     age: z.coerce.number().int().min(1).max(120),
     story: z.string().max(5000),
-    sex: z.string().trim().min(1).max(30),
+    gender: z.string().trim().min(1).max(30),
     weapon: z.string().trim().min(1).max(100),
     class_user: z.string().trim().min(1).max(100)
 };

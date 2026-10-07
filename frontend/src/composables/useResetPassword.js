@@ -47,12 +47,12 @@ export function useResetPassword() {
             }, 2000);
 
         } catch (err) {
-            const passwordError = err.response?.data?.details?.find(
+            const passwordError = err.response?.data?.data?.details?.find(
                 (detail) => detail.field === "newPassword"
             );
 
             error.value = passwordError?.message
-                || err.response?.data?.error
+                || err.response?.data?.message
                 || "Une erreur est survenue";
 
         } finally {

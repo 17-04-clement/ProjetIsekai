@@ -40,7 +40,7 @@
                             </button>
                         </div>
 
-                        <router-link to="/forgot-password">
+                        <router-link class="forgot-password-link" to="/forgot-password">
                             Mot de passe oublié ?
                         </router-link>
 
@@ -97,7 +97,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 15px;
+        gap: 10px;
     }
 
     .login-container {
@@ -170,6 +170,11 @@
         margin: 10px 30px 5px 30px;
     }
 
+    .forgot-password-link {
+        font-size: small;
+        color: black;
+    }
+
     @media (max-width: 640px) {
 
         .form-login-isekai {
@@ -178,12 +183,12 @@
         }
 
         .login-container {
-            grid-gap: 15px;
+            grid-gap: 10px;
         }
 
         label {
             font-weight: bold;
-            margin-top: 10px;
+            margin-top: 5px;
             font-size: small;
         }
 
@@ -194,7 +199,11 @@
         }
 
         .submitBtn {
-            font-size: small;
+            font-size: x-small;
+        }
+
+        .forgot-password-link {
+            font-size: x-small;
         }
 
     }

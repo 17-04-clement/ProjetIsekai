@@ -13,7 +13,7 @@
     <!-- Contenu principal de la page d'accueil de l'administration isekai -->
     <main>
 
-        <h3 class="dasboard-title">Bienvenue sur le tableau de bord Isekai !</h3>
+        <h3 class="dasboard-title">Bienvenue sur le tableau de bord administrateur Isekai !</h3>
 
         <div v-if="loading">Chargement...</div>
 
@@ -82,14 +82,14 @@
     .text-intro {
         margin: 10px 0;
         font-size: 18px;
-        text-align: center;
         color: #ffffff;
         text-align: center;
     }
 
     .dasboard-title {
+        color: #663399;
         text-align: center;
-        margin: 30px 20px 0px 20px;
+        margin: 20px 10px 0px 10px;
         font-size: 25px;
     }
 

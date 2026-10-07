@@ -17,7 +17,7 @@ export const updateProfile = async (UserId, UserData) => {
         "email",
         "age",
         "story",
-        "sex",
+        "gender",
         "weapon",
         "class_user"
     ];

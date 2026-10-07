@@ -93,12 +93,12 @@
     .text-intro {
         margin: 10px 0;
         font-size: 18px;
-        text-align: center;
         color: #ffffff;
     }
 
     .dashboard-title {
-        margin: 30px 20px 0px 20px;
+        color: #663399;
+        margin: 20px 10px 0px 10px;
         font-size: 25px;
     }
 

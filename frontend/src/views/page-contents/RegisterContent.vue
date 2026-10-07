@@ -99,10 +99,9 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
                             </select>
                         </div>
 
-                        <div class="sexe">
-                            <!-- Sexe -->
-                            <label class="required" for="sexe">Sexe :</label>
-                            <select v-model="form.sexe" id="sexe" name="sexe" required>
+                        <div class="genre">
+                            <label class="required" for="genre">Genre :</label>
+                            <select v-model="form.genre" id="genre" name="genre" required>
                                 <option value="masculin">Masculin</option>
                                 <option value="feminin">Féminin</option>
                                 <option value="nonbinaire">Non-binaire</option>

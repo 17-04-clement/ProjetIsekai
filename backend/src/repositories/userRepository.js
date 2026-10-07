@@ -1,6 +1,6 @@
 import db from "../config/db.js";
 
-const publicFields = "id, lastname, firstname, email, age, story, sex, weapon, class, role, created_at, updated_at";
+const publicFields = "id, lastname, firstname, email, age, story, gender, weapon, class, role, created_at, updated_at";
 
 // GET /users
 export const findAll = async () => {
@@ -32,9 +32,9 @@ export const findByEmailExceptId = async (email, userId) => {
 // POST /users
 export const create = async (userData) => {
     const [result] = await db.query(
-        `INSERT INTO users (lastname, firstname, email, password, age, story, sex, weapon, class)
+        `INSERT INTO users (lastname, firstname, email, password, age, story, gender, weapon, class)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [userData.lastname, userData.firstname, userData.email, userData.password, userData.age, userData.story, userData.sex, userData.weapon, userData.class_user]
+        [userData.lastname, userData.firstname, userData.email, userData.password, userData.age, userData.story, userData.gender, userData.weapon, userData.class_user]
     );
     return result.insertId;
 };

@@ -1,14 +1,16 @@
 <script setup>
 
-    import { reactive, watch } from 'vue';
+    import { reactive, ref, watch } from 'vue';
 
+    import DeleteAccountModal from '@/components/DeleteAccountModal.vue';
     import { useCurrentUser } from '@/composables/useCurrentUser.js';
 
     import { formatKey, getLabel } from '@/utils/helpers.js';
 
     const { user } = useCurrentUser();
+    const isDeleteAccountModalVisible = ref(false);
 
-    const profileFields = ['age', 'sexe', 'arme', 'classe', 'histoire'];
+    const profileFields = ['age', 'genre', 'arme', 'classe', 'histoire'];
     const profileLabels = { histoire: 'Votre histoire tragique : ' };
 
     const formData = reactive({
@@ -16,7 +18,7 @@
         prenom: "",
         adresse_magique: "",
         age: "",
-        sexe: "",
+        genre: "",
         arme: "",
         classe: "",
         histoire: "",
@@ -31,7 +33,7 @@
         formData.prenom = currentUser.firstname;
         formData.adresse_magique = currentUser.email;
         formData.age = currentUser.age;
-        formData.sexe = currentUser.sex;
+        formData.genre = currentUser.gender;
         formData.arme = currentUser.weapon;
         formData.classe = currentUser.class;
         formData.histoire = currentUser.story;
@@ -82,6 +84,16 @@
 
         </div>
 
+        <div class="btn-container-delete">
+
+            <button class="btn-delete-account" type="button" @click="isDeleteAccountModalVisible = true">
+                Supprimer mon compte
+            </button>
+            
+        </div>
+
+        <DeleteAccountModal :visible="isDeleteAccountModalVisible" @close="isDeleteAccountModalVisible = false"/>
+
     </main>
 
 </template>
@@ -114,6 +126,31 @@
         justify-content: flex-start;
     }
 
+    .btn-container-delete {
+        display: flex;
+        justify-content: center;
+    }
+
+    .btn-delete-account {
+        margin: 15px 10px 30px 10px;
+        padding: 10px 20px;
+        border: 1px solid #ff9b9b;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(90deg, #d63031, #8e1b1b);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-delete-account:hover {
+        background: linear-gradient(90deg, #8e1b1b, #d63031);
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    }
+
     .carte-guilde .value-name {
         margin-top: 5px;
         font-size: large;
@@ -138,7 +175,7 @@
         color: yellow;
     }
 
-    .carte-guilde .value-sexe {
+    .carte-guilde .value-genre {
         margin-top: 5px;
         font-size: large;
         color: green;
@@ -182,6 +219,10 @@
         .btn-update-profile {
             margin: 10px;
             padding: 10px;
+            font-size: small;
+        }
+
+        .btn-delete-account {
             font-size: small;
         }
 

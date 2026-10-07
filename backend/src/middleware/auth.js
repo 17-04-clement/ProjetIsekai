@@ -1,17 +1,20 @@
 import jwt from "jsonwebtoken";
+
 import { jwtSecret } from "../config/env.js";
+
+import { errorResponse } from "../utils/apiResponse.js";
 
 export default (req, res, next) => {
 
     const header = req.headers.authorization;
 
     if (!header) {
-        return res.status(401).json({ error: "Token requis" });
+        return errorResponse(res, 401, "Token requis");
     }
 
     const match = header.match(/^Bearer\s+(\S+)$/i);
     if (!match) {
-        return res.status(401).json({ error: "Format de token invalide" });
+        return errorResponse(res, 401, "Format de token invalide");
     }
 
     try {
@@ -21,6 +24,6 @@ export default (req, res, next) => {
         next();
 
     } catch (err) {
-        return res.status(401).json({ error: "Invalid token" });
+        return errorResponse(res, 401, "Token invalide ou expiré");
     }
 };

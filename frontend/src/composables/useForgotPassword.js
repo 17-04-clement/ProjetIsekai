@@ -25,7 +25,7 @@ export function useForgotPassword() {
             email.value = "";
 
         } catch (err) {
-            error.value = err.response?.data?.error || "Une erreur est survenue";
+            error.value = err.response?.data?.message || "Une erreur est survenue";
 
         } finally {
             loading.value = false;

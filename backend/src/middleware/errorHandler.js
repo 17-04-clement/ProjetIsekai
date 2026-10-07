@@ -1,3 +1,5 @@
+import { errorResponse } from "../utils/apiResponse.js";
+
 export default (err, req, res, next) => {
     
     console.error(err);
@@ -7,5 +9,5 @@ export default (err, req, res, next) => {
         ? "Cette adresse email est déjà utilisée"
         : (status === 500 ? "Erreur interne du serveur" : err.message);
 
-    res.status(status).json({ error: message });
+    return errorResponse(res, status, message);
 };

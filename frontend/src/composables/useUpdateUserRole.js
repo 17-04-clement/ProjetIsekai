@@ -21,7 +21,7 @@ export function useUpdateUserRole() {
 
         } catch (err) {
 
-            error.value = err.response?.data?.error || err.message;
+            error.value = err.response?.data?.message || err.message;
 
             return false;
 

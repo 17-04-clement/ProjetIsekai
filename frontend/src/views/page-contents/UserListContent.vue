@@ -3,8 +3,9 @@
     import { ref } from 'vue';
 
     import { useAllUsers } from '@/composables/useAllUsers';
+    import { useUserListFilters } from '@/composables/useUserListFilters';
 
-    import { formatDate } from '@/utils/helpers.js'
+    import { formatDate, getLabel } from '@/utils/helpers.js'
 
     import DeleteUserModal from '@/components/DeleteUserModal.vue';
     import UpdateUserRoleModal from '@/components/UpdateUserRoleModal.vue';
@@ -15,6 +16,17 @@
     const showRoleModal = ref(false);
     const userSelected = ref(null);
     const userCurrentRole = ref(null);
+    const {
+        recherche,
+        filtreGenre,
+        filtreRole,
+        triPar,
+        ordreTri,
+        filteredUsers,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useUserListFilters(users);
 
     function openDeleteModal(userId) {
         showDeleteModal.value = true;
@@ -44,28 +56,91 @@
     <!-- Contenu principal de la page de la liste des utilisateurs -->
     <main>
 
+
+        <div class="user-list-controls">
+
+            <div class="search-users">
+
+                <label for="Recherche" class="field-label">Rechercher un utilisateur par son nom, prénom ou adresse e-mail : </label>
+                <input v-model="recherche" class="input-search" type="search" maxlength="75" id="Recherche" name="recherche" autocomplete="off">
+
+            </div>
+
+            <div class="filters-users">
+
+                <label for="filtre-genre" class="field-label">Filtrer par genre : </label>
+                <select v-model="filtreGenre" class="input-select" id="filtre-genre">
+                    <option value="">Tous les genres</option>
+                    <option value="masculin">Masculin</option>
+                    <option value="feminin">Féminin</option>
+                    <option value="nonbinaire">Non-binaire</option>
+                </select>
+
+                <label for="filtre-role" class="field-label">Filtrer par rôle : </label>
+                <select v-model="filtreRole" class="input-select" id="filtre-role">
+                    <option value="">Tous les rôles</option>
+                    <option value="user">Utilisateur</option>
+                    <option value="admin">Administrateur</option>
+                </select>
+
+            </div>
+
+            <div class="reset-filters">
+                <button type="button" class="reset-button" @click="resetFilters">Réinitialiser</button>
+            </div>
+
+        </div>
+
         <div class="users-collection-container">
 
             <table class="users-table">
 
                 <thead>
+
                     <tr>
-                        <th>Nom</th>
-                        <th>Prénom</th>
-                        <th>Adresse magique</th>
-                        <th>Role</th>
-                        <th>Compte crée le</th>
+
+                        <th :aria-sort="triPar === 'lastname' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button type="button" class="sort-button" @click="toggleSort('lastname')">
+                                Nom <span aria-hidden="true">{{sortIndicator('lastname')}}</span>
+                            </button>
+                        </th>
+
+                        <th :aria-sort="triPar === 'firstname' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button type="button" class="sort-button" @click="toggleSort('firstname')">
+                                Prénom <span aria-hidden="true">{{sortIndicator('firstname')}}</span>
+                            </button>
+                        </th>
+
+                        <th>Genre</th>
+
+                        <th :aria-sort="triPar === 'email' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button type="button" class="sort-button" @click="toggleSort('email')">
+                                Adresse magique <span aria-hidden="true">{{sortIndicator('email')}}</span>
+                            </button>
+                        </th>
+                        <th>Rôle</th>
+
+                        <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button type="button" class="sort-button" @click="toggleSort('created_at')">
+                                Compte créé le <span aria-hidden="true">{{sortIndicator('created_at')}}</span>
+                            </button>
+                        </th>
+
                         <th>Actions</th>
+
                     </tr>
+
                 </thead>
 
                 <tbody>
 
-                    <tr v-for="(value, key) in users" :key="key">
+                    <tr v-for="value in filteredUsers" :key="value.id">
 
                         <td>{{value.lastname}}</td>
 
                         <td>{{value.firstname}}</td>
+
+                        <td>{{getLabel('genre', value.gender)}}</td>
 
                         <td>
                             <div class="scroll-email">
@@ -94,6 +169,10 @@
 
                     </tr>
 
+                    <tr v-if="users && filteredUsers.length === 0">
+                        <td colspan="7">Aucun utilisateur ne correspond à ces critères.</td>
+                    </tr>
+
                 </tbody>
 
             </table>
@@ -110,6 +189,85 @@
 
 <style scoped>
 
+    .user-list-controls {
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+
+    .search-users {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-content: center;
+        align-items: center;
+        width: 100%;
+    }
+
+    .filters-users {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .reset-button {
+        padding: 5px 10px;
+        border: 1px solid #4fa3ff;
+        border-radius: 6px;
+        color: #dff2ff;
+        background: #163b70;
+        cursor: pointer;
+    }
+
+    .reset-button:hover {
+        background: #245b9c;
+    }
+
+    .input-search {
+        width: 50%;
+        color: #f0f7ff;
+        padding: 8px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border: 1px solid black;
+        text-align: center;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(13, 129, 236, 0.92), rgba(45, 76, 145, 0.92));
+    }
+
+    input#Recherche::-webkit-search-cancel-button {
+        filter: invert(1);
+        cursor: pointer;
+    }
+
+    .input-select {
+        color: #f0f7ff;
+        padding: 8px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border: 1px solid #aaa;
+        text-align: center;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(13, 129, 236, 0.92), rgba(45, 76, 145, 0.92));
+    }
+
+    .input-select option {
+        background-color: #0d81ec;
+        color: black;
+    }
+
+    .field-label {
+        font-style: italic;
+        font-weight: bold;
+        color: #061a73;
+    }
+
     .users-collection-container {
         max-height: 500px;
         overflow-y: auto;
@@ -125,6 +283,16 @@
         background-size: cover;
         border: 2px solid white;
         border-radius: 10px;
+    }
+
+    .users-collection-container::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    .users-collection-container::-webkit-scrollbar-thumb {
+        background: white;
+        border: 2px solid #522921;
+        border-radius: 4px;
     }
 
     .users-table {
@@ -144,7 +312,6 @@
     }
 
     .users-table th {
-        padding: 15px;
         background: linear-gradient(to bottom, #163b70, #0b2850);
         color: #dff2ff;
         border: 1px solid #4fa3ff;
@@ -156,6 +323,32 @@
 
     .users-table thead th {
         text-align: center;
+    }
+
+    .sort-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        width: auto;
+        padding: 5px;
+        border: 0;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        text-shadow: inherit;
+        cursor: pointer;
+    }
+
+    .sort-button span {
+        display: inline-block;
+        min-width: 1em;
+        margin-left: 4px;
+    }
+
+    .sort-button:focus-visible, .reset-button:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
     }
 
     .users-table td {
@@ -218,6 +411,14 @@
     }
 
     @media (max-width: 640px) {
+
+        .input-search {
+            width: 80%;
+        }
+
+        .filters-users {
+            flex-direction: column;
+        }
 
         .users-collection-container {
             overflow: scroll;

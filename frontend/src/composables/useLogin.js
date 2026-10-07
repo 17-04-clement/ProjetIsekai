@@ -27,7 +27,7 @@ export function useLogin() {
                 password: form.motdepasse
             });
 
-            const token = response.data.token;
+            const token = response.data.data.token;
 
             setToken(token);
 
@@ -35,7 +35,7 @@ export function useLogin() {
 
         } catch (err) {
 
-            const passwordError = err.response?.data?.details?.find(
+            const passwordError = err.response?.data?.data?.details?.find(
                 (detail) => detail.field === "password"
             );
 
@@ -49,7 +49,8 @@ export function useLogin() {
                 return;
             }
 
-            error_message.value = "Erreur serveur, réessayez plus tard.";
+            error_message.value = err.response?.data?.message
+                || "Erreur serveur, réessayez plus tard.";
         }
     };
 

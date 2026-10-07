@@ -3,6 +3,7 @@ import cors from 'cors';
 
 import errorHandler from './middleware/errorHandler.js';
 import loggerMiddleware from "./middleware/logger.js";
+import { errorResponse, successResponse } from "./utils/apiResponse.js";
 
 import { frontendUrl } from './config/env.js';
 
@@ -24,21 +25,15 @@ app.use("/password", passwordRoutes);
 
 // route home
 app.get("/", (req, res) => {
-
-    res.json({
-
-        status: "API en ligne",
-        message: "API ProjetIsekai opérationnelle"
-
-    });
+    return successResponse(
+        res,
+        "API ProjetIsekai opérationnelle",
+        { status: "API en ligne" }
+    );
 });
 
 app.all('/*splat', (req, res) => {
-
-    res.status(404).json({
-        error: "Route introuvable"
-    });
-
+    return errorResponse(res, 404, "Route introuvable");
 });
 
 app.use(errorHandler);
