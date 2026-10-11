@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Portail d'Register 🌌" intro="Bienvenue, futur héros !"/>
+        <DefaultHeader title="🌌 Portail d'inscription 🌌" intro="Bienvenue, futur héros !"/>
 
         <!-- Contenu principal -->
         <RegisterContent />

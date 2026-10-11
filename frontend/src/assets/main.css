@@ -21,17 +21,16 @@ html, body, #app {
     color: black;
     text-align: center;
     font-family: 'Trebuchet MS', sans-serif;
-    background-image: url('/images/Portail Céleste Isekai.png');
+    background-image: url('/images/Portail Céleste Isekai.jpg');
     background-size: contain;
     background-attachment: fixed;
-    background-color: currentcolor;
 }
 
 /* Titres h1 */
 h1 {
     font-size: xx-large;
     font-weight: bold;
-    color: #663399;
+    color: #ffd484;
     padding: 10px;
 }
 
@@ -41,6 +40,7 @@ main {
     flex: 1;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
 }
 
 /* Wrapper pour le contenu de chaque page, avec un fond semi-transparent et une mise en page centrée */
@@ -50,12 +50,14 @@ main {
     flex-direction: column;
     max-width: 1000px;
     width: 100%;
-    margin: 0 auto;
+    margin: 0px auto;
     padding: 10px;
-    background: linear-gradient(to bottom, #acb8ff, #5f84ff);
     opacity: 0.95;
-    border-radius: 20px;
-    box-shadow: 0 0 20px rgba(0,0,0,0.12);
+    border: 1px solid rgba(5, 5, 5, 0.90);
+    border-radius: 18px;
+    background: rgb(50 155 255 / 80%);
+    box-shadow: 0px 25px 50px rgb(255 255 255 / 55%);
+    text-shadow: 0px 2px 5px rgb(0 0 0 / 50%);
 }
 
 /* liens et boutons */
@@ -113,7 +115,7 @@ main {
 .btn-update-profile:hover {
     background: linear-gradient(90deg, #0a72e9, #2de045);
     transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.4);
 }
 
 /* ======= CARTE DE GUILDE ======= */
@@ -126,7 +128,7 @@ main {
     border: 10px solid #616468;
     border-radius: 20px;
     padding: 20px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
     font-family: 'Segoe UI', sans-serif;
     color: #fff;
     text-align: center;

@@ -13,15 +13,13 @@
     <!-- Contenu principal de la page d'accueil de l'administration isekai -->
     <main>
 
-        <h3 class="dasboard-title">Bienvenue sur le tableau de bord administrateur Isekai !</h3>
-
         <div v-if="loading">Chargement...</div>
 
-        <div v-else class="dashboard-container">
+        <section v-else class="dashboard-container">
+
+            <h3 class="dashboard-title">Bienvenue sur le tableau de bord administrateur Isekai ! {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
 
             <div class="dashboard-text-intro">
-
-                <h1 class="text-intro">Bonjour Administrateur {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h1>
 
                 <p class="text-intro">Vous êtes maintenant dans votre espace personnel d'administrateur de l'isekai.</p>
 
@@ -40,7 +38,7 @@
                 
             </div>
 
-        </div>
+        </section>
 
     </main>
 
@@ -56,6 +54,7 @@
         border-radius: 5px;
         cursor: pointer;
         text-decoration: none;
+        transition: all 0.3s ease;
     }
 
     .button-go-users-list:hover {
@@ -86,16 +85,17 @@
         text-align: center;
     }
 
-    .dasboard-title {
-        color: #663399;
+    .dashboard-title {
+        color: #ffd484;
         text-align: center;
         margin: 20px 10px 0px 10px;
-        font-size: 25px;
+        font-size: 20px;
     }
 
     .dashboard-container {
-        margin: 20px;
-        padding: 20px;
+        width: 80%;
+        margin: 10px;
+        padding: 10px;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -119,6 +119,10 @@
     }
 
     @media (max-width: 640px) {
+
+        .dashboard-title {
+            font-size: 16px;
+        }
 
         .dashboard-container {
             padding: 5px;

@@ -11,6 +11,7 @@ export function useCurrentUser() {
     const error = ref(null)
 
     async function loadUser() {
+        loading.value = true
 
         try {
             const response = await api.get('/me')

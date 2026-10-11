@@ -18,10 +18,12 @@ app.use(loggerMiddleware); // Pour afficher la requête que le serveur reçoit (
 import userRoutes from "./routes/userRoutes.js";
 import meRoutes from "./routes/profileRoutes.js";
 import passwordRoutes from "./routes/passwordRoutes.js";
+import gameProgressRoutes from "./routes/gameProgressRoutes.js";
 
 app.use("/users", userRoutes);
 app.use("/me", meRoutes); // Route protégé (Route du profile de l'utilisateur connecté au site...)
 app.use("/password", passwordRoutes);
+app.use("/game-progress", gameProgressRoutes);
 
 // route home
 app.get("/", (req, res) => {

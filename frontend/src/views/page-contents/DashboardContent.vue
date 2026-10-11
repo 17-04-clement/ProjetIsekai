@@ -14,15 +14,13 @@
 
     <main>
 
-        <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai !</h3>
-
         <div v-if="loading">Chargement...</div>
 
-        <div class="dashboard-container" v-else-if="user?.role === 'admin'">
+        <section class="dashboard-container" v-else-if="user?.role === 'admin'">
+
+            <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai ! Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
 
             <div class="dashboard-text-intro">
-
-                <h1 class="text-intro">Bonjour Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h1>
 
                 <p class="text-intro">Vous êtes maintenant dans votre espace personnel et administrateur de l'isekai.</p>
 
@@ -41,15 +39,15 @@
                 
                 </div>
 
-                <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">Plonger dans la mini aventure de l'isekai</router-link>
+                <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">✨ Rejoindre votre aventure isekai !!! ✨</router-link>
                 
                 <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
 
             </div>
 
-        </div>
+        </section>
 
-        <div class="dashboard-container" v-else-if="user?.role === 'user'">
+        <section class="dashboard-container" v-else-if="user?.role === 'user'">
 
             <div class="dashboard-text-intro">
 
@@ -76,7 +74,7 @@
 
             </div>
             
-        </div>
+        </section>
 
     </main>
 
@@ -97,14 +95,15 @@
     }
 
     .dashboard-title {
-        color: #663399;
+        color: #ffd484;
         margin: 20px 10px 0px 10px;
-        font-size: 25px;
+        font-size: 20px;
     }
 
     .dashboard-container {
-        margin: 20px;
-        padding: 20px;
+        width: 80%;
+        margin: 10px;
+        padding: 10px;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -116,9 +115,8 @@
     }
 
     .button-go-profile {
-        margin: 20px 10px 20px 10px;
         padding: 10px 20px;
-        font-size: 20px;
+        font-size: 15px;
         background: linear-gradient(90deg, #2de045, #0a72e9);
         color: white;
         border: none;
@@ -135,9 +133,8 @@
     }
 
     .button-go-admin {
-        margin: 20px 10px 20px 10px;
         padding: 10px 20px;
-        font-size: 20px;
+        font-size: 15px;
         background: linear-gradient(90deg, #f85509, #ee1818);
         color: white;
         border: none;
@@ -155,12 +152,11 @@
 
     .button-go-game {
         align-content: center;
-        height: 200px;
-        width: 200px;
-        margin: 20px 10px 20px 10px;
-        padding: 10px 20px;
-        font-size: 25px;
-        background: linear-gradient(90deg, #ffea02, #f89f10);
+        height: 150px;
+        width: auto;
+        padding: 10px;
+        font-size: 20px;
+        background: linear-gradient(90deg, #fcf7bf, #f89f10);
         color: #0a72e9;
         border: 2px solid #585857;
         border-radius: 10px;
@@ -170,7 +166,7 @@
     }
 
     .button-go-game:hover {
-        background: linear-gradient(90deg, #f5a623, #ffea02);
+        background: linear-gradient(90deg, #f5a623, #fcf7bf);
         transform: scale(1.05);
         color:#054c9c;
         font-weight: bold;
@@ -183,7 +179,7 @@
         gap: 20px;
         align-items: center;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: space-around;
     }
 
     .btn-deconnexion {
@@ -206,14 +202,20 @@
     }
 
     .btn-router-container {
+        width: 100%;
         display: flex;
         align-items: center;
-        gap: 10px;
+        justify-content: space-around;
     }
 
     @media (max-width: 640px) {
+
+        .dashboard-title {
+            font-size: 16px;
+        }
         
         .dashboard-container {
+            width: auto;
             padding: 5px;
             margin: 5px;
         }
@@ -231,8 +233,7 @@
         }
 
         .button-go-game {
-            height: 150px;
-            width: 150px;
+            height: 120px;
             font-size: small;
         }
 

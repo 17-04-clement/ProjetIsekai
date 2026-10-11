@@ -67,6 +67,7 @@
 <style scoped>
 
     .section-formulaire {
+        width: 100%;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -75,8 +76,8 @@
 
     .form-login-isekai {
         height: 70vh;
-        width: 50%;
-        max-width: 700px;
+        width: 100%;
+        max-width: 500px;
         margin: 20px 0px;
         display: flex;
         flex-direction: column;

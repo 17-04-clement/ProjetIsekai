@@ -22,9 +22,13 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
 
             <div class="intro-form-text">
 
-                <p class="intro-text">Ce formulaire est une étape cruciale pour rejoindre l’Isekai. Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique ! Merci de votre (future) bravoure !</p>
+                <p class="intro-text">Ce formulaire est une étape cruciale si vous voulez rejoindre l’Isekai.</p>
+
+                <p class="intro-text">Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique !</p>
 
                 <p class="intro-text">⚠️ N'oubliez pas de garder votre mot de passe en sécurité car il est nécessaire pour accéder à votre compte et le modifier ! ⚠️</p>
+
+                <p class="intro-text">Merci de votre (future) bravoure !</p>
 
             </div>
 
@@ -160,6 +164,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
 <style scoped>
 
     .intro-text {
+        width: 80%;
         margin: 5px;
         padding: 5px;
     }
@@ -169,8 +174,9 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         margin-top: 12px;
         margin-left: auto;
         margin-right: auto;
+        background: aliceblue;
         background-size: cover;
-        border: 5px solid #616468;
+        border: 2px solid #616468;
         border-radius: 20px;
         display: flex;
         flex-direction: column;
@@ -233,7 +239,9 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         height: 110vh;
         width: 100%;
         max-width: 700px;
-        margin: 20px 0px;
+        margin-top: 10px;
+        margin-left: auto;
+        margin-right: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -332,7 +340,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         }
         
         .form-isekai {
-            height: 60vh;
+            height: 75vh;
         }
 
         .register-container {

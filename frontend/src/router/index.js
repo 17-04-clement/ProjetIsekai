@@ -15,6 +15,7 @@ import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
 import UserList from '@/views/UserList.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
 import ResetPassword from "../views/ResetPassword.vue";
+import IsekaiGame from '@/views/IsekaiGame.vue'
 
 const routes = [
     {
@@ -52,6 +53,12 @@ const routes = [
         name: 'dashboard',
         meta: { requiresAuth: true },
         component: Dashboard
+    },
+    {
+        path: '/dashboard/game',
+        name: 'isekai-game',
+        meta: { requiresAuth: true },
+        component: IsekaiGame
     },
     {
         path: '/dashboard/profile',

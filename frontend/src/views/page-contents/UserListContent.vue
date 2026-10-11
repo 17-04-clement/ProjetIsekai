@@ -190,7 +190,12 @@
 <style scoped>
 
     .user-list-controls {
+        width: 80%;
         margin-bottom: 10px;
+        padding: 10px;
+        background: aliceblue;
+        border: 1px solid black;
+        border-radius: 6px;
         display: flex;
         justify-content: center;
         flex-direction: column;
@@ -421,11 +426,17 @@
         }
 
         .users-collection-container {
+            max-width: 100%;
+            width: auto;
             overflow: scroll;
         }
 
         .users-table th, tr {
             font-size: small;
+        }
+
+        .users-table {
+            min-width: 600px;
         }
 
     }

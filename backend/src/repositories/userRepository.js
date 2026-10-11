@@ -1,4 +1,5 @@
 import db from "../config/db.js";
+import * as gameProgressRepository from "./gameProgressRepository.js";
 
 const publicFields = "id, lastname, firstname, email, age, story, gender, weapon, class, role, created_at, updated_at";
 
@@ -31,12 +32,31 @@ export const findByEmailExceptId = async (email, userId) => {
 
 // POST /users
 export const create = async (userData) => {
-    const [result] = await db.query(
-        `INSERT INTO users (lastname, firstname, email, password, age, story, gender, weapon, class)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [userData.lastname, userData.firstname, userData.email, userData.password, userData.age, userData.story, userData.gender, userData.weapon, userData.class_user]
-    );
-    return result.insertId;
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const [result] = await connection.query(
+            `INSERT INTO users (lastname, firstname, email, password, age, story, gender, weapon, class)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [userData.lastname, userData.firstname, userData.email, userData.password, userData.age, userData.story, userData.gender, userData.weapon, userData.class_user]
+        );
+
+        await gameProgressRepository.createForUser(result.insertId, connection);
+
+        await connection.commit();
+        return result.insertId;
+    } catch (error) {
+        try {
+            await connection.rollback();
+        } catch (rollbackError) {
+            console.error("Échec de l’annulation de la création du compte et de sa progression :", rollbackError);
+        }
+        throw error;
+    } finally {
+        connection.release();
+    }
 };
 
 // PUT /users/:id

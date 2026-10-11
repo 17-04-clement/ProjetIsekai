@@ -46,7 +46,7 @@
     <!-- Contenu principal de la page profile -->
     <main>
 
-        <section>
+        <section class="profile-content" aria-label="Informations du profil">
 
             <div class="carte-guilde fiche-personnage">
 
@@ -99,6 +99,10 @@
 </template>
 
 <style scoped>
+
+    .profile-content {
+        width: 80%;
+    }
 
     .title-resume {
         font-style: italic;
@@ -212,7 +216,7 @@
         }
 
         .carte-guilde {
-            max-width: 350px;
+            max-width: 250px;
             margin: 15px auto;
         }
 

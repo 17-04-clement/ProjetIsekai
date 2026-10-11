@@ -18,6 +18,7 @@ Le projet repose sur :
 - Authentification et autorisation via JWT
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil
+- Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à débloquer
 
 ---
 
@@ -27,13 +28,21 @@ Le projet repose sur :
 
 <img src="docs/screenshots/home.png" alt="Home" width="800">
 
-### Dashboard (Utilisateur)
+### Login
+
+<img src="docs/screenshots/login.png" alt="Login" width="800">
+
+### Dashboard (Utilisateur connecté)
 
 <img src="docs/screenshots/dashboard.png" alt="Dashboard utilisateur" width="800">
 
-### Dashboard (Administrateur)
+### Dashboard (Administrateur connecté)
 
 <img src="docs/screenshots/dashboard-user-admin.png" alt="Dashboard administrateur" width="800">
+
+### Game intro-menu (Utilisateur connecté)
+
+<img src="docs/screenshots/game-intro.png" alt="Game intro-menu utilisateur" width="800">
 
 ---
 
@@ -192,54 +201,11 @@ Le processus repose sur un token temporaire, stocké sous forme de hash SHA-256 
 
 ---
 
-## 🌐 API Endpoints
+## 🌐 API et navigation
 
-Toutes les réponses de l'API utilisent la même enveloppe JSON. `data` vaut `null` lorsqu'une route ne renvoie pas de contenu métier.
+Les détails des routes backend (API), des pages frontend, des règles d'accès et des données de progression sont regroupés dans un document dédié :
 
-```json
-{
-  "success": true,
-  "message": "API ProjetIsekai opérationnelle",
-  "data": {
-    "status": "API en ligne"
-  }
-}
-```
-
-En cas d'erreur, `success` vaut `false`, `message` décrit le problème et `data` contient éventuellement des informations complémentaires (par exemple `data.details` pour les erreurs de validation).
-
-### 🔐 Authentication — Routes publiques
-
-| Route               | Description                                                |
-|---------------------|------------------------------------------------------------|
-| `POST /users/login` | Route pour se connecter avec son email et son mot de passe |
-| `POST /users/`      | Route pour créer un nouveau compte utilisateur             |
-
-### 🔑 Password Reset — Routes publiques
-
-| Route                  | Description                                    |
-|------------------------|------------------------------------------------|
-| `POST /password/forgot-password` | Route pour obtenir le lien de réinitialisation |
-| `POST /password/reset-password`  | Route pour réinitialiser son mot de passe      |
-
-### 👤 Users — Routes administrateur
-
-| Route                          | Description                                        |
-|--------------------------------|----------------------------------------------------|
-| `GET /users/`                  | Récupérer tous les utilisateurs — Admin            |
-| `GET /users/:id`               | Récupérer un utilisateur par son ID — Admin        |
-| `PUT /users/:id`               | Modifier les informations d'un utilisateur — Admin |
-| `PATCH /users/update-role/:id` | Modifier le rôle d'un utilisateur — Admin          |
-| `DELETE /users/:id`            | Supprimer un utilisateur — Admin                   |
-
-### 👤 Profil — Routes utilisateurs
-
-| Route               | Description                                                   |
-|---------------------|---------------------------------------------------------------|
-| `GET /me`           | Route pour obtenir ses informations — Utilisateur connecté    |
-| `PATCH /me/update`  | Route pour modifier ses informations — Utilisateur connecté   |
-| `PATCH /me/password`| Route pour modifier son mot de passe — Utilisateur connecté   |
-| `DELETE /me/delete` | Route pour supprimer son compte — Utilisateur connecté        |
+👉 [Consulter les routes API et frontend](./docs/API_ROUTES.md)
 
 ---
 
@@ -264,8 +230,11 @@ cd ProjetIsekai
 ```bash
 cd backend
 npm install
+npm run migrate
 npm run start-dev
 ```
+
+`npm run migrate` applique les migrations en attente à la base MySQL configurée dans `backend/.env`. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
 
 #### 3. Frontend
 

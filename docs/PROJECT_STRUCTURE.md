@@ -12,6 +12,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── controllers/                        # Dossier des controllers (.js)
 │   │   │   │
+│   │   │   ├── gameProgressControllers.js
 │   │   │   ├── passwordControllers.js
 │   │   │   ├── profileControllers.js
 │   │   │   └── userControllers.js
@@ -21,7 +22,8 @@ ProjetIsekai/
 │   │   │       ├── 20260907120000_add_user_metadata.js
 │   │   │       ├── 20260907130000_hash_legacy_passwords.js
 │   │   │       ├── 20260927182000_create_password_reset_tokens.js
-│   │   │       └── 20261005190000_rename_user_sex_to_gender.js
+│   │   │       ├── 20261005190000_rename_user_sex_to_gender.js
+│   │   │       └── 20261007220000_create_user_game_progress.js
 │   │   │
 │   │   ├── middleware/                         # Dossier des middleware (.js)
 │   │   │   │
@@ -33,22 +35,26 @@ ProjetIsekai/
 │   │   │
 │   │   ├── repositories/                       # Dossier des repositories (.js)
 │   │   │   │
+│   │   │   ├── gameProgressRepository.js
 │   │   │   ├── passwordRepository.js
 │   │   │   ├── profileRepository.js
 │   │   │   └── userRepository.js
 │   │   │
 │   │   ├── routes/                             # Dossier des routes (.js)
 │   │   │   │
+│   │   │   ├── gameProgressRoutes.js
 │   │   │   ├── passwordRoutes.js
 │   │   │   ├── profileRoutes.js
 │   │   │   └── userRoutes.js
 │   │   │
 │   │   ├── services/                           # Dossier des services (.js)
 │   │   │   │
+│   │   │   ├── gameProgressServices.js
 │   │   │   ├── mailService.js
 │   │   │   ├── passwordServices.js
 │   │   │   ├── profileServices.js
 │   │   │   └── userServices.js
+│   │   │
 │   │   │
 │   │   ├── utils/                              # Dossier des fichiers JS utilitaires
 │   │   │   │
@@ -57,13 +63,14 @@ ProjetIsekai/
 │   │   │
 │   │   ├── validators/                         # Dossier des fichiers JS des Schème (avec ZOD (pour la vérification des données))
 │   │   │   │
+│   │   │   ├── gameProgressSchema.js
 │   │   │   ├── passwordSchemas.js
 │   │   │   └── userSchemas.js
 │   │   │
 │   │   └── app.js                              # Fichier racine JS (l'app du backend)
 │   │
 │   ├── .env                                    # Variable d'environnement du projet (pas dans ce git évidemment...)
-│   ├── .knexfile                               # Fichier JS de configuration de Knex pour les migrations
+│   ├── knexfile.js                             # Configuration Knex pour les migrations
 │   ├── package-lock.json                       # Fichier de package(lock) (NodeJS/npm)
 │   ├── package.json                            # Fichier de package (NodeJS/npm)
 │   └── server.js                               # Fichier JS du point d'entrée du serveur backend
@@ -73,8 +80,17 @@ ProjetIsekai/
 │   │
 │   ├── public/                                 # Dossier public du site (icônes, images)
 │   │   │
-│   │   ├── icones/...
-│   │   └── images/...
+│   │   ├── icones/
+│   │   │   └── faviconTerreIsekai.ico
+│   │   └── images/
+│   │       ├── FeuilleIncriptionBackground.jpg
+│   │       ├── PaysageIsekai_1.jpg
+│   │       ├── PaysageIsekai_2.jpg
+│   │       ├── PaysageIsekai_3.jpg
+│   │       ├── PaysageIsekai_4.jpg
+│   │       ├── Portail Céleste Isekai.png
+│   │       ├── bois-fond-2.jpg
+│   │       └── bois-fond.jpg
 │   │
 │   ├── src/                                    # Dossier src du frontend
 │   │   │
@@ -101,12 +117,13 @@ ProjetIsekai/
 │   │   │   ├── useDeleteAccount.js
 │   │   │   ├── useDeleteUser.js
 │   │   │   ├── useForgotPassword.js
+│   │   │   ├── useIsekaiGame.js
 │   │   │   ├── useLogin.js
 │   │   │   ├── useRegister.js
 │   │   │   ├── useResetPassword.js
 │   │   │   ├── useUpdateProfile.js
 │   │   │   ├── useUpdateUserRole.js
-│   │   │   └── useUserListFilters.js
+│   │   │   ├── useUserListFilters.js
 │   │   │
 │   │   ├── constants/                          # Dossier des données du jeu
 │   │   │   │
@@ -132,6 +149,7 @@ ProjetIsekai/
 │   │   │   │   ├── DashboardContent.vue
 │   │   │   │   ├── ForgotPasswordContent.vue
 │   │   │   │   ├── HomeContent.vue
+│   │   │   │   ├── IsekaiGameContent.vue
 │   │   │   │   ├── LoginContent.vue
 │   │   │   │   ├── ProfileContent.vue
 │   │   │   │   ├── RegisterContent.vue
@@ -147,6 +165,7 @@ ProjetIsekai/
 │   │   │   ├── Login.vue
 │   │   │   ├── HomeDashboard.vue
 │   │   │   ├── HomeDashboardAdmin.vue
+│   │   │   ├── IsekaiGame.vue
 │   │   │   ├── Profile.vue
 │   │   │   ├── Register.vue
 │   │   │   ├── ResetPassword.vue
@@ -167,8 +186,14 @@ ProjetIsekai/
 │
 ├── docs/                                       # Dossier documents du site (screens, fichier markdown, ...)
 │   │
-│   ├── screenshots/...
+│   ├── screenshots/
+│   │   ├── dashboard-user-admin.png
+│   │   ├── dashboard.png
+│   │   ├── game-intro.png
+│   │   ├── home.png
+│   │   └── login.png
 │   │
+│   ├── API_ROUTES.md
 │   ├── SMTP_TROUBLESHOOTING.md
 |   └── PROJECT_STRUCTURE.md
 |
