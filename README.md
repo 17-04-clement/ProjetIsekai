@@ -39,7 +39,7 @@ Le projet repose sur :
 
 ### Dashboard (Utilisateur connecté)
 
-<img src="docs/screenshots/dashboard.png" alt="Dashboard utilisateur" width="800">
+<img src="docs/screenshots/dashboard-user.png" alt="Dashboard utilisateur" width="800">
 
 ### Dashboard (Administrateur connecté)
 
