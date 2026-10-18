@@ -13,6 +13,9 @@ import Dashboard from '@/views/HomeDashboard.vue'
 import UrlNotFound from '@/views/UrlNotFound.vue'
 import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
 import UserList from '@/views/UserList.vue'
+import DungeonList from '@/views/DungeonList.vue'
+import AddDungeon from '@/views/AddDungeon.vue'
+import UpdateDungeon from '@/views/UpdateDungeon.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
 import ResetPassword from "../views/ResetPassword.vue";
 import IsekaiGame from '@/views/IsekaiGame.vue'
@@ -89,6 +92,24 @@ const routes = [
         name: 'admin-users',
         meta: { requiresAuth: true, requiresAdmin: true },
         component: UserList
+    },
+    {
+        path: '/dashboard/admin/dungeons',
+        name: 'admin-dungeons',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: DungeonList
+    },
+    {
+        path: '/dashboard/admin/add_dungeon',
+        name: 'admin-add_dungeon',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : AddDungeon
+    },
+    {
+        path: '/dashboard/admin/update/:id',
+        name: 'admin-update_dungeon',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : UpdateDungeon
     },
     {
         path: '/:pathMatch(.*)*',

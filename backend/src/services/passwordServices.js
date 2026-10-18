@@ -3,7 +3,10 @@ import bcrypt from "bcrypt";
 
 import * as userRepository from "../repositories/userRepository.js";
 import * as passwordRepository from "../repositories/passwordRepository.js";
+
 import * as mailService from "./mailService.js";
+
+import { frontendUrl } from "../config/env.js";
 
 import { createHttpError } from "../utils/errors.js";
 
@@ -29,7 +32,7 @@ export const forgotPassword = async (email) => {
         expiresAt
     );
 
-    const resetLink = `http://localhost:5173/reset-password/${token}`;
+    const resetLink = `${frontendUrl.replace(/\/+$/, "")}/reset-password/${token}`;
 
     await mailService.sendPasswordResetEmail(user.email, resetLink);
 

@@ -15,24 +15,25 @@
 
         <div v-if="loading">Chargement...</div>
 
-        <section v-else class="dashboard-container">
+        <section v-else class="dashboard-admin-container">
 
-            <h3 class="dashboard-title">Bienvenue sur le tableau de bord administrateur Isekai ! {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
+            <h3 class="dashboard-admin-title">Bienvenue sur le tableau de bord administrateur Isekai ! {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
 
-            <div class="dashboard-text-intro">
+            <div class="text-intro-container">
 
                 <p class="text-intro">Vous êtes maintenant dans votre espace personnel d'administrateur de l'isekai.</p>
 
                 <p class="text-intro">Ici vous pouvez gérer les aventuriers, surveiller leurs activités et accéder aux fonctionnalités d'administration.</p>
                 
             </div>
-            
 
-            <div class="btn-container-actions">
+            <div class="button-actions-container">
 
-                <div class="btn-router-container">
+                <div class="button-router-container">
                     
                     <router-link class="button-go-users-list" to="users">Voir et gérer les aventuriers</router-link>
+
+                    <router-link class="button-go-dungeons-list" to="dungeons">Voir et gérer les donjons</router-link>
    
                 </div>
                 
@@ -46,60 +47,14 @@
 
 <style scoped>
 
-    .button-go-users-list {
-        background: linear-gradient(90deg, #046cf5, #2de045);
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
-
-    .button-go-users-list:hover {
-        background: linear-gradient(90deg, #2de045, #046cf5);
-        transform: scale(1.05);
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
-    }
-
-    .btn-router-container {
-        margin: 15px;
-        padding: 10px;
-        display: flex;
-        gap: 10px;
-        justify-content: center;
-    }
-
-    .dashboard-text-intro {
-        margin: 20px;
-        font-size: 20px;
-        text-align: center;
-        color: #ffffff;
-    }
-
-    .text-intro {
-        margin: 10px 0;
-        font-size: 18px;
-        color: #ffffff;
-        text-align: center;
-    }
-
-    .dashboard-title {
-        color: #ffd484;
-        text-align: center;
-        margin: 20px 10px 0px 10px;
-        font-size: 20px;
-    }
-
-    .dashboard-container {
+    .dashboard-admin-container {
         width: 80%;
         margin: 10px;
         padding: 10px;
         flex: 1;
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         background: url(/images/bois-fond.jpg) no-repeat center center;
         background-size: cover;
         border: 10px solid #616468;
@@ -107,29 +62,106 @@
         gap: 20px;
     }
 
-    .btn-container-actions {
+    .dashboard-admin-title {
+        color: #ffd484;
+        text-align: center;
+        margin: 10px;
+        font-size: 20px;
+    }
+
+    .text-intro-container {
+        margin: 10px;
+        font-size: medium;
+        text-align: center;
+        color: #ffffff;
+    }
+
+    .text-intro {
+        margin: 10px 0;
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .button-actions-container {
+        width: auto;
         margin: 10px;
         padding: 10px;
+        flex: 1;
         display: flex;
         flex-direction: column;
-        background: linear-gradient(to bottom, #acb8ff, #5f84ff);
+        background: linear-gradient(to bottom, #4978c3, #19379b);
         border: 1px solid black;
         border-radius: 10px;
         gap: 10px;
+        align-items: center;
+    }
+
+    .button-router-container {
+        width: 80%;
+        margin: 15px;
+        padding: 15px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-radius: 10px;
+        gap: 10px;
+        background: rgb(0 0 0 / 80%);
+        box-shadow: 0 12px 50px rgb(0 0 0 / 35%);
+        align-items: center;
+        justify-content: space-evenly;
+    }
+
+    .button-go-users-list {
+        width: 50%;
+        background: linear-gradient(90deg, #006eff, #007e11);
+        color: white;
+        padding: 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        text-shadow: 0px 4px 5px #000;
+    }
+
+    .button-go-users-list:hover {
+        background: linear-gradient(90deg, #007e11, #006eff);
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    }
+
+    .button-go-dungeons-list {
+        width: 50%;
+        background: linear-gradient(90deg, #9a4500, #c41d00);
+        color: white;
+        padding: 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        text-shadow: 0px 4px 5px #000;
+    }
+
+    .button-go-dungeons-list:hover {
+        background: linear-gradient(90deg, #c41d00, #9a4500);
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }
 
     @media (max-width: 640px) {
 
-        .dashboard-title {
-            font-size: 16px;
-        }
-
-        .dashboard-container {
+        .dashboard-admin-container {
+            width: 100%;
             padding: 5px;
             margin: 5px;
         }
 
-        .dashboard-text-intro {
+        .dashboard-admin-title {
+            font-size: 16px;
+        }
+
+        .text-intro-container {
             margin: 5px;
         }
 
@@ -137,16 +169,25 @@
             font-size: small;
         }
 
-        .btn-router-container {
+        .button-router-container {
             margin: 5px;
             padding: 5px;
-            gap: 0px;
         }
         
         .button-go-users-list {
+            width: 80%;
             font-size: small;
             padding: 10px;
+            margin: 10px;
         }
+
+        .button-go-dungeons-list {
+            width: 80%;
+            font-size: small;
+            padding: 10px;
+            margin: 10px;
+        }
+
     }
 
 </style>

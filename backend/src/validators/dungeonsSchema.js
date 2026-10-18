@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+const dungeonId = z.string()
+    .trim()
+    .min(1, "L’identifiant du donjon est requis")
+    .max(64, "L’identifiant du donjon ne peut pas dépasser 64 caractères")
+    .regex(/^[a-z0-9]+(?:_[a-z0-9]+)*$/, "L’identifiant doit contenir uniquement des minuscules, chiffres et tirets bas");
+
+const dungeonFields = {
+    name: z.string().trim().min(1, "Le nom du donjon est requis").max(100),
+    required_level: z.number()
+        .int()
+        .positive("Le niveau requis doit être supérieur à zéro")
+        .max(4294967295, "Le niveau requis dépasse la valeur maximale autorisée"),
+    description: z.string().trim().min(1, "La description du donjon est requise").max(2000),
+    is_active: z.boolean().default(true)
+};
+
+export const dungeonIdSchema = z.object({ id: dungeonId }).strict();
+
+export const createDungeonSchema = z.object({
+    id: dungeonId,
+    ...dungeonFields
+}).strict();
+
+export const updateDungeonSchema = z.object({
+    ...dungeonFields,
+    is_active: z.boolean()
+}).partial().strict().refine((data) => Object.keys(data).length > 0, {
+    message: "Au moins un champ doit être fourni"
+});

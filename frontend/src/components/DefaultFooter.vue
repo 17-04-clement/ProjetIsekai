@@ -31,6 +31,10 @@
             type: Boolean,
             default: false,
         },
+        showBackDashboardDungeonList: {
+            type: Boolean,
+            default: false,
+        }
     });
 
     async function returnFromNotFound() {
@@ -71,6 +75,10 @@
             <router-link to="/dashboard/admin/home" class="btn-retour">🔙 Retour au tableau de bord admin</router-link>
         </div>
 
+        <div v-if="showBackDashboardDungeonList">
+            <router-link to="/dashboard/admin/dungeons" class="btn-retour">🔙 Retour à la liste des donjons</router-link>
+        </div>
+
         <slot />
 
         <p class="copyright">&copy; 2026 Portail Isekai, vers un autre monde - Tous droits réservés</p>
@@ -83,10 +91,19 @@
 
     .btn-retour {
         margin: 15px 10px 30px 10px;
-        background-color: #005dff;
+        border: 1px solid rgb(255 255 255 / 45%);
+        border-radius: 8px;
+        background: rgb(0 0 0 / 45%);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-retour:hover {
+        background: rgb(255 255 255 / 18%);
     }
 
     .copyright {
+        color:aliceblue;
         font-size: medium;
     }
 

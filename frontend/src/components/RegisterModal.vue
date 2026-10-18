@@ -69,8 +69,8 @@
 
         <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
 
-        <button @click="handleConfirm" class="btn-aventure" :disabled="Boolean(errorMessage)">
-            ✅ Confirmer
+        <button @click="handleConfirm" class="confirm-modal" :disabled="Boolean(errorMessage)">
+            Confirmer
         </button>
 
     </BaseModal>
@@ -104,15 +104,8 @@
         font-weight: bold;
     }
 
-    .btn-aventure {
-        font-size: 20px;
-        background: linear-gradient(90deg, #f73434, #7b3af5);
-    }
-
-    .btn-aventure:hover {
-        background: linear-gradient(90deg, #7b3af5, #f73434);
+    .confirm-modal:hover {
         transform: scale(1.05);
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }
 
     .btn-aventure:disabled {

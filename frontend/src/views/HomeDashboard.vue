@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Tableau de bord Isekai 🌌" intro="Voici votre tableau de bord, gérez vos informations d'aventurier et accédez à votre aventure isekai."/>
+        <DefaultHeader title="Tableau de bord Isekai" intro="Voici votre tableau de bord, gérez vos informations d'aventurier et accédez à votre aventure isekai."/>
 
         <!-- Contenu principal -->
         <DashboardContent/>

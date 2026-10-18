@@ -32,7 +32,7 @@
         <!-- Le contenu de la page (header, main, footer) -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Portail Isekai 🌌" intro="Vous êtes perdu dans l'univers Isekai, retrouvez votre chemin !"/>
+        <DefaultHeader title="Portail Isekai" intro="Vous êtes perdu dans l'univers Isekai, retrouvez votre chemin !"/>
 
         <!-- Contenu principal -->
         <UrlNotFoundContent/>

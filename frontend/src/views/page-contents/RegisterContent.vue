@@ -205,7 +205,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: rgb(2, 35, 83);
+        color: aliceblue;
         width: 32px;
         height: 32px;
         padding: 5px;
@@ -245,12 +245,12 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         display: flex;
         flex-direction: column;
         align-items: center;
-        background-image: url('/images/FeuilleIncriptionBackground.jpg');
+        background-image: url('/images/FeuilleIsekaiBackground.jpg');
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;
         border-radius: 12px;
-        border: 2px solid #ccc;
+        border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
         overflow: overlay;
     }
@@ -266,7 +266,7 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
     /* On cible le début du texte, que ce soit un label ou une légende */
     label.required::before, fieldset.required legend::before {
         content: "* ";
-        color: rgb(2, 35, 83);
+        color: rgb(243, 4, 4);
     }
 
     /* On s'assure que le fieldset lui-même n'affiche rien */
@@ -284,11 +284,12 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
     .hint {
         margin-top: 4px;
         font-size: 0.85rem;
-        color: #333;
+        color: #ffffff;
         opacity: 0.8;
     }
 
     label {
+        color: aliceblue;
         font-weight: bold;
         margin-top: 15px;
     }
@@ -300,12 +301,14 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
     }
 
     legend {
+        color: aliceblue;
         font-weight: bold;
         margin-bottom: 5px;
     }
 
     .input-form, select, textarea {
-        background: bisque;
+        color: #f0f7ff;
+        background: #0d0d0d;
         width: 100%;
         padding: 8px;
         margin-top: 8px;
@@ -326,6 +329,11 @@ const { form, showRegisterModal, armesDisponibles, error_message, handleSubmit, 
         margin: 10px 30px 50px 30px;
         margin-bottom: 8%;
         width: 60%;
+    }
+
+    .submit-text {
+        color:aliceblue;
+        font-size: medium;
     }
 
     .submitBtn {

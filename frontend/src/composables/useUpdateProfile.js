@@ -1,12 +1,16 @@
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router';
 
 import api from '@/services/api';
+import { useAuth } from '@/composables/useAuth.js';
 
 export function useUpdateProfile() {
 
     const router = useRouter();
+    const { logout } = useAuth();
     const error_message = ref('');
+    const isProfileLoading = ref(false);
+    const isProfileLoaded = ref(false);
 
     const form = reactive({
         lastname: '',
@@ -26,21 +30,48 @@ export function useUpdateProfile() {
         confirmPassword: ''
     });
 
-    onMounted(async () => {
+    const loadProfile = async () => {
+        
+        isProfileLoading.value = true;
+        error_message.value = '';
 
-        const response = await api.get('/me');
-        const user = response.data.data;
+        try {
 
-        form.lastname = user.lastname || '';
-        form.firstname = user.firstname || '';
-        form.email = user.email || '';
-        form.age = user.age || '';
-        form.story = user.story || '';
-        form.gender = user.gender || '';
+            const response = await api.get('/me');
+            const user = response.data?.data;
 
-    })
+            if (!user || typeof user !== 'object') {
+                throw new Error('Les données du profil reçues sont invalides.');
+            }
+
+            form.lastname = user.lastname || '';
+            form.firstname = user.firstname || '';
+            form.email = user.email || '';
+            form.age = user.age || '';
+            form.story = user.story || '';
+            form.gender = user.gender || '';
+            isProfileLoaded.value = true;
+
+        } catch (requestError) {
+
+            error_message.value = requestError.response?.data?.message
+                || requestError.message
+                || 'Impossible de charger votre profil.';
+
+            if (requestError.response?.status === 401) {
+                await logout();
+            }
+
+        } finally {
+            isProfileLoading.value = false;
+        }
+    };
 
     const handleUpdateProfile = async () => {
+
+        if (!isProfileLoaded.value || isProfileLoading.value) {
+            return;
+        }
 
         try {
 
@@ -115,6 +146,9 @@ export function useUpdateProfile() {
         form,
         passwordForm,
         error_message,
+        isProfileLoading,
+        isProfileLoaded,
+        loadProfile,
         handleUpdateProfile,
         handleChangePassword
     }

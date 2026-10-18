@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Mot de passe oublié 🌌" intro="Rentrez votre adresse magique pour recevoir un lien de réinitialisation pour faire un nouveau mot de passe."/>
+        <DefaultHeader title="Mot de passe oublié" intro="Rentrez votre adresse magique pour recevoir un lien de réinitialisation pour faire un nouveau mot de passe."/>
 
         <!-- Contenu principal -->
         <ForgotPasswordContent/>

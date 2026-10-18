@@ -32,7 +32,7 @@
         <!-- Le contenu de la page (header, main, footer) -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🎉 Votre profil d'aventurier ! 🎉" intro="Mettre à jour vos informations !"/>
+        <DefaultHeader title="Votre profil d'aventurier !" intro="Mettre à jour vos informations !"/>
 
         <!-- Contenu principal -->
         <UpdateProfileContent/>

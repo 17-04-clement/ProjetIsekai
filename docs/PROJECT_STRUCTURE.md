@@ -12,6 +12,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── controllers/                        # Dossier des controllers (.js)
 │   │   │   │
+│   │   │   ├── dungeonsControllers.js
 │   │   │   ├── gameProgressControllers.js
 │   │   │   ├── passwordControllers.js
 │   │   │   ├── profileControllers.js
@@ -19,11 +20,11 @@ ProjetIsekai/
 │   │   │
 │   │   ├── database/                           # Dossier des migrations de la base de données
 │   │   │   └── migrations/
-│   │   │       ├── 20260907120000_add_user_metadata.js
-│   │   │       ├── 20260907130000_hash_legacy_passwords.js
+│   │   │       ├── 20260906110000_create_users.js
 │   │   │       ├── 20260927182000_create_password_reset_tokens.js
-│   │   │       ├── 20261005190000_rename_user_sex_to_gender.js
-│   │   │       └── 20261007220000_create_user_game_progress.js
+│   │   │       ├── 20261007220000_create_user_game_progress.js
+│   │   │       ├── 20261011225500_create_dungeons.js
+│   │   │       └── 20261011230000_create_user_dungeons.js
 │   │   │
 │   │   ├── middleware/                         # Dossier des middleware (.js)
 │   │   │   │
@@ -35,6 +36,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── repositories/                       # Dossier des repositories (.js)
 │   │   │   │
+│   │   │   ├── dungeonsRepository.js
 │   │   │   ├── gameProgressRepository.js
 │   │   │   ├── passwordRepository.js
 │   │   │   ├── profileRepository.js
@@ -42,6 +44,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── routes/                             # Dossier des routes (.js)
 │   │   │   │
+│   │   │   ├── dungeonsRoutes.js
 │   │   │   ├── gameProgressRoutes.js
 │   │   │   ├── passwordRoutes.js
 │   │   │   ├── profileRoutes.js
@@ -49,6 +52,7 @@ ProjetIsekai/
 │   │   │
 │   │   ├── services/                           # Dossier des services (.js)
 │   │   │   │
+│   │   │   ├── dungeonsServices.js
 │   │   │   ├── gameProgressServices.js
 │   │   │   ├── mailService.js
 │   │   │   ├── passwordServices.js
@@ -63,13 +67,14 @@ ProjetIsekai/
 │   │   │
 │   │   ├── validators/                         # Dossier des fichiers JS des Schème (avec ZOD (pour la vérification des données))
 │   │   │   │
+│   │   │   ├── dungeonsSchema.js
 │   │   │   ├── gameProgressSchema.js
 │   │   │   ├── passwordSchemas.js
 │   │   │   └── userSchemas.js
 │   │   │
 │   │   └── app.js                              # Fichier racine JS (l'app du backend)
 │   │
-│   ├── .env                                    # Variable d'environnement du projet (pas dans ce git évidemment...)
+│   ├── .env.example                            # Modèle des variables d'environnement backend
 │   ├── knexfile.js                             # Configuration Knex pour les migrations
 │   ├── package-lock.json                       # Fichier de package(lock) (NodeJS/npm)
 │   ├── package.json                            # Fichier de package (NodeJS/npm)
@@ -88,6 +93,9 @@ ProjetIsekai/
 │   │       ├── PaysageIsekai_2.jpg
 │   │       ├── PaysageIsekai_3.jpg
 │   │       ├── PaysageIsekai_4.jpg
+│   │       ├── PaysageIsekai_5.jpg
+│   │       ├── FeuilleIsekaiBackground.jpg
+│   │       ├── Portail Céleste Isekai.jpg
 │   │       ├── Portail Céleste Isekai.png
 │   │       ├── bois-fond-2.jpg
 │   │       └── bois-fond.jpg
@@ -104,6 +112,7 @@ ProjetIsekai/
 │   │   │   ├── DefaultFooter.vue
 │   │   │   ├── DefaultHeader.vue
 │   │   │   ├── DeleteAccountModal.vue
+│   │   │   ├── DeleteDungeonModal.vue
 │   │   │   ├── DeleteUserModal.vue
 │   │   │   ├── HomeModal.vue
 │   │   │   ├── RegisterModal.vue
@@ -111,19 +120,24 @@ ProjetIsekai/
 │   │   │
 │   │   ├── composables/                        # Dossier des logiques réutilisables utilisé dans les contenues des pages (page-contents)
 │   │   │   │
+│   │   │   ├── useAdminDungeons.js
 │   │   │   ├── useAllUsers.js
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCurrentUser.js
+│   │   │   ├── useCreateDungeon.js
 │   │   │   ├── useDeleteAccount.js
+│   │   │   ├── useDeleteDungeon.js
 │   │   │   ├── useDeleteUser.js
+│   │   │   ├── useDungeonListFilters.js
 │   │   │   ├── useForgotPassword.js
 │   │   │   ├── useIsekaiGame.js
 │   │   │   ├── useLogin.js
 │   │   │   ├── useRegister.js
 │   │   │   ├── useResetPassword.js
+│   │   │   ├── useUpdateDungeon.js
 │   │   │   ├── useUpdateProfile.js
 │   │   │   ├── useUpdateUserRole.js
-│   │   │   ├── useUserListFilters.js
+│   │   │   └── useUserListFilters.js
 │   │   │
 │   │   ├── constants/                          # Dossier des données du jeu
 │   │   │   │
@@ -133,7 +147,7 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   └── index.js
 │   │   │
-│   │   ├── services/                           # Dossier JS pour la config de la base URL (http://localhost:3000) et intercepter le token automatiquement
+│   │   ├── services/                           # Configuration des appels HTTP et ajout automatique du token JWT
 │   │   │   │
 │   │   │   └── api.js
 │   │   │
@@ -145,8 +159,10 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   ├── page-contents/                  # Contenus principaux des différentes views
 │   │   │   │   │
+│   │   │   │   ├── AddDungeonContent.vue
 │   │   │   │   ├── DashboardAdminContent.vue
 │   │   │   │   ├── DashboardContent.vue
+│   │   │   │   ├── DungeonListContent.vue
 │   │   │   │   ├── ForgotPasswordContent.vue
 │   │   │   │   ├── HomeContent.vue
 │   │   │   │   ├── IsekaiGameContent.vue
@@ -154,21 +170,25 @@ ProjetIsekai/
 │   │   │   │   ├── ProfileContent.vue
 │   │   │   │   ├── RegisterContent.vue
 │   │   │   │   ├── ResetPasswordContent.vue
+│   │   │   │   ├── UpdateDungeonContent.vue
 │   │   │   │   ├── UpdatePasswordContent.vue
 │   │   │   │   ├── UpdateProfileContent.vue
 │   │   │   │   ├── UrlNotFoundContent.vue
 │   │   │   │   └── UserListContent.vue
 │   │   │   │ 
 │   │   │   ├── About.vue
+│   │   │   ├── AddDungeon.vue
+│   │   │   ├── DungeonList.vue
 │   │   │   ├── ForgotPassword.vue
 │   │   │   ├── Home.vue
-│   │   │   ├── Login.vue
 │   │   │   ├── HomeDashboard.vue
 │   │   │   ├── HomeDashboardAdmin.vue
 │   │   │   ├── IsekaiGame.vue
+│   │   │   ├── Login.vue
 │   │   │   ├── Profile.vue
 │   │   │   ├── Register.vue
 │   │   │   ├── ResetPassword.vue
+│   │   │   ├── UpdateDungeon.vue
 │   │   │   ├── UpdatePassword.vue
 │   │   │   ├── UpdateProfile.vue
 │   │   │   ├── UrlNotFound.vue
@@ -177,7 +197,8 @@ ProjetIsekai/
 │   │   ├── App.vue                             # Fichier VueJS racine (l'app du frontend)
 │   │   └── main.js                             # Fichier JS du point d'entrée de l'application
 │   │
-|   ├── index.html                              # Fichier d'entré HTML du site
+|   ├── .env.example                            # Modèle Vite pour l'URL de l'API
+|   ├── index.html                              # Fichier d'entrée HTML du site
 │   ├── jsconfig.json                           # Fichier JS de configuration
 │   ├── package-lock.json                       # Fichier de package-lock (NodeJS/npm)
 │   ├── package.json                            # Fichier de package (NodeJS/npm)

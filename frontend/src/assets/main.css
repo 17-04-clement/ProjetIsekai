@@ -55,7 +55,7 @@ main {
     opacity: 0.95;
     border: 1px solid rgba(5, 5, 5, 0.90);
     border-radius: 18px;
-    background: rgb(50 155 255 / 80%);
+    background: rgb(15 115 210 / 80%);
     box-shadow: 0px 25px 50px rgb(255 255 255 / 55%);
     text-shadow: 0px 2px 5px rgb(0 0 0 / 50%);
 }
@@ -90,11 +90,15 @@ main {
 }
 
 .submitBtn {
-    background: linear-gradient(90deg, #f73434, #7b3af5);
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 8px;
+    background: rgb(0 0 0 / 45%);
+    color: white;
+    text-decoration: none;
 }
 
 .submitBtn:hover {
-    background: linear-gradient(90deg, #7b3af5, #f73434);
+    background: rgb(255 255 255 / 18%);
     transform: scale(1.05);
 }
 

@@ -37,7 +37,7 @@
     }
 
     .btn-aventure:hover {
-        background: linear-gradient(90deg, #3498db, #8e44ad);
+        background: linear-gradient(90deg, #6118bb, #0094f7);
         transform: scale(1.05);
         box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }

@@ -22,7 +22,7 @@
             <!-- Logo du portail Isekai dans un conteneur sémantique -->
             <figure class="figure-container">
 
-                <img class="paysage" src="/images/PaysageIsekai_2.jpg" alt="Le Paysage Isekai">
+                <img class="paysage" src="/images/PaysageIsekai_5.jpg" alt="Le Paysage Isekai">
 
             </figure>
             
@@ -43,7 +43,7 @@
 
             <!-- Lien stylisé en bouton pour commencer l'aventure -->
             <button class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" @click="openModal()">
-                🚪 Commencer l'aventure 
+                ✨ Commencer l'aventure ✨
             </button> 
 
         </section>
@@ -67,8 +67,8 @@
 
     .paysage {
         height: 500px;
-        width: 600px;
-        margin: 15px;
+        width: 700px;
+        margin: 10px;
     }
 
     .btn-aventure {
@@ -78,7 +78,7 @@
     }
 
     .btn-aventure:hover {
-        background: linear-gradient(90deg, #3498db, #8e44ad);
+        background: linear-gradient(90deg, #6118bb, #0094f7);
         transform: scale(1.05); /*Fait un peu agrandir le bouton quand on passe la souris dessus */
         box-shadow: 0 0 15px rgba(255,255,255,0.4);
     }
@@ -96,6 +96,7 @@
     }
 
     .introduction-text {
+        color: aliceblue;
         padding: 10px;
         width: auto;
         max-width: 80%;
@@ -106,8 +107,8 @@
     @media (max-width: 640px) {
 
         .paysage {
-            height: 250px;
-            width: 250px;
+            height: 185px;
+            width: 100%;
         }
 
         .btn-aventure {
@@ -117,6 +118,7 @@
 
         .introduction-text {
             font-size: small;
+            max-width: 100%;
         }
 
     }

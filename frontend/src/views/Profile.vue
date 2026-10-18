@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🎉 Votre profil d'aventurier ! 🎉" intro="Voici votre carte de guilde avec vos informations :"/>
+        <DefaultHeader title="Votre profil d'aventurier !" intro="Voici votre carte de guilde avec vos informations :"/>
 
         <!-- Contenu principal -->
         <ProfileContent/>

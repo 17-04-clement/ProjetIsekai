@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Réinitialisation du mot de passe 🌌" intro="Rentrez un nouveau mot de passe pour vous connecter à votre compte et continuer l'aventure !!!"/>
+        <DefaultHeader title="Réinitialisation du mot de passe" intro="Rentrez un nouveau mot de passe pour vous connecter à votre compte et continuer l'aventure !!!"/>
 
         <!-- Contenu principal -->
         <ResetPasswordContent/>

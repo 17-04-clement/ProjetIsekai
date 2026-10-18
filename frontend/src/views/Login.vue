@@ -32,7 +32,7 @@
         <!-- Le contenu de la page (header, main, footer) -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Portail de connexion 🌌" intro="Connectez-vous pour accéder à votre univers fantastique."/>
+        <DefaultHeader title="Portail de connexion" intro="Connectez-vous pour accéder à votre univers fantastique."/>
         
         <!-- Contenu principal -->
         <LoginContent />

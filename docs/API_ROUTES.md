@@ -70,7 +70,23 @@ Toutes ces routes nécessitent un JWT valide. La progression est propre à l'uti
 | `GET`   | `/game-progress`            | Récupérer sa progression (niveau, expérience, or, inventaire et état de l'introduction) |
 | `PATCH` | `/game-progress/intro-seen` | Enregistrer que l'introduction de l'aventure a été vue                                  |
 
-Ces routes renvoient les données de progression de l'utilsateur, la seconde après mise à jour.
+Ces routes renvoient les données de progression de l'utilisateur, la seconde après mise à jour.
+
+### 🏰 Donjons
+
+Toutes ces routes nécessitent un JWT valide. Les routes d'administration nécessitent également le rôle `admin`.
+
+| Méthode  | Route                 | Accès          | Description                                                                  |
+|----------|-----------------------|----------------|------------------------------------------------------------------------------|
+| `GET`    | `/dungeons`           | Connecté       | Récupérer les donjons actifs, triés par niveau requis puis par nom           |
+| `GET`    | `/dungeons/:id`       | Connecté       | Récupérer un donjon actif par son identifiant                                |
+| `GET`    | `/dungeons/admin`     | Administrateur | Récupérer tous les donjons, actifs ou non                                    |
+| `GET`    | `/dungeons/admin/:id` | Administrateur | Récupérer un donjon par son identifiant, y compris s'il est désactivé        |
+| `POST`   | `/dungeons`           | Administrateur | Créer un donjon                                                              |
+| `PATCH`  | `/dungeons/:id`       | Administrateur | Modifier les champs fournis d'un donjon                                      |
+| `DELETE` | `/dungeons/:id`       | Administrateur | Supprimer définitivement un donjon et les historiques qui lui sont associés  |
+
+Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `description` et `is_active`.
 
 ## Routes frontend
 
@@ -91,6 +107,9 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard/profile/update_password` | Connecté       | Modification du mot de passe                   |
 | `/dashboard/admin/home`              | Administrateur | Tableau de bord d'administration               |
 | `/dashboard/admin/users`             | Administrateur | Gestion des utilisateurs                       |
+| `/dashboard/admin/dungeons`          | Administrateur | Gestion des donjons                            |
+| `/dashboard/admin/add_dungeon`       | Administrateur | Création d'un donjon                           |
+| `/dashboard/admin/update/:id`        | Administrateur | Modification d'un donjon                       |
 | `/:pathMatch(.*)*` (autres URL)      | Public         | Page introuvable                               |
 
 Sans authentification, une navigation vers une page protégée redirige vers `/login`. Un utilisateur non administrateur redirigé depuis une page d'administration retourne vers `/dashboard`.
@@ -101,23 +120,23 @@ La base de données utilise MySQL. Knex exécute les migrations du dossier `back
 
 ### 👤 `users`
 
-Cette table contient les comptes, les informations de profil et les attributs du personnage. Le dépôt contient des migrations qui modifient la table existante, mais pas la migration initiale qui l'a créée. Les colonnes ci-dessous sont celles utilisées par le code actuel ; leurs types SQL et contraintes initiales ne peuvent donc pas tous être confirmés à partir du dépôt.
+Cette table est créée par la migration `20260906110000_create_users.js` et contient les comptes, les informations de profil et les attributs du personnage.
 
-| Colonne      | Rôle                                                                                              |
-|--------------|---------------------------------------------------------------------------------------------------|
-| `id`         | Identifiant du compte, référencé par les tables de progression et de réinitialisation             |
-| `lastname`   | Nom de l'utilsateur (et aussi celui utilisé pour le jeu)                                          |
-| `firstname`  | Prénom de l'utilsateur (et aussi celui utilisé pour le jeu)                                       |
-| `email`      | Adresse utilisée pour la connexion                                                                |
-| `password`   | Mot de passe haché avec bcrypt                                                                    |
-| `age`        | Âge du personnage                                                                                 |
-| `story`      | Histoire du personnage                                                                            |
-| `gender`     | Genre du personnage ; renommé depuis `sex` par une migration                                      |
-| `weapon`     | Arme choisie par l'utilisateur à son inscription                                                  |
-| `class`      | Classe du personnage choisie par l'utilisateur à son inscription                                  |
-| `role`       | Rôle du compte (`user` par défaut, défini par la migration `20260907120000_add_user_metadata.js`) |
-| `created_at` | Dates de dernière mise à jour, ajoutées par cette même migration                                  |
-| `updated_at` | Dates de création et de dernière mise à jour, ajoutées par cette même migration                   |
+| Colonne      | Rôle                                                                  |
+|--------------|-----------------------------------------------------------------------|
+| `id`         | Identifiant auto-incrémenté du compte                                 |
+| `lastname`   | Nom de l'utilisateur et nom utilisé pour le jeu                       |
+| `firstname`  | Prénom de l'utilisateur                                               |
+| `email`      | Adresse unique utilisée pour la connexion                             |
+| `password`   | Mot de passe haché avec bcrypt                                        |
+| `age`        | Âge du personnage                                                     |
+| `story`      | Histoire du personnage                                                |
+| `gender`     | Genre du personnage                                                   |
+| `weapon`     | Arme choisie par l'utilisateur à son inscription                      |
+| `class`      | Classe du personnage choisie par l'utilisateur à son inscription      |
+| `role`       | Rôle du compte (`user` par défaut)                                    |
+| `created_at` | Date de création, initialisée à l'heure courante                      |
+| `updated_at` | Date de dernière modification, actualisée lors d'un changement        |
 
 ### 🔑 `password_reset_tokens`
 
@@ -148,8 +167,37 @@ Créée par la migration `20261007220000_create_user_game_progress.js`, cette ta
 
 La migration crée une progression initiale pour les comptes déjà présents. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction.
 
+### 🏰 `dungeons`
+
+Créée par la migration `20261011225500_create_dungeons.js`, cette table contient les donjons disponibles dans le jeu et initialise quelques donjons prédéfinis.
+
+| Colonne          | Définition                                                       |
+|------------------|------------------------------------------------------------------|
+| `id`             | Identifiant textuel du donjon, clé primaire                     |
+| `name`           | Nom affiché du donjon, obligatoire                               |
+| `required_level` | Niveau requis, entier non signé et obligatoire                   |
+| `description`    | Description du donjon, obligatoire                               |
+| `is_active`      | Disponibilité du donjon, booléen obligatoire, `true` par défaut  |
+| `created_at`     | Date de création, initialisée à l'heure courante                 |
+| `updated_at`     | Date de dernière modification, actualisée lors d'un changement   |
+
+### 🗺️ `user_dungeons`
+
+Créée par la migration `20261011230000_create_user_dungeons.js`, cette table associe les utilisateurs aux donjons et suit leur exploration.
+
+| Colonne           | Définition                                                  |
+|-------------------|-------------------------------------------------------------|
+| `user_id`         | Identifiant de l'utilisateur, clé étrangère vers `users.id` |
+| `dungeon_id`      | Identifiant du donjon, clé étrangère vers `dungeons.id`     |
+| `runs_count`      | Nombre d'explorations, entier non signé, `0` par défaut     |
+| `explored`        | Donjon exploré ou non, `false` par défaut                   |
+| `last_entered_at` | Date de dernière entrée, nullable                           |
+
+La clé primaire est composée de `user_id` et `dungeon_id`. La suppression d'un utilisateur ou d'un donjon supprime en cascade les associations correspondantes.
+
 ### 🔗 Relations
 
 - Un compte `users` possède sa progression `user_game_progress`, identifiée par le même `user_id`.
 - Un compte peut être associé à des jetons `password_reset_tokens`.
-- La suppression d'un compte supprime en cascade ses lignes de progression et ses jetons de réinitialisation.
+- Les comptes et les donjons sont associés via `user_dungeons`.
+- La suppression d'un compte supprime en cascade ses lignes de progression, ses jetons de réinitialisation et ses associations de donjons.

@@ -48,23 +48,22 @@
     }
 
     .modal-content {
-        display: flex;
-        flex-direction: column;
-        background: linear-gradient(135deg, #f0e6f6, #ffffff);
-        border: 3px solid #663399;
+        background: rgb(0 0 0);
+        color: aliceblue;
+        text-decoration: none;
+        border: 3px solid #ffffff;
         border-radius: 15px;
         padding: 15px;
         max-width: 500px;
         text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         font-family: 'Segoe UI', sans-serif;
-        color: #333;
         position: relative;
     }
 
     .modal-title {
         font-size: x-large;
-        color: #663399;
+        color: #ffd484;
         margin-bottom: 15px;
     }
 

@@ -73,6 +73,7 @@
 <style scoped>
 
     .section-formulaire {
+        width: 100%;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -82,18 +83,18 @@
 
     .form-reset-password {
         height: 70vh;
-        width: 50%;
+        width: 100%;
         max-width: 500px;
         margin: 20px 0px;
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        background-image: url(/images/FeuilleIncriptionBackground.jpg);
+        background-image: url(/images/FeuilleIsekaiBackground.jpg);
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;
         border-radius: 12px;
-        border: 2px solid #ccc;
+        border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
     }
 
@@ -128,7 +129,7 @@
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: rgb(2, 35, 83);
+        color: aliceblue;
         width: 32px;
         height: 32px;
         padding: 5px;
@@ -147,16 +148,18 @@
 
     label.required::before {
         content: "* ";
-        color: rgb(2, 35, 83);
+        color: rgb(243, 4, 4);
     }
 
     label {
+        color: aliceblue;
         font-weight: bold;
         margin-top: 15px;
     }
 
     .input-form {
-        background: bisque;
+        color: #f0f7ff;
+        background: #0d0d0d;
         width: 100%;
         padding: 8px;
         margin-top: 8px;
@@ -170,10 +173,11 @@
     }
 
     .message-text {
+        color: aliceblue;
         width: 80%;
         margin-top: 10px;
         padding: 6px;
-        border: 2px solid #602b86;
+        border: 2px solid #ffffff;
         border-radius: 10px;
         font-size: medium;
         font-style: italic;
@@ -191,8 +195,16 @@
     }
 
     .button-reset-submit {
-        font-size: small;
-        background: linear-gradient(45deg, #6c44ea, #db2f2f);
+        border: 1px solid rgb(255 255 255 / 45%);
+        border-radius: 8px;
+        background: rgb(0 0 0 / 45%);
+        color: white;
+        text-decoration: none;
+    }
+
+    .button-reset-submit {
+        background: rgb(255 255 255 / 18%);
+        transform: scale(1.05);
     }
 
     @media (max-width: 640px) {

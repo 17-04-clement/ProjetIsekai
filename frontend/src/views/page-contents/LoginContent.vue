@@ -82,12 +82,12 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        background-image: url('/images/FeuilleIncriptionBackground.jpg');
+        background-image: url('/images/FeuilleIsekaiBackground.jpg');
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;
         border-radius: 12px;
-        border: 2px solid #ccc;
+        border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
         overflow: overlay;
     }
@@ -120,7 +120,7 @@
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: rgb(2, 35, 83);
+        color: aliceblue;
         width: 32px;
         height: 32px;
         padding: 5px;
@@ -145,16 +145,18 @@
 
     label.required::before {
         content: "* ";
-        color: rgb(2, 35, 83);
+        color: rgb(243, 4, 4);
     }
 
     label {
+        color: aliceblue;
         font-weight: bold;
         margin-top: 15px;
     }
 
     .input-form {
-        background: bisque;
+        color: #f0f7ff;
+        background: #0d0d0d;
         width: 100%;
         padding: 8px;
         margin-top: 8px;
@@ -173,7 +175,7 @@
 
     .forgot-password-link {
         font-size: small;
-        color: black;
+        color: aliceblue;
     }
 
     @media (max-width: 640px) {

@@ -32,7 +32,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Portail Isekai 🌌" intro="Entrez dans un nouveau monde... si vous osez."/>
+        <DefaultHeader title="🌌 Portail de l'Isekai 🌌" intro="Entrez dans un nouveau monde... si vous osez."/>
 
         <!-- Contenu principal -->
         <HomeContent/>

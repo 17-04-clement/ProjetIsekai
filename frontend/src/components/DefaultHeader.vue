@@ -32,6 +32,7 @@
 
     .header-intro {
         margin: 10px;
+        color:aliceblue;
         font-style: italic;
     }
 

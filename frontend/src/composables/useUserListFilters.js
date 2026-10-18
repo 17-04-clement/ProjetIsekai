@@ -10,6 +10,7 @@ function normalizeGender(value) {
 }
 
 export function useUserListFilters(users) {
+
     const recherche = ref('');
     const filtreGenre = ref('');
     const filtreRole = ref('');
@@ -17,6 +18,7 @@ export function useUserListFilters(users) {
     const ordreTri = ref('asc');
 
     function toggleSort(field) {
+        
         if (triPar.value === field) {
             ordreTri.value = ordreTri.value === 'asc' ? 'desc' : 'asc';
             return;
@@ -40,12 +42,15 @@ export function useUserListFilters(users) {
     }
 
     const filteredUsers = computed(() => {
+
         const search = recherche.value.trim().toLocaleLowerCase('fr');
+
         const matchingUsers = (users.value || []).filter((user) => {
-            const matchesSearch = !search || [user.lastname, user.firstname, user.email]
-                .some((value) => String(value ?? '').toLocaleLowerCase('fr').includes(search));
-            const matchesGender = !filtreGenre.value
-                || normalizeGender(user.gender) === normalizeGender(filtreGenre.value);
+
+            const matchesSearch = !search || [user.lastname, user.firstname, user.email].some((value) => String(value ?? '').toLocaleLowerCase('fr').includes(search));
+            
+            const matchesGender = !filtreGenre.value || normalizeGender(user.gender) === normalizeGender(filtreGenre.value);
+            
             const matchesRole = !filtreRole.value || user.role === filtreRole.value;
 
             return matchesSearch && matchesGender && matchesRole;

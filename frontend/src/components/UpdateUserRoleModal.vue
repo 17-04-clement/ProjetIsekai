@@ -16,6 +16,8 @@
         visible: Boolean,
         userId: Number,
         userCurrentRole: String,
+        userFirstName: String,
+        userLastName: String
     });
 
     const emit = defineEmits(['close']);
@@ -44,7 +46,11 @@
 
         <div class="role-modal-content">
 
-            <p class="update-text">Changer le rôle de cet aventurier</p>
+            <div>
+                    
+                <p class="update-text">Changer le rôle de l'aventurier : {{ props.userLastName }} {{ props.userFirstName }}</p>
+
+            </div>
 
             <div class="role-summary">
                 <span class="label">Rôle actuel :</span>
@@ -83,13 +89,14 @@
 <style setup>
 
     .update-text {
+        margin: 10px;
         font-size: medium;
     }
 
     .role-modal-content {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 10px;
     }
 
     .modal-title {
@@ -111,7 +118,7 @@
     }
 
     .label {
-        color: #0e2031;
+        color: aliceblue;
         font-size: 0.9rem;
     }
 
@@ -129,12 +136,12 @@
     .current-role {
         background: rgba(79, 163, 255, 0.2);
         border: 1px solid #4fa3ff;
-        color: #0e2031;
+        color: aliceblue;
     }
 
     .field-label {
         font-size: 0.9rem;
-        color: #0e2031;
+        color: aliceblue;
     }
 
     .error-message {

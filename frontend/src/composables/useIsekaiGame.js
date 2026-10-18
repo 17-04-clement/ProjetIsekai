@@ -13,10 +13,15 @@ export function useIsekaiGame() {
     const progress = ref(null);
     const progressLoading = ref(true);
     const progressError = ref(null);
+
     const isRevealed = ref(false);
     const showIntroduction = ref(false);
     const showGameHub = ref(false);
     const gameError = ref('');
+
+    const dungeonCatalog = ref([]);
+    const dungeonsLoading = ref(true);
+    const dungeonsError = ref(null);
 
     const timers = [];
 
@@ -26,17 +31,31 @@ export function useIsekaiGame() {
     const weaponLabel = computed(() => getLabel('arme', user.value?.weapon, { classe: user.value?.class }));
     const classLabel = computed(() => getLabel('classe', user.value?.class));
 
-    const dungeons = computed(() => [
-            { id: 'forest', name: 'Forêt des murmures', level: 1, description: 'Votre première exploration, idéale pour prendre vos marques.' },
-            { id: 'ruins', name: 'Ruines englouties', level: 3, description: 'Des galeries anciennes où sommeillent de nouveaux dangers.' },
-            { id: 'citadel', name: 'Citadelle crépusculaire', level: 5, description: 'Un bastion oublié réservé aux aventuriers aguerris.' },
-            { id: 'abyss', name: 'Abysses insondables', level: 7, description: 'Les profondeurs de l’inconnu, où seuls les plus braves osent s’aventurer.' },
-            { id: 'dragon_lair', name: 'Antre du dragon', level: 10, description: 'Le repaire d’un dragon légendaire, ultime épreuve pour les héros les plus valeureux.' },
-            { id: 'void_realm', name: 'Royaume du Vide', level: 15, description: 'Un drôle d’endroit où la gravité se comporte étrangement des plus puissants.' }
-        ].map((dungeon) => ({
+    const dungeons = computed(() => dungeonCatalog.value.map((dungeon) => ({
         ...dungeon,
-        unlocked: level.value >= dungeon.level
+        unlocked: level.value >= Number(dungeon.required_level)
     })));
+    
+    async function loadDungeons() {
+        dungeonsLoading.value = true;
+        dungeonsError.value = null;
+
+        try {
+            const dungeonsResponse = await api.get('/dungeons');
+
+            if (!Array.isArray(dungeonsResponse.data.data)) {
+                throw new Error("La réponse de l’API des donjons n’est pas une liste valide.");
+            }
+
+            dungeonCatalog.value = dungeonsResponse.data.data;
+
+        } catch (error) {
+            dungeonsError.value = error;
+
+        } finally {
+            dungeonsLoading.value = false;
+        }
+    }
 
     function beginIntroduction() {
         gameError.value = '';
@@ -110,7 +129,7 @@ export function useIsekaiGame() {
     }
 
     async function retryProfileLoad() {
-        await Promise.all([loadUser(), loadGameProgress()]);
+        await Promise.all([loadUser(), loadGameProgress(), loadDungeons()]);
     }
 
     watch([loading, progressLoading], ([isProfileLoading, isProgressLoading]) => {
@@ -120,6 +139,9 @@ export function useIsekaiGame() {
     });
 
     onMounted(loadGameProgress);
+    onMounted(() => {
+        loadDungeons();
+    });
 
     onUnmounted(() => {
         timers.forEach(clearTimeout);
@@ -142,9 +164,12 @@ export function useIsekaiGame() {
         weaponLabel,
         classLabel,
         dungeons,
+        dungeonsLoading,
+        dungeonsError,
         beginIntroduction,
         skipIntroduction,
         enterGameHub,
-        retryProfileLoad
+        retryProfileLoad,
+        loadDungeons
     };
 };

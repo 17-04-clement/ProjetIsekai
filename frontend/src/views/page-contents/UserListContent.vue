@@ -10,12 +10,8 @@
     import DeleteUserModal from '@/components/DeleteUserModal.vue';
     import UpdateUserRoleModal from '@/components/UpdateUserRoleModal.vue';
 
-    const { users, loadUsers } = useAllUsers();
+    const { users, loading, error, loadUsers } = useAllUsers()
 
-    const showDeleteModal = ref(false);
-    const showRoleModal = ref(false);
-    const userSelected = ref(null);
-    const userCurrentRole = ref(null);
     const {
         recherche,
         filtreGenre,
@@ -28,19 +24,29 @@
         sortIndicator
     } = useUserListFilters(users);
 
-    function openDeleteModal(userId) {
+    const showDeleteModal = ref(false);
+    const showRoleModal = ref(false);
+    const userSelected = ref(null);
+    const userSelectedLastName = ref(null);
+    const userSelectedFirstName = ref(null);
+    const userCurrentRole = ref(null);
+
+    function openDeleteModal(userId, userFirstName, userLastName) {
         showDeleteModal.value = true;
         userSelected.value = userId;
+        userSelectedFirstName.value = userFirstName;
+        userSelectedLastName.value = userLastName;
     }
 
-    function openRoleModal(userId, role) {
+    function openRoleModal(userId, role, userFirstName, userLastName) {
         showRoleModal.value = true;
         userSelected.value = userId;
         userCurrentRole.value = role;
+        userSelectedFirstName.value = userFirstName;
+        userSelectedLastName.value = userLastName;
     }
 
     async function handleUserDeleted() {
-        showDeleteModal.value = false;
         await loadUsers();
     }
 
@@ -55,7 +61,6 @@
 
     <!-- Contenu principal de la page de la liste des utilisateurs -->
     <main>
-
 
         <div class="user-list-controls">
 
@@ -118,6 +123,7 @@
                                 Adresse magique <span aria-hidden="true">{{sortIndicator('email')}}</span>
                             </button>
                         </th>
+
                         <th>Rôle</th>
 
                         <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
@@ -134,16 +140,35 @@
 
                 <tbody>
 
+                    <tr v-if="loading">
+                        <td colspan="6">Chargement des donjons…</td>
+                    </tr>
+
+                    <tr v-else-if="error">
+                        <td colspan="6" role="alert">
+                            Impossible de charger les utilisateurs.
+                            <button type="button" class="reset-button" @click="loadUsers">Réessayer</button>
+                        </td>
+                    </tr>
+
                     <tr v-for="value in filteredUsers" :key="value.id">
 
-                        <td>{{value.lastname}}</td>
+                        <td>
+                            <div class="scroll-table">
+                                {{value.lastname}}
+                            </div>
+                        </td>
 
-                        <td>{{value.firstname}}</td>
+                        <td>
+                            <div class="scroll-table">
+                                {{value.firstname}}
+                            </div>
+                       </td>
 
                         <td>{{getLabel('genre', value.gender)}}</td>
 
                         <td>
-                            <div class="scroll-email">
+                            <div class="scroll-table">
                                 {{value.email}}
                             </div>
                         </td>
@@ -155,11 +180,11 @@
                         <td>
                             <div class="manage-container">
 
-                                <button title="Supprimer un utilisateur" class="manage-button" @click="openDeleteModal(value.id)">
+                                <button title="Supprimer un utilisateur" class="manage-button" @click="openDeleteModal(value.id, value.firstname, value.lastname)">
                                     ❌
                                 </button>
                                 
-                                <button title="Modifier le rôle" class="manage-button" @click="openRoleModal(value.id, value.role)">
+                                <button title="Modifier le rôle" class="manage-button" @click="openRoleModal(value.id, value.role, value.firstname, value.lastname)">
                                     <span v-if="value.role == 'admin'">🔓</span>
                                     <span v-else>🔒</span>
                                 </button> 
@@ -170,7 +195,9 @@
                     </tr>
 
                     <tr v-if="users && filteredUsers.length === 0">
+
                         <td colspan="7">Aucun utilisateur ne correspond à ces critères.</td>
+
                     </tr>
 
                 </tbody>
@@ -181,9 +208,9 @@
 
     </main>
 
-    <DeleteUserModal :visible="showDeleteModal" :userId="userSelected" @close="handleUserDeleted"/>
+    <DeleteUserModal :visible="showDeleteModal" :userId="userSelected" :userFirstName="userSelectedFirstName" :userLastName="userSelectedLastName" @deleted="handleUserDeleted" @close="showDeleteModal = false"/>
 
-    <UpdateUserRoleModal :visible="showRoleModal" :userId="userSelected" :userCurrentRole="userCurrentRole" @close="handleUserRoleUpdated"/>
+    <UpdateUserRoleModal :visible="showRoleModal" :userId="userSelected" :userFirstName="userSelectedFirstName" :userLastName="userSelectedLastName" :userCurrentRole="userCurrentRole" @close="handleUserRoleUpdated"/>
 
 </template>
 
@@ -274,11 +301,12 @@
     }
 
     .users-collection-container {
+        width: 80%;
         max-height: 500px;
         overflow-y: auto;
         display: flex;
-        margin: 10px;
-        padding: 15px;
+        margin: 5px;
+        padding: 20px;
         flex: 1;
         flex-direction: column;
         align-items: stretch;
@@ -303,8 +331,6 @@
     .users-table {
         width: auto;
         max-width: 100%;
-        margin-left: auto;
-        margin-right: auto;
         border-collapse: separate;
         border: 2px solid #4fa3ff;
         font-size: 1rem;
@@ -327,14 +353,13 @@
     }
 
     .users-table thead th {
+        padding: 5px;
         text-align: center;
     }
 
     .sort-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
+        margin: 5px 2px;
+        display: inline;
         width: auto;
         padding: 5px;
         border: 0;
@@ -357,7 +382,7 @@
     }
 
     .users-table td {
-        max-width: 200px;
+        max-width: 100px;
         padding: 20px 5px;
         color: #f0f7ff;
         border: 1px solid rgba(130, 200, 255, 0.35);
@@ -387,30 +412,32 @@
 
     .manage-button {
         background-color: dodgerblue;
-        padding: 10px;
+        padding: 6px;
     }
 
     .manage-button:hover {
         background-color: white;
-        padding: 10px;
+        transform: scale(1.05);
+        transition: transform 0.25s ease, filter 0.25s ease;
     }
 
     .manage-container {
         display: flex;
         flex-direction: row;
+        justify-content: center;
     }
 
-    .scroll-email {
+    .scroll-table {
         overflow-x: auto; 
         white-space: nowrap;
     }
 
     /* Pour personnaliser la barre de scroll sur Chrome/Safari */
-    .scroll-email::-webkit-scrollbar {
+    .scroll-table::-webkit-scrollbar {
         height: 4px;
     }
 
-    .scroll-email::-webkit-scrollbar-thumb {
+    .scroll-table::-webkit-scrollbar-thumb {
         background: #ccc;
         border-radius: 4px;
     }

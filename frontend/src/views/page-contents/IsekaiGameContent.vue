@@ -18,6 +18,8 @@
         weaponLabel,
         classLabel,
         dungeons,
+        dungeonsLoading,
+        dungeonsError,
         skipIntroduction,
         enterGameHub,
         retryProfileLoad
@@ -36,17 +38,17 @@
 
             <section class="story" aria-live="polite">
 
-                <div v-if="loading || progressLoading" class="story-content">
+                <div v-if="loading || progressLoading || dungeonsLoading" class="story-content">
 
                     <p>Le passage entre les mondes s’ouvre…</p>
 
                 </div>
 
-                <div v-else-if="profileError || progressError" class="story-content">
+                <div v-else-if="profileError || progressError || dungeonsError" class="story-content">
 
                     <h1>Le portail est momentanément inaccessible</h1>
 
-                    <p>Votre profil ou votre progression n’ont pas pu être chargés.</p>
+                    <p>Votre profil, votre progression ou la liste des donjons n’ont pas pu être chargés.</p>
 
                     <button type="button" class="skip-button" @click="retryProfileLoad">Réessayer</button>
 
@@ -89,10 +91,13 @@
                         <div class="dungeon-list">
                             
                             <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked }">
+                                
                                 <h3>{{ dungeon.name }}</h3>
+                                
                                 <p>{{ dungeon.description }}</p>
                                 <p v-if="dungeon.unlocked" class="dungeon-status">Disponible</p>
-                                <p v-else class="dungeon-status">Verrouillé — niveau {{ dungeon.level }} requis</p>
+                                <p v-else class="dungeon-status">Verrouillé — niveau {{ dungeon.required_level }} requis</p>
+                            
                             </article>
 
                         </div>
@@ -129,7 +134,7 @@
 
             </section>
 
-            <div v-if="!loading && !progressLoading && !profileError && !progressError && !showGameHub" class="scene-actions">
+            <div v-if="!loading && !progressLoading && !dungeonsLoading && !profileError && !progressError && !dungeonsError && !showGameHub" class="scene-actions">
 
                 <button v-if="!showIntroduction" type="button" class="skip-button" @click="skipIntroduction">
                     Passer l’introduction
@@ -190,7 +195,7 @@
 
     .story {
         width: min(900px, 100%);
-        padding: 28px;
+        padding: 20px;
         border: 1px solid rgb(255 255 255 / 25%);
         border-radius: 18px;
         background: rgb(0 0 0 / 80%);

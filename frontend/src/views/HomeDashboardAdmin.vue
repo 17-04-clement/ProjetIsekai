@@ -31,7 +31,7 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Administration Isekai 🌌" intro="Voici l'administration de l'isekai, gérez les aventuriers inscrits ici."/>
+        <DefaultHeader title="Administration Isekai" intro="Voici l'administration de l'isekai, gérez les aventuriers inscrits ici."/>
 
         <!-- Contenu principal -->
         <DashboardAdminContent/>

@@ -1,8 +1,18 @@
 <script setup>
 
+    import { onMounted } from 'vue';
     import { useUpdateProfile } from '@/composables/useUpdateProfile.js';
 
-    const { form, error_message, handleUpdateProfile } = useUpdateProfile();
+    const {
+        form,
+        error_message,
+        isProfileLoading,
+        isProfileLoaded,
+        loadProfile,
+        handleUpdateProfile
+    } = useUpdateProfile();
+
+    onMounted(loadProfile);
 
     // Remettre l'erreur à null lorsque l'utilisateur modifie les champs du formulaire
     function resetErrorMessage() {
@@ -24,7 +34,17 @@
 
                 <p>Modifier vos informations personnelles pour montrer votre vraie identité dans le monde d'Isekai.</p>
 
-                <form @submit.prevent="handleUpdateProfile">
+                <p v-if="isProfileLoading" role="status">Chargement de votre profil…</p>
+
+                <button
+                    v-if="!isProfileLoaded && !isProfileLoading"
+                    type="button"
+                    @click="loadProfile"
+                >
+                    Réessayer le chargement du profil
+                </button>
+
+                <form v-if="isProfileLoaded" @submit.prevent="handleUpdateProfile">
 
                     <div class="update-container">
 

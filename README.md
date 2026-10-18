@@ -18,7 +18,12 @@ Le projet repose sur :
 - Authentification et autorisation via JWT
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil
-- Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à débloquer
+- Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à explorer
+
+### 🛡️ Administrateur
+
+- Gestion des comptes et des rôles utilisateur
+- Création, consultation, modification, activation/désactivation et suppression des donjons
 
 ---
 
@@ -55,11 +60,13 @@ Le projet repose sur :
 - @vueuse/head
 - Axios
 - CSS
+- Variables d'environnement Vite (`VITE_API_URL`) pour configurer l'URL de l'API
 
 ### Backend
 - Node.js
 - Express
 - MySQL
+- Knex pour les migrations de base de données
 - Nodemailer
 - Zod
 
@@ -103,9 +110,10 @@ Le backend suit une séparation en plusieurs couches :
     - Services — contiennent la logique métier de l'application.
     - Repositories — gèrent l'accès aux données.
     - Middleware
+    - Validators — valident les données entrantes avec Zod.
     - MySQL
     - Nodemailer (pour le mot de passe oublié et envoi d'un e-mail de réinitialisation)
-    - Zod (validation des données)
+    - Migrations Knex pour l'évolution du schéma MySQL.
 
 Cette séparation permet de limiter les responsabilités de chaque couche et de rendre le code plus facile à maintenir et à faire évoluer.
 
@@ -230,32 +238,64 @@ cd ProjetIsekai
 ```bash
 cd backend
 npm install
+```
+
+Configurez ensuite `backend/.env` comme indiqué dans la section [Configuration](#configuration), créez la base MySQL indiquée par `DB_NAME`, puis lancez les migrations et le serveur depuis le dossier `backend` :
+
+```bash
 npm run migrate
 npm run start-dev
 ```
 
-`npm run migrate` applique les migrations en attente à la base MySQL configurée dans `backend/.env`. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
+`npm run migrate` crée les tables de l'application et applique les migrations en attente. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
 
 #### 3. Frontend
+
+Dans un autre terminal, depuis la racine du projet :
 
 ```bash
 cd frontend
 npm install
+```
+
+Copiez `frontend/.env.example` vers `frontend/.env`, puis démarrez Vite :
+
+```bash
 npm run dev
 ```
 
 ### Configuration
 
 Le backend utilise le fichier `backend/.env` pour stocker les variables d'environnement nécessaires à son fonctionnement.
+Pour le créer, copiez `backend/.env.example` vers `backend/.env`. Le frontend utilise de la même manière `frontend/.env.example` comme modèle pour `frontend/.env`.
+
+Sous Windows PowerShell, depuis la racine du projet :
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
+```
+
+Sous macOS/Linux :
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+Modifiez les fichiers `.env` copiés pour renseigner vos paramètres locaux. Ne remplacez pas les valeurs du fichier d'exemple par des secrets réels et ne partagez jamais les fichiers `.env`.
 
 Configurez notamment :
 
 - les informations de connexion à MySQL (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) ;
 - un secret JWT d'au moins 32 caractères (`JWT_SECRET`) ;
-- l'URL du frontend (`FRONTEND_URL`) ;
+- l'URL du frontend (`FRONTEND_URL`) et l'URL de l'API côté frontend (`VITE_API_URL`) ;
 - les informations SMTP utilisées pour l'envoi des e-mails de réinitialisation (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`).
 
 > ⚠️ Ne jamais commit de secrets ou de mots de passe dans le repository.
+
+`VITE_API_URL` est intégrée au build frontend et visible par les visiteurs : elle doit contenir uniquement l'adresse publique de l'API, jamais de secret. En local, les valeurs d'exemple pointent vers `http://localhost:3000` (API) et `http://localhost:5173` (frontend). Au déploiement, remplacez ces valeurs dans la configuration d'environnement de l'hébergeur par les URL publiques correspondantes. Le frontend doit être reconstruit après la configuration de `VITE_API_URL`.
+Après toute modification de `frontend/.env`, redémarrez le serveur Vite pour qu'il prenne en compte la nouvelle valeur.
 
 #### Configuration : Envoi des e-mails avec Gmail
 
@@ -263,23 +303,7 @@ Le backend utilise Nodemailer avec le serveur SMTP de Gmail pour envoyer les e-m
 
 Les informations SMTP sont définies dans le fichier `backend/.env`.
 
-##### Exemple de configuration `backend/.env`
-
-```env
-DB_HOST=localhost
-DB_NAME=projetisekai
-DB_USER=root
-DB_PASSWORD=your-database-password
-
-JWT_SECRET=replace-with-a-random-secret-of-at-least-32-characters
-FRONTEND_URL=http://localhost:5173
-
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USER=example@gmail.com
-MAIL_PASSWORD=xxxx-xxxx-xxxx-xxxx
-MAIL_FROM=example@gmail.com
-```
+Le fichier `backend/.env.example` contient un modèle complet, y compris les variables SMTP. Copiez-le vers `backend/.env` puis remplacez les valeurs d'exemple par celles de votre environnement.
 
 ⚠️ Le fichier `backend/.env` contient des informations sensibles et ne doit jamais être envoyé sur Git. Remplacez toutes les valeurs d'exemple par celles de votre environnement.
 
