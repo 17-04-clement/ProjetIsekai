@@ -3,7 +3,11 @@
 </script>
 
 <template>
-  <Router-View/>
+
+    <Router-View/>
+
 </template>
 
-<style scoped></style>
+<style scoped>
+
+</style>

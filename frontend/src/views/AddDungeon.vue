@@ -1,5 +1,5 @@
 <script setup>
-    
+
     // Outil utilisé pour définir les informations de la page.
     import { useHead } from '@vueuse/head';
 
@@ -32,13 +32,19 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="Ajout d'un nouveau donjon" intro="Ajouter un nouveau donjon dans l'isekai !"/>
+        <DefaultHeader
+            title="Ajout d'un nouveau donjon"
+            intro="Ajouter un nouveau donjon dans l'isekai !"
+        />
 
         <!-- Contenu principal -->
         <AddDungeonContent/>
 
         <!-- Pied de page -->
-        <DefaultFooter :showHomeButton="false" :showBackDashboardDungeonList="true"/>
+        <DefaultFooter
+            :showHomeButton="false"
+            :showBackDashboardDungeonList="true"
+        />
 
     </div>
     

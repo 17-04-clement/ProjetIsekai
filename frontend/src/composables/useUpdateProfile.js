@@ -9,6 +9,8 @@ export function useUpdateProfile() {
     const router = useRouter();
     const { logout } = useAuth();
     const error_message = ref('');
+    const passwordSuccessMessage = ref('');
+    const isChangingPassword = ref(false);
     const isProfileLoading = ref(false);
     const isProfileLoaded = ref(false);
 
@@ -106,7 +108,13 @@ export function useUpdateProfile() {
     }
 
     const handleChangePassword = async () => {
+        if (isChangingPassword.value) {
+            return;
+        }
 
+        isChangingPassword.value = true;
+        error_message.value = '';
+        passwordSuccessMessage.value = '';
         try {
 
             await api.patch('/me/password', passwordForm);
@@ -114,9 +122,7 @@ export function useUpdateProfile() {
             passwordForm.currentPassword = '';
             passwordForm.newPassword = '';
             passwordForm.confirmPassword = '';
-            error_message.value = '';
-
-            router.push('/dashboard/profile');
+            passwordSuccessMessage.value = 'Votre mot de passe a bien été modifié.';
 
         } catch (err) {
 
@@ -139,6 +145,8 @@ export function useUpdateProfile() {
             }
 
             error_message.value = "Impossible de mettre à jour le mot de passe.";
+        } finally {
+            isChangingPassword.value = false;
         }
     };
 
@@ -146,6 +154,8 @@ export function useUpdateProfile() {
         form,
         passwordForm,
         error_message,
+        passwordSuccessMessage,
+        isChangingPassword,
         isProfileLoading,
         isProfileLoaded,
         loadProfile,

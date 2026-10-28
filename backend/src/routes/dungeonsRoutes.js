@@ -4,6 +4,7 @@ import * as dungeonsController from "../controllers/dungeonsControllers.js";
 
 import authMiddleware from "../middleware/auth.js";
 import adminMiddleware from "../middleware/admin.js";
+import uploadDungeonImage from "../middleware/uploadDungeonImage.js";
 import { validate } from "../middleware/validate.js";
 
 import { createDungeonSchema, dungeonIdSchema, updateDungeonSchema } from "../validators/dungeonsSchema.js";
@@ -27,10 +28,21 @@ router.get("/:id", validate(dungeonIdSchema, "params"), dungeonsController.getDu
 router.use(adminMiddleware);
 
 // POST /dungeons
-router.post("/", validate(createDungeonSchema), dungeonsController.createDungeon);
+router.post(
+    "/",
+    uploadDungeonImage.single("image"),
+    validate(createDungeonSchema),
+    dungeonsController.createDungeon
+);
 
 // PATCH /dungeons/:id
-router.patch("/:id", validate(dungeonIdSchema, "params"), validate(updateDungeonSchema), dungeonsController.updateDungeon);
+router.patch(
+    "/:id",
+    validate(dungeonIdSchema, "params"),
+    uploadDungeonImage.single("image"),
+    validate(updateDungeonSchema),
+    dungeonsController.updateDungeon
+);
 
 // DELETE /dungeons/:id (suppression définitive, y compris les historiques liés)
 router.delete("/:id", validate(dungeonIdSchema, "params"), dungeonsController.permanentlyDeleteDungeon);

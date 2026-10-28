@@ -1,10 +1,12 @@
 <script setup>
 
-    import { watch } from 'vue';
+    import { ref, watch } from 'vue';
     import { useUpdateDungeon } from '@/composables/useUpdateDungeon.js';
-    import { useRoute } from 'vue-router'
+    import { useRoute } from 'vue-router';
+    import BaseModal from '@/components/BaseModal.vue';
 
     const route = useRoute()
+    const isSuccessModalVisible = ref(false);
 
     const {
         form,
@@ -13,6 +15,8 @@
         isLoading,
         isLoaded,
         isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
         loadDungeon,
         updateDungeon,
         clearMessages
@@ -22,6 +26,12 @@
         (dungeonId) => loadDungeon(dungeonId),
         { immediate: true }
     );
+
+    async function submitDungeonUpdate() {
+        isSuccessModalVisible.value = false;
+        const updated = await updateDungeon(route.params.id);
+        isSuccessModalVisible.value = updated;
+    }
 
 </script>
 
@@ -34,8 +44,20 @@
 
             <p v-if="isLoading" role="status">Chargement du donjon…</p>
 
+            <BaseModal
+                :visible="isSuccessModalVisible"
+                title="Donjon modifié"
+                close-label="Fermer la confirmation"
+                @close="isSuccessModalVisible = false"
+            >
+                <p class="success-modal-message" role="status" aria-live="polite">{{ success }}</p>
+                <button class="success-modal-button" type="button" @click="isSuccessModalVisible = false">
+                    Fermer
+                </button>
+            </BaseModal>
+
             <!-- Formulaire de modification d'un donjon -->
-            <form v-if="isLoaded" @submit.prevent="updateDungeon(route.params.id)" class="form-update-dungeon">
+            <form v-if="isLoaded" @submit.prevent="submitDungeonUpdate" class="form-update-dungeon">
 
                 <div class="form-update-dungeon-container">
 
@@ -60,6 +82,19 @@
                             <textarea v-model="form.description" class="input-form" @input="clearMessages" id="dungeon_description" name="dungeon_description" rows="4" maxlength="2000" placeholder="Ex. : Un étrange donjon de glace avec une température très glaciale..." required></textarea>
                         </div>
 
+                        <div class="image">
+                            <!-- Image associée au donjon -->
+                            <label class="required image-label" for="dungeon_image">Image du donjon : </label>
+                            <input class="input-form" type="file" ref="imageInput" id="dungeon_image" name="image" accept="image/jpeg,image/png,image/webp" @change="setImageFile">
+                            <img v-if="form.imageUrl" class="dungeon-image" :src="form.imageUrl" alt="Image actuelle du donjon">
+                            <small class="image-text-small">Choisis une nouvelle image pour remplacer l’actuelle. JPEG, PNG ou WebP, 5 Mo maximum.</small>
+                        </div>
+
+                        <div v-if="imagePreviewUrl" class="image-preview">
+                            <label class="image-preview-label">Aperçu de la nouvelle image sélectionnée : </label>
+                            <img class="dungeon-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée">
+                        </div>
+
                         <div class="is-active">
                             <label class="required" for="dungeon_is_active">Accessibilité :</label>
                             <select v-model="form.isActive" class="input-select" @change="clearMessages" id="dungeon_is_active" name="dungeon_is_active" required>
@@ -71,7 +106,6 @@
                     </div>
 
                     <p v-if="error" class="error-dungeon-message" role="alert">{{ error }}</p>
-                    <p v-if="success" class="success-dungeon-message" role="status" aria-live="polite">{{ success }}</p>
 
                     <!-- Soumission -->
                     <div class="button-soumission">
@@ -105,7 +139,7 @@
     }
 
     .form-update-dungeon {
-        height: 70vh;
+        height: 75vh;
         max-width: 600px;
         width: 100%;
         display: flex;
@@ -136,13 +170,12 @@
         width: 80%;
         display: grid;
         grid-template-columns: 1fr;
-        grid-gap: 15px;
+        grid-gap: 10px;
     }
 
     label {
         color: aliceblue;
         font-weight: bold;
-        margin-top: 15px;
     }
 
     label.required::before {
@@ -208,15 +241,15 @@
         font-weight: 600;
     }
 
-    .success-dungeon-message {
-        margin: 0;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: rgb(0 0 0 / 59%);
-        border: 1px solid #2b8a3e;
-        color: #b7f7c1;
-        font-size: 0.9rem;
+    .success-modal-message {
+        color: green;
+        margin: 0 0 16px;
+        font-size: 1rem;
         font-weight: 600;
+    }
+
+    .success-modal-button {
+        background: linear-gradient(90deg, #3498db, #8e44ad);
     }
 
     .submit-update-dungeon-button:disabled {
@@ -224,12 +257,62 @@
         opacity: 0.7;
     }
 
+    .image {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .dungeon-image {
+        max-width: 150px;
+    }
+
+    .image-label {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .image-text-small {
+        color: aliceblue;
+        grid-row: 3;
+        grid-column: 1 / -1;
+    }
+
+    .image input#dungeon_image {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .image-preview {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        align-items: center;
+        justify-items: center;
+    }
+
+    .dungeon-image-preview {
+        max-width: 150px;
+    }
+
     @media (max-width: 640px) {
 
         .update-dungeon-container {
             width: 100%;
         }
-        
+
+        .image {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image input#dungeon_image {
+            width: 100%;
+        }
+
     }
 
 </style>

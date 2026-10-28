@@ -1,6 +1,7 @@
 <script setup>
 
     import { ref } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
 
     import { useAllUsers } from '@/composables/useAllUsers';
     import { useUserListFilters } from '@/composables/useUserListFilters';
@@ -9,6 +10,10 @@
 
     import DeleteUserModal from '@/components/DeleteUserModal.vue';
     import UpdateUserRoleModal from '@/components/UpdateUserRoleModal.vue';
+
+    const route = useRoute();
+
+    const router = useRouter();
 
     const { users, loading, error, loadUsers } = useAllUsers()
 
@@ -22,7 +27,7 @@
         toggleSort,
         resetFilters,
         sortIndicator
-    } = useUserListFilters(users);
+    } = useUserListFilters(users, route, router);
 
     const showDeleteModal = ref(false);
     const showRoleModal = ref(false);
@@ -30,6 +35,18 @@
     const userSelectedLastName = ref(null);
     const userSelectedFirstName = ref(null);
     const userCurrentRole = ref(null);
+
+    function openUserDetails(event, userId) {
+        if (event.target?.closest('a, button')) {
+            return;
+        }
+
+        router.push({
+            name: 'admin-user-details',
+            params: { id: userId },
+            query: route.query
+        });
+    }
 
     function openDeleteModal(userId, userFirstName, userLastName) {
         showDeleteModal.value = true;
@@ -141,21 +158,21 @@
                 <tbody>
 
                     <tr v-if="loading">
-                        <td colspan="6">Chargement des donjons…</td>
+                        <td colspan="7">Chargement des utilisateurs…</td>
                     </tr>
 
                     <tr v-else-if="error">
-                        <td colspan="6" role="alert">
+                        <td colspan="7" role="alert">
                             Impossible de charger les utilisateurs.
                             <button type="button" class="reset-button" @click="loadUsers">Réessayer</button>
                         </td>
                     </tr>
 
-                    <tr v-for="value in filteredUsers" :key="value.id">
+                    <tr v-for="value in filteredUsers" :key="value.id" class="user-row" @click="openUserDetails($event, value.id)">
 
                         <td>
                             <div class="scroll-table">
-                                {{value.lastname}}
+                                {{ value.lastname }}
                             </div>
                         </td>
 
@@ -194,7 +211,7 @@
 
                     </tr>
 
-                    <tr v-if="users && filteredUsers.length === 0">
+                    <tr v-if="!loading && !error && filteredUsers.length === 0">
 
                         <td colspan="7">Aucun utilisateur ne correspond à ces critères.</td>
 
@@ -405,9 +422,26 @@
         transition: transform 0.15s ease, filter 0.15s ease;
     }
 
+    .users-table tbody tr.user-row {
+        cursor: pointer;
+    }
+
     .users-table tbody tr:hover {
         transform: scale(1.002);
         filter: drop-shadow(0 0 4px rgba(80, 180, 255, 0.5));
+    }
+
+    .user-details-link {
+        color: inherit;
+        font-weight: 700;
+        text-decoration-color: rgb(255 231 163 / 65%);
+        text-underline-offset: 3px;
+    }
+
+    .user-details-link:hover,
+    .user-details-link:focus-visible {
+        color: #ffe7a3;
+        text-decoration-thickness: 2px;
     }
 
     .manage-button {

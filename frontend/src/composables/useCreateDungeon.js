@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref } from 'vue';
 
 import api from '@/services/api.js';
 
@@ -21,6 +21,16 @@ export function useCreateDungeon() {
     const error = ref('');
     const success = ref('');
     const isSubmitting = ref(false);
+    const imageFile = ref(null);
+    const imageInput = ref(null);
+    const imagePreviewUrl = ref('');
+
+    function clearImagePreview() {
+        if (imagePreviewUrl.value) {
+            URL.revokeObjectURL(imagePreviewUrl.value);
+            imagePreviewUrl.value = '';
+        }
+    }
 
     function resetForm() {
         form.id = '';
@@ -28,7 +38,23 @@ export function useCreateDungeon() {
         form.requiredLevel = null;
         form.description = '';
         form.isActive = true;
+        imageFile.value = null;
+        clearImagePreview();
+        if (imageInput.value) {
+            imageInput.value.value = '';
+        }
     }
+
+    function setImageFile(event) {
+        imageFile.value = event.target.files?.[0] || null;
+        clearImagePreview();
+        if (imageFile.value) {
+            imagePreviewUrl.value = URL.createObjectURL(imageFile.value);
+        }
+        clearMessages();
+    }
+
+    onBeforeUnmount(clearImagePreview);
 
     function clearMessages() {
         error.value = '';
@@ -77,6 +103,18 @@ export function useCreateDungeon() {
             return 'Le statut du donjon doit être sélectionné.';
         }
 
+        if (!imageFile.value) {
+            return "L'image du donjon est obligatoire.";
+        }
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
+            return "L'image doit être au format JPEG, PNG ou WebP.";
+        }
+
+        if (imageFile.value.size > 5 * 1024 * 1024) {
+            return "L'image ne doit pas dépasser 5 Mo.";
+        }
+
         return '';
     }
 
@@ -98,14 +136,15 @@ export function useCreateDungeon() {
         isSubmitting.value = true;
 
         try {
+            const dungeonData = new FormData();
+            dungeonData.append('id', form.id.trim());
+            dungeonData.append('name', form.name.trim());
+            dungeonData.append('required_level', String(form.requiredLevel));
+            dungeonData.append('description', form.description.trim());
+            dungeonData.append('is_active', String(form.isActive));
+            dungeonData.append('image', imageFile.value);
 
-            const response = await api.post('/dungeons', {
-                id: form.id.trim(),
-                name: form.name.trim(),
-                required_level: form.requiredLevel,
-                description: form.description.trim(),
-                is_active: form.isActive
-            });
+            const response = await api.post('/dungeons', dungeonData);
 
             success.value = response.data.message || 'Le donjon a été créé avec succès.';
 
@@ -141,6 +180,10 @@ export function useCreateDungeon() {
         error,
         success,
         isSubmitting,
+        imageFile,
+        imagePreviewUrl,
+        imageInput,
+        setImageFile,
         createDungeon,
         clearMessages
     };

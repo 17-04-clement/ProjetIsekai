@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref } from 'vue';
 
 import api from '@/services/api.js';
 
@@ -12,7 +12,8 @@ export function useUpdateDungeon() {
         name: '',
         requiredLevel: null,
         description: '',
-        isActive: true
+        isActive: true,
+        imageUrl: null
     });
     
     const error = ref('');
@@ -20,6 +21,27 @@ export function useUpdateDungeon() {
     const isLoading = ref(false);
     const isLoaded = ref(false);
     const isSubmitting = ref(false);
+    const imageFile = ref(null);
+    const imageInput = ref(null);
+    const imagePreviewUrl = ref('');
+
+    function clearImagePreview() {
+        if (imagePreviewUrl.value) {
+            URL.revokeObjectURL(imagePreviewUrl.value);
+            imagePreviewUrl.value = '';
+        }
+    }
+
+    function setImageFile(event) {
+        imageFile.value = event.target.files?.[0] || null;
+        clearImagePreview();
+        if (imageFile.value) {
+            imagePreviewUrl.value = URL.createObjectURL(imageFile.value);
+        }
+        clearMessages();
+    }
+
+    onBeforeUnmount(clearImagePreview);
 
     function clearMessages() {
         error.value = '';
@@ -51,6 +73,12 @@ export function useUpdateDungeon() {
             form.requiredLevel = dungeon.required_level;
             form.description = dungeon.description;
             form.isActive = dungeon.is_active;
+            form.imageUrl = dungeon.image_url || null;
+            imageFile.value = null;
+            clearImagePreview();
+            if (imageInput.value) {
+                imageInput.value.value = '';
+            }
             isLoaded.value = true;
 
             return true;
@@ -105,6 +133,14 @@ export function useUpdateDungeon() {
             return 'Le statut du donjon doit être sélectionné.';
         }
 
+        if (imageFile.value && !['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
+            return "L'image doit être au format JPEG, PNG ou WebP.";
+        }
+
+        if (imageFile.value && imageFile.value.size > 5 * 1024 * 1024) {
+            return "L'image ne doit pas dépasser 5 Mo.";
+        }
+
         return '';
     }
 
@@ -126,14 +162,31 @@ export function useUpdateDungeon() {
         isSubmitting.value = true;
 
         try {
-
-            const response = await api.patch(`/dungeons/${dungeonId}`, {
+            const dungeonData = {
                 name: form.name.trim(),
                 required_level: form.requiredLevel,
                 description: form.description.trim(),
                 is_active: form.isActive
-            });
+            };
 
+            let response;
+            if (imageFile.value) {
+                const formData = new FormData();
+                Object.entries(dungeonData).forEach(([field, value]) => {
+                    formData.append(field, String(value));
+                });
+                formData.append('image', imageFile.value);
+                response = await api.patch(`/dungeons/${dungeonId}`, formData);
+            } else {
+                response = await api.patch(`/dungeons/${dungeonId}`, dungeonData);
+            }
+
+            form.imageUrl = response.data?.data?.image_url ?? form.imageUrl;
+            imageFile.value = null;
+            clearImagePreview();
+            if (imageInput.value) {
+                imageInput.value.value = '';
+            }
             success.value = response.data.message || 'Le donjon a été modifié avec succès.';
 
             return true;
@@ -168,6 +221,10 @@ export function useUpdateDungeon() {
         isLoading,
         isLoaded,
         isSubmitting,
+        imageFile,
+        imagePreviewUrl,
+        imageInput,
+        setImageFile,
         loadDungeon,
         updateDungeon,
         clearMessages

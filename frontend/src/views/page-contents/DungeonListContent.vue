@@ -1,6 +1,7 @@
 <script setup>
 
     import { ref } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
 
     import { useAdminDungeons } from '@/composables/useAdminDungeons.js';
     import { useDungeonListFilters } from '@/composables/useDungeonListFilters';
@@ -8,6 +9,10 @@
     import { formatDate } from '@/utils/helpers.js'
 
     import DeleteDungeonModal from '@/components/DeleteDungeonModal.vue';
+
+    const route = useRoute();
+
+    const router = useRouter();
 
     const { dungeons, loading, error, loadDungeons } = useAdminDungeons();
 
@@ -20,7 +25,7 @@
         toggleSort,
         resetFilters,
         sortIndicator
-    } = useDungeonListFilters(dungeons);
+    } = useDungeonListFilters(dungeons, route, router);
 
     const showDeleteModal = ref(false);
     const dungeonSelected = ref(null);
@@ -30,6 +35,18 @@
         showDeleteModal.value = true;
         dungeonSelected.value = dungeonId;
         dungeonSelectedName.value = dungeonName;
+    }
+
+    function openDungeonDetails(event, dungeonId) {
+        if (event.target.closest('a, button')) {
+            return;
+        }
+
+        router.push({
+            name: 'admin-dungeon-details',
+            params: { id: dungeonId },
+            query: route.query
+        });
     }
 
     async function handleDungeonDeleted() {
@@ -64,7 +81,9 @@
             </div>
 
             <div class="reset-filters">
+
                 <button type="button" class="reset-button" @click="resetFilters">Réinitialiser</button>
+
             </div>
             
         </div>
@@ -134,21 +153,18 @@
 
                     </tr>
 
-                    <tr v-for="value in filteredDungeons" :key="value.id">
+                    <tr v-for="value in filteredDungeons" :key="value.id" class="dungeon-row" @click="openDungeonDetails($event, value.id)">
 
                         <td>{{value.id}}</td>
 
-                        <td>{{value.name}}</td>
+                        <td>{{ value.name }}</td>
 
                         <td>{{value.required_level}}</td>
 
                         <td>{{formatDate(value.created_at)}}</td>
 
                         <td>
-                            <span
-                                class="status-badge"
-                                :class="value.is_active ? 'status-badge-active' : 'status-badge-inactive'"
-                            >
+                            <span class="status-badge" :class="value.is_active ? 'status-badge-active' : 'status-badge-inactive'">
                                 {{ value.is_active ? 'Actif' : 'Inactif' }}
                             </span>
                         </td>
@@ -434,6 +450,19 @@
         transition: background-color 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
     }
 
+    .dungeon-details-link {
+        color: inherit;
+        font-weight: 700;
+        text-decoration-color: rgb(255 231 163 / 65%);
+        text-underline-offset: 3px;
+    }
+
+    .dungeon-details-link:hover,
+    .dungeon-details-link:focus-visible {
+        color: #ffe7a3;
+        text-decoration-thickness: 2px;
+    }
+
     .dungeons-table tbody tr:nth-child(even) td {
         background: rgba(20, 65, 115, 0.5);
     }
@@ -447,6 +476,10 @@
 
     .dungeons-table tbody tr {
         transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .dungeons-table tbody tr.dungeon-row {
+        cursor: pointer;
     }
 
     .dungeons-table tbody tr:hover {
@@ -478,6 +511,10 @@
     }
 
     @media (max-width: 640px) {
+
+        .dungeons-list-controls {
+            width: 100%;
+        }
 
         .input-search {
             width: 80%;

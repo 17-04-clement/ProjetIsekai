@@ -17,13 +17,14 @@ Le projet repose sur :
 - Création de compte et connexion
 - Authentification et autorisation via JWT
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
-- Consultation et gestion de son profil
+- Consultation et gestion de son profil, avec une carte de guilde retournable affichant les informations du personnage et sa progression
 - Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à explorer
+- Consultation du détail des donjons avec leur image personnalisée en arrière-plan
 
 ### 🛡️ Administrateur
 
 - Gestion des comptes et des rôles utilisateur
-- Création, consultation, modification, activation/désactivation et suppression des donjons
+- Création, consultation, modification (y compris de l'image), activation/désactivation et suppression des donjons
 
 ---
 
@@ -49,6 +50,10 @@ Le projet repose sur :
 
 <img src="docs/screenshots/game-intro.png" alt="Game intro-menu utilisateur" width="800">
 
+### Game detail-dungeon (Utilisateur connecté)
+
+<img src="docs/screenshots/dungeon-detail-game.png" alt="Game detail-dungeon utilisateur" width="800">
+
 ---
 
 ## 🛠️ Technologies
@@ -72,6 +77,7 @@ Le projet repose sur :
 
 ### Dépendances principales du backend
 - mysql2
+- multer pour le téléversement des images de donjon
 - jsonwebtoken
 - bcrypt
 - cors
@@ -289,13 +295,16 @@ Configurez notamment :
 
 - les informations de connexion à MySQL (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) ;
 - un secret JWT d'au moins 32 caractères (`JWT_SECRET`) ;
-- l'URL du frontend (`FRONTEND_URL`) et l'URL de l'API côté frontend (`VITE_API_URL`) ;
+- l'URL du frontend (`FRONTEND_URL`), l'URL de l'API côté frontend (`VITE_API_URL`) et l'URL publique du backend (`API_PUBLIC_URL`) ;
 - les informations SMTP utilisées pour l'envoi des e-mails de réinitialisation (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`).
 
 > ⚠️ Ne jamais commit de secrets ou de mots de passe dans le repository.
 
 `VITE_API_URL` est intégrée au build frontend et visible par les visiteurs : elle doit contenir uniquement l'adresse publique de l'API, jamais de secret. En local, les valeurs d'exemple pointent vers `http://localhost:3000` (API) et `http://localhost:5173` (frontend). Au déploiement, remplacez ces valeurs dans la configuration d'environnement de l'hébergeur par les URL publiques correspondantes. Le frontend doit être reconstruit après la configuration de `VITE_API_URL`.
 Après toute modification de `frontend/.env`, redémarrez le serveur Vite pour qu'il prenne en compte la nouvelle valeur.
+
+`API_PUBLIC_URL` est l'adresse publique du backend utilisée pour construire les liens des images téléversées. En local, utilisez `http://localhost:3000`; en production, configurez l'adresse HTTPS publique de l'API. Cette URL est fournie par le backend et ne dépend pas des en-têtes de la requête d'upload.
+Les images de donjon sont enregistrées dans `backend/uploads/images/dungeons/`. En production, assurez-vous que ce dossier utilise un stockage persistant; certains hébergeurs effacent les fichiers locaux lors d'un redémarrage ou d'un redéploiement.
 
 #### Configuration : Envoi des e-mails avec Gmail
 

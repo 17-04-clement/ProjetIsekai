@@ -34,6 +34,18 @@
         showBackDashboardDungeonList: {
             type: Boolean,
             default: false,
+        },
+        backDashboardDungeonListQuery: {
+            type: Object,
+            default: () => ({}),
+        },
+        showBackDashboardUserList: {
+            type: Boolean,
+            default: false,
+        },
+        backDashboardUserListQuery: {
+            type: Object,
+            default: () => ({}),
         }
     });
 
@@ -76,7 +88,11 @@
         </div>
 
         <div v-if="showBackDashboardDungeonList">
-            <router-link to="/dashboard/admin/dungeons" class="btn-retour">🔙 Retour à la liste des donjons</router-link>
+            <router-link :to="{ path: '/dashboard/admin/dungeons', query: backDashboardDungeonListQuery }" class="btn-retour">🔙 Retour à la liste des donjons</router-link>
+        </div>
+
+        <div v-if="showBackDashboardUserList">
+            <router-link :to="{ path: '/dashboard/admin/users', query: backDashboardUserListQuery }" class="btn-retour">🔙 Retour à la liste des utilisateurs</router-link>
         </div>
 
         <slot />

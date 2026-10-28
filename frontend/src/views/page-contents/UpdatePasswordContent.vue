@@ -8,11 +8,18 @@
     const showNewPassword = ref(false);
     const showConfirmPassword = ref(false);
 
-    const { passwordForm, error_message, handleChangePassword } = useUpdateProfile();
+    const {
+        passwordForm,
+        error_message,
+        passwordSuccessMessage,
+        isChangingPassword,
+        handleChangePassword
+    } = useUpdateProfile();
 
-    // Remettre l'erreur à null lorsque l'utilisateur modifie les champs du formulaire
+    // Effacer les retours précédents dès que l'utilisateur modifie les champs.
     function resetErrorMessage() {
-        error_message.value = null;
+        error_message.value = '';
+        passwordSuccessMessage.value = '';
     }
 
 </script>
@@ -85,9 +92,15 @@
                         
                     </div>
 
-                    <button class="btn-update-profile" type="submit">Modifier le mot de passe</button>
+                    <button class="btn-update-profile" type="submit" :disabled="isChangingPassword">
+                        {{ isChangingPassword ? 'Modification en cours…' : 'Modifier le mot de passe' }}
+                    </button>
 
                 </form>
+
+                <p v-if="passwordSuccessMessage" class="success-message" role="status" aria-live="polite">
+                    {{ passwordSuccessMessage }}
+                </p>
 
                 <div v-if="error_message">
                     <!-- Affichage du message d'erreur en cas de problème de connexion -->
@@ -116,6 +129,22 @@
         font-weight: bold;
         margin-top: 10px;
         text-align: center;
+    }
+
+    .success-message {
+        margin: 10px 20px;
+        padding: 10px 14px;
+        border: 1px solid #8ef0a1;
+        border-radius: 8px;
+        background: rgb(10 88 32 / 85%);
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .btn-update-profile:disabled {
+        cursor: wait;
+        opacity: 0.7;
     }
 
     .password-container {

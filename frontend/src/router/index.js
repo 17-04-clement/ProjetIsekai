@@ -13,7 +13,10 @@ import Dashboard from '@/views/HomeDashboard.vue'
 import UrlNotFound from '@/views/UrlNotFound.vue'
 import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
 import UserList from '@/views/UserList.vue'
+import UserDetails from '@/views/UserDetails.vue'
 import DungeonList from '@/views/DungeonList.vue'
+import DungeonDetailsAdmin from '@/views/DungeonDetailsAdmin.vue'
+import DungeonDetailsUser from '@/views/DungeonDetailsUser.vue'
 import AddDungeon from '@/views/AddDungeon.vue'
 import UpdateDungeon from '@/views/UpdateDungeon.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
@@ -94,10 +97,28 @@ const routes = [
         component: UserList
     },
     {
+        path: '/dashboard/admin/users/:id',
+        name: 'admin-user-details',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: UserDetails
+    },
+    {
         path: '/dashboard/admin/dungeons',
         name: 'admin-dungeons',
         meta: { requiresAuth: true, requiresAdmin: true },
         component: DungeonList
+    },
+    {
+        path: '/dashboard/game/dungeons/:id',
+        name: 'user-dungeon-details',
+        meta: { requiresAuth: true },
+        component: DungeonDetailsUser
+    },
+    {
+        path: '/dashboard/admin/dungeons/:id',
+        name: 'admin-dungeon-details',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: DungeonDetailsAdmin
     },
     {
         path: '/dashboard/admin/add_dungeon',

@@ -1,11 +1,62 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-export function useDungeonListFilters(dungeons) {
+const sortableFields = ['id', 'name', 'required_level', 'created_at'];
+
+export function useDungeonListFilters(dungeons, route, router) {
 
     const recherche = ref('');
     const filtreActive = ref('');
     const triPar = ref('');
     const ordreTri = ref('asc');
+
+    function readQueryValue(value) {
+        return Array.isArray(value) ? value[0] : value;
+    }
+
+    function restoreFiltersFromQuery(query) {
+
+        recherche.value = readQueryValue(query.q) || '';
+
+        filtreActive.value = ['true', 'false'].includes(readQueryValue(query.active)) ? readQueryValue(query.active) === 'true' : '';
+
+        const sortField = readQueryValue(query.sort);
+
+        triPar.value = sortableFields.includes(sortField) ? sortField : '';
+
+        ordreTri.value = readQueryValue(query.order) === 'desc' ? 'desc' : 'asc';
+    }
+
+    watch(
+        () => route.query,
+        restoreFiltersFromQuery,
+        { immediate: true }
+    );
+
+    watch(
+        [recherche, filtreActive, triPar, ordreTri],
+        () => {
+            const query = { ...route.query };
+
+            delete query.q;
+            delete query.active;
+            delete query.sort;
+            delete query.order;
+
+            if (recherche.value) query.q = recherche.value;
+
+            if (typeof filtreActive.value === 'boolean') query.active = String(filtreActive.value);
+
+            if (triPar.value) {
+                query.sort = triPar.value;
+                query.order = ordreTri.value;
+            }
+
+            if (JSON.stringify(query) !== JSON.stringify(route.query)) {
+                router.replace({ query });
+            }
+        },
+        { flush: 'post' }
+    );
 
     function toggleSort(field) {
 
@@ -98,4 +149,4 @@ export function useDungeonListFilters(dungeons) {
         resetFilters,
         sortIndicator
     };
-}
+};

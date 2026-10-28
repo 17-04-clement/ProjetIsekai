@@ -89,7 +89,7 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        background-image: url(/images/FeuilleIsekaiBackground.jpg);
+        background-image: url(/images/FeuilleIncriptionBackground2.jpg);
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;

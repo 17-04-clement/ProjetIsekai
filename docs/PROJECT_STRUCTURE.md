@@ -3,6 +3,7 @@ ProjetIsekai/
 │
 ├── backend/                                    # Dossier BACKEND
 │   │
+│   ├── uploads/images/dungeons/                # Images téléversées (stockage local, ignoré par Git)
 │   ├── src/                                    # Dossier src du backend
 │   │   │
 │   │   ├── config/                             # Dossier des fichiers JS de configuration (database, env)
@@ -16,6 +17,7 @@ ProjetIsekai/
 │   │   │   ├── gameProgressControllers.js
 │   │   │   ├── passwordControllers.js
 │   │   │   ├── profileControllers.js
+│   │   │   ├── uploadImageDungeonController.js
 │   │   │   └── userControllers.js
 │   │   │
 │   │   ├── database/                           # Dossier des migrations de la base de données
@@ -24,7 +26,8 @@ ProjetIsekai/
 │   │   │       ├── 20260927182000_create_password_reset_tokens.js
 │   │   │       ├── 20261007220000_create_user_game_progress.js
 │   │   │       ├── 20261011225500_create_dungeons.js
-│   │   │       └── 20261011230000_create_user_dungeons.js
+│   │   │       ├── 20261011230000_create_user_dungeons.js
+│   │   │       └── 20261024233000_add_image_url_to_dungeons.js
 │   │   │
 │   │   ├── middleware/                         # Dossier des middleware (.js)
 │   │   │   │
@@ -32,6 +35,7 @@ ProjetIsekai/
 │   │   │   ├── auth.js
 │   │   │   ├── errorHandler.js
 │   │   │   ├── logger.js
+│   │   │   ├── uploadDungeonImage.js
 │   │   │   └── validate.js
 │   │   │
 │   │   ├── repositories/                       # Dossier des repositories (.js)
@@ -48,6 +52,7 @@ ProjetIsekai/
 │   │   │   ├── gameProgressRoutes.js
 │   │   │   ├── passwordRoutes.js
 │   │   │   ├── profileRoutes.js
+│   │   │   ├── uploadDungeonImageRoutes.js
 │   │   │   └── userRoutes.js
 │   │   │
 │   │   ├── services/                           # Dossier des services (.js)
@@ -57,6 +62,7 @@ ProjetIsekai/
 │   │   │   ├── mailService.js
 │   │   │   ├── passwordServices.js
 │   │   │   ├── profileServices.js
+│   │   │   ├── uploadDungeonImageServices.js
 │   │   │   └── userServices.js
 │   │   │
 │   │   │
@@ -88,17 +94,19 @@ ProjetIsekai/
 │   │   ├── icones/
 │   │   │   └── faviconTerreIsekai.ico
 │   │   └── images/
+│   │       ├── AdminDashboardBackground.jpg
+│   │       ├── bois-fond-2.jpg
+│   │       ├── bois-fond.jpg
 │   │       ├── FeuilleIncriptionBackground.jpg
+│   │       ├── FeuilleIsekaiBackground.jpg
 │   │       ├── PaysageIsekai_1.jpg
 │   │       ├── PaysageIsekai_2.jpg
 │   │       ├── PaysageIsekai_3.jpg
 │   │       ├── PaysageIsekai_4.jpg
 │   │       ├── PaysageIsekai_5.jpg
-│   │       ├── FeuilleIsekaiBackground.jpg
 │   │       ├── Portail Céleste Isekai.jpg
 │   │       ├── Portail Céleste Isekai.png
-│   │       ├── bois-fond-2.jpg
-│   │       └── bois-fond.jpg
+│   │       └── UserDashboardBackground.jpg
 │   │
 │   ├── src/                                    # Dossier src du frontend
 │   │   │
@@ -120,7 +128,9 @@ ProjetIsekai/
 │   │   │
 │   │   ├── composables/                        # Dossier des logiques réutilisables utilisé dans les contenues des pages (page-contents)
 │   │   │   │
+│   │   │   ├── useAdminDungeonDetails.js
 │   │   │   ├── useAdminDungeons.js
+│   │   │   ├── useAdminUserDetails.js
 │   │   │   ├── useAllUsers.js
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCurrentUser.js
@@ -137,6 +147,7 @@ ProjetIsekai/
 │   │   │   ├── useUpdateDungeon.js
 │   │   │   ├── useUpdateProfile.js
 │   │   │   ├── useUpdateUserRole.js
+│   │   │   ├── useUserDungeonDetails.js
 │   │   │   └── useUserListFilters.js
 │   │   │
 │   │   ├── constants/                          # Dossier des données du jeu
@@ -163,6 +174,8 @@ ProjetIsekai/
 │   │   │   │   ├── DashboardAdminContent.vue
 │   │   │   │   ├── DashboardContent.vue
 │   │   │   │   ├── DungeonListContent.vue
+│   │   │   │   ├── DungeonDetailsAdminContent.vue
+│   │   │   │   ├── DungeonDetailsUserContent.vue
 │   │   │   │   ├── ForgotPasswordContent.vue
 │   │   │   │   ├── HomeContent.vue
 │   │   │   │   ├── IsekaiGameContent.vue
@@ -174,11 +187,14 @@ ProjetIsekai/
 │   │   │   │   ├── UpdatePasswordContent.vue
 │   │   │   │   ├── UpdateProfileContent.vue
 │   │   │   │   ├── UrlNotFoundContent.vue
+│   │   │   │   ├── UserDetailsContent.vue
 │   │   │   │   └── UserListContent.vue
 │   │   │   │ 
 │   │   │   ├── About.vue
 │   │   │   ├── AddDungeon.vue
 │   │   │   ├── DungeonList.vue
+│   │   │   ├── DungeonDetailsAdmin.vue
+│   │   │   ├── DungeonDetailsUser.vue
 │   │   │   ├── ForgotPassword.vue
 │   │   │   ├── Home.vue
 │   │   │   ├── HomeDashboard.vue
@@ -192,6 +208,7 @@ ProjetIsekai/
 │   │   │   ├── UpdatePassword.vue
 │   │   │   ├── UpdateProfile.vue
 │   │   │   ├── UrlNotFound.vue
+│   │   │   ├── UserDetails.vue
 │   │   │   └── UserList.vue
 │   │   │
 │   │   ├── App.vue                             # Fichier VueJS racine (l'app du frontend)
@@ -209,7 +226,8 @@ ProjetIsekai/
 │   │
 │   ├── screenshots/
 │   │   ├── dashboard-user-admin.png
-│   │   ├── dashboard.png
+│   │   ├── dashboard-user.png
+│   │   ├── dashboard-detail-game.png
 │   │   ├── game-intro.png
 │   │   ├── home.png
 │   │   └── login.png

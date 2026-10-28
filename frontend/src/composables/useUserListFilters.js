@@ -1,4 +1,6 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+const sortableFields = ['lastname', 'firstname', 'email', 'created_at'];
 
 function normalizeGender(value) {
     return String(value ?? '')
@@ -9,13 +11,62 @@ function normalizeGender(value) {
         .replace(/[\s_-]/g, '');
 }
 
-export function useUserListFilters(users) {
+export function useUserListFilters(users, route, router) {
 
     const recherche = ref('');
     const filtreGenre = ref('');
     const filtreRole = ref('');
     const triPar = ref('');
     const ordreTri = ref('asc');
+
+    function readQueryValue(value) {
+        return Array.isArray(value) ? value[0] : value;
+    }
+
+    function restoreFiltersFromQuery(query) {
+        recherche.value = readQueryValue(query.q) || '';
+        const gender = readQueryValue(query.gender);
+        filtreGenre.value = ['masculin', 'feminin', 'nonbinaire'].includes(gender) ? gender : '';
+
+        const role = readQueryValue(query.role);
+        filtreRole.value = ['user', 'admin'].includes(role) ? role : '';
+
+        const sortField = readQueryValue(query.sort);
+        triPar.value = sortableFields.includes(sortField) ? sortField : '';
+        ordreTri.value = readQueryValue(query.order) === 'desc' ? 'desc' : 'asc';
+    }
+
+    watch(
+        () => route.query,
+        restoreFiltersFromQuery,
+        { immediate: true }
+    );
+
+    watch(
+        [recherche, filtreGenre, filtreRole, triPar, ordreTri],
+        () => {
+            const query = { ...route.query };
+
+            delete query.q;
+            delete query.gender;
+            delete query.role;
+            delete query.sort;
+            delete query.order;
+
+            if (recherche.value) query.q = recherche.value;
+            if (filtreGenre.value) query.gender = filtreGenre.value;
+            if (filtreRole.value) query.role = filtreRole.value;
+            if (triPar.value) {
+                query.sort = triPar.value;
+                query.order = ordreTri.value;
+            }
+
+            if (JSON.stringify(query) !== JSON.stringify(route.query)) {
+                router.replace({ query });
+            }
+        },
+        { flush: 'post' }
+    );
 
     function toggleSort(field) {
         

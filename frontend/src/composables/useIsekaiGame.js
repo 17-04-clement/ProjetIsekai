@@ -22,8 +22,13 @@ export function useIsekaiGame() {
     const dungeonCatalog = ref([]);
     const dungeonsLoading = ref(true);
     const dungeonsError = ref(null);
+    const dungeonsRefreshError = ref(null);
 
     const timers = [];
+    const dungeonRefreshInterval = 30000;
+    let dungeonRefreshTimer = null;
+    let dungeonRequestInProgress = false;
+    let dungeonsLoaded = false;
 
     const level = computed(() => Number(progress.value?.level) || 1);
     const gold = computed(() => Number(progress.value?.gold) || 0);
@@ -37,8 +42,19 @@ export function useIsekaiGame() {
     })));
     
     async function loadDungeons() {
-        dungeonsLoading.value = true;
-        dungeonsError.value = null;
+        if (dungeonRequestInProgress) {
+            return;
+        }
+
+        dungeonRequestInProgress = true;
+        const isInitialLoad = !dungeonsLoaded;
+
+        if (isInitialLoad) {
+            dungeonsLoading.value = true;
+            dungeonsError.value = null;
+        } else {
+            dungeonsRefreshError.value = null;
+        }
 
         try {
             const dungeonsResponse = await api.get('/dungeons');
@@ -48,12 +64,28 @@ export function useIsekaiGame() {
             }
 
             dungeonCatalog.value = dungeonsResponse.data.data;
+            dungeonsLoaded = true;
+            dungeonsRefreshError.value = null;
 
-        } catch (error) {
-            dungeonsError.value = error;
+        } catch (requestError) {
+            if (isInitialLoad) {
+                dungeonsError.value = requestError;
+            } else {
+                dungeonsRefreshError.value = requestError;
+            }
 
         } finally {
-            dungeonsLoading.value = false;
+            dungeonRequestInProgress = false;
+
+            if (isInitialLoad) {
+                dungeonsLoading.value = false;
+            }
+        }
+    }
+
+    function refreshDungeonsWhenVisible() {
+        if (document.visibilityState === 'visible') {
+            loadDungeons();
         }
     }
 
@@ -141,10 +173,24 @@ export function useIsekaiGame() {
     onMounted(loadGameProgress);
     onMounted(() => {
         loadDungeons();
+
+        dungeonRefreshTimer = window.setInterval(loadDungeons, dungeonRefreshInterval);
+
+        document.addEventListener('visibilitychange', refreshDungeonsWhenVisible);
+
+        window.addEventListener('focus', refreshDungeonsWhenVisible);
     });
 
     onUnmounted(() => {
         timers.forEach(clearTimeout);
+
+        if (dungeonRefreshTimer !== null) {
+            window.clearInterval(dungeonRefreshTimer);
+        }
+
+        document.removeEventListener('visibilitychange', refreshDungeonsWhenVisible);
+
+        window.removeEventListener('focus', refreshDungeonsWhenVisible);
     });
 
     return {
@@ -166,6 +212,7 @@ export function useIsekaiGame() {
         dungeons,
         dungeonsLoading,
         dungeonsError,
+        dungeonsRefreshError,
         beginIntroduction,
         skipIntroduction,
         enterGameHub,

@@ -13,33 +13,37 @@
     <!-- Contenu principal de la page d'accueil de l'administration isekai -->
     <main>
 
-        <div v-if="loading">Chargement...</div>
+        <div class="dashboard-admin-content-container">
 
-        <section v-else class="dashboard-admin-container">
+            <div v-if="loading">Chargement...</div>
 
-            <h3 class="dashboard-admin-title">Bienvenue sur le tableau de bord administrateur Isekai ! {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
+            <section v-else class="dashboard-admin-container">
 
-            <div class="text-intro-container">
+                <h3 class="dashboard-admin-title">Bienvenue sur le tableau de bord administrateur Isekai ! {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
 
-                <p class="text-intro">Vous êtes maintenant dans votre espace personnel d'administrateur de l'isekai.</p>
+                <div class="text-intro-container">
 
-                <p class="text-intro">Ici vous pouvez gérer les aventuriers, surveiller leurs activités et accéder aux fonctionnalités d'administration.</p>
-                
-            </div>
+                    <p class="text-intro">Vous êtes maintenant dans votre espace personnel d'administrateur de l'isekai.</p>
 
-            <div class="button-actions-container">
+                    <p class="text-intro">Ici vous pouvez gérer les aventuriers, surveiller leurs activités et gérer les donjons de l'isekai !!!</p>
 
-                <div class="button-router-container">
-                    
-                    <router-link class="button-go-users-list" to="users">Voir et gérer les aventuriers</router-link>
-
-                    <router-link class="button-go-dungeons-list" to="dungeons">Voir et gérer les donjons</router-link>
-   
                 </div>
-                
-            </div>
 
-        </section>
+                <div class="button-actions-container">
+
+                    <div class="button-router-container">
+
+                        <router-link class="button-go-users-list" to="users">Voir et gérer les aventuriers</router-link>
+
+                        <router-link class="button-go-dungeons-list" to="dungeons">Voir et gérer les donjons</router-link>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
 
     </main>
 
@@ -47,19 +51,27 @@
 
 <style scoped>
 
-    .dashboard-admin-container {
-        width: 80%;
-        margin: 10px;
-        padding: 10px;
+    .dashboard-admin-content-container {
+        width: 100%;
+        border: 5px solid #616468;
+        border-radius: 20px;
+        background: url(/images/AdminDashboardBackground.jpg) no-repeat center center;
+        background-size: cover;
         flex: 1;
         display: flex;
         flex-direction: column;
-        align-items: stretch;
-        background: url(/images/bois-fond.jpg) no-repeat center center;
-        background-size: cover;
-        border: 10px solid #616468;
-        border-radius: 20px;
-        gap: 20px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dashboard-admin-container {
+        min-height: 450px;
+        margin: 10px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
     }
 
     .dashboard-admin-title {
@@ -70,6 +82,7 @@
     }
 
     .text-intro-container {
+        width: 80%;
         margin: 10px;
         font-size: medium;
         text-align: center;
@@ -83,32 +96,29 @@
     }
 
     .button-actions-container {
-        width: auto;
-        margin: 10px;
-        padding: 10px;
         flex: 1;
+        width: 100%;
+        margin: 10px;
         display: flex;
         flex-direction: column;
-        background: linear-gradient(to bottom, #4978c3, #19379b);
-        border: 1px solid black;
-        border-radius: 10px;
-        gap: 10px;
+        justify-content: center;
+        flex-wrap: nowrap;
         align-items: center;
     }
 
     .button-router-container {
-        width: 80%;
-        margin: 15px;
-        padding: 15px;
         flex: 1;
+        width: 100%;
+        margin: 10px;
+        padding: 10px;
         display: flex;
         flex-direction: column;
+        border: 1px solid aliceblue;
         border-radius: 10px;
-        gap: 10px;
         background: rgb(0 0 0 / 80%);
         box-shadow: 0 12px 50px rgb(0 0 0 / 35%);
         align-items: center;
-        justify-content: space-evenly;
+        justify-content: space-around;
     }
 
     .button-go-users-list {
@@ -116,7 +126,7 @@
         background: linear-gradient(90deg, #006eff, #007e11);
         color: white;
         padding: 15px;
-        border: none;
+        border: 1px solid aliceblue;
         border-radius: 5px;
         cursor: pointer;
         text-decoration: none;
@@ -135,7 +145,7 @@
         background: linear-gradient(90deg, #9a4500, #c41d00);
         color: white;
         padding: 15px;
-        border: none;
+        border: 1px solid aliceblue;
         border-radius: 5px;
         cursor: pointer;
         text-decoration: none;
@@ -159,9 +169,11 @@
 
         .dashboard-admin-title {
             font-size: 16px;
+            padding: 6px;
         }
 
         .text-intro-container {
+            width: 100%;
             margin: 5px;
         }
 
@@ -169,9 +181,14 @@
             font-size: small;
         }
 
+        .button-actions-container {
+            flex: 0;
+        }
+
         .button-router-container {
             margin: 5px;
             padding: 5px;
+            flex: 0;
         }
         
         .button-go-users-list {

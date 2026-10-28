@@ -1,15 +1,27 @@
 <script setup>
 
+    import { ref } from 'vue';
     import { useCreateDungeon } from '@/composables/useCreateDungeon.js';
+    import BaseModal from '@/components/BaseModal.vue';
+
+    const isSuccessModalVisible = ref(false);
 
     const {
         form,
         error,
         success,
         isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
         createDungeon,
         clearMessages
     } = useCreateDungeon();
+
+    async function submitDungeon() {
+        isSuccessModalVisible.value = false;
+        const created = await createDungeon();
+        isSuccessModalVisible.value = created;
+    }
 
 </script>
 
@@ -20,8 +32,20 @@
 
         <section class="section-formulaire">
 
+            <BaseModal
+                :visible="isSuccessModalVisible"
+                title="Donjon ajouté"
+                close-label="Fermer la confirmation"
+                @close="isSuccessModalVisible = false"
+            >
+                <p class="success-modal-message" role="status" aria-live="polite">{{ success }}</p>
+                <button class="success-modal-button" type="button" @click="isSuccessModalVisible = false">
+                    Fermer
+                </button>
+            </BaseModal>
+
             <!-- Formulaire d'ajout d'un donjon -->
-            <form @submit.prevent="createDungeon" class="form-add-dungeon">
+            <form @submit.prevent="submitDungeon" class="form-add-dungeon">
 
                 <div class="form-add-dungeon-container">
 
@@ -52,6 +76,27 @@
                             <textarea v-model="form.description" class="input-form" @input="clearMessages" id="dungeon_description" name="dungeon_description" rows="4" maxlength="2000" placeholder="Ex. : Un étrange donjon de glace avec une température très glaciale..." required></textarea>
                         </div>
 
+                        <div class="image">
+                            <label class="required" for="dungeon_image">Image du donjon :</label>
+                            <input
+                                class="input-form"
+                                type="file"
+                                ref="imageInput"
+                                id="dungeon_image"
+                                name="image"
+                                accept="image/jpeg,image/png,image/webp"
+                                @change="setImageFile"
+                                required
+                            >
+                            <img
+                                v-if="imagePreviewUrl"
+                                class="dungeon-image-preview"
+                                :src="imagePreviewUrl"
+                                alt="Aperçu de l’image sélectionnée pour le donjon"
+                            >
+                            <small>Formats acceptés : JPEG, PNG ou WebP. Taille maximale : 5 Mo.</small>
+                        </div>
+
                         <div class="is-active">
                             <label class="required" for="dungeon_is_active">Accessibilité :</label>
                             <select v-model="form.isActive" class="input-select" @change="clearMessages" id="dungeon_is_active" name="dungeon_is_active" required>
@@ -61,9 +106,7 @@
                         </div>
 
                     </div>
-
                     <p v-if="error" class="error-dungeon-message" role="alert">{{ error }}</p>
-                    <p v-if="success" class="success-dungeon-message" role="status" aria-live="polite">{{ success }}</p>
 
                     <!-- Soumission -->
                     <div class="button-soumission">
@@ -97,7 +140,7 @@
     }
 
     .form-add-dungeon {
-        height: 70vh;
+        height: 75vh;
         max-width: 600px;
         width: 100%;
         display: flex;
@@ -134,7 +177,6 @@
     label {
         color: aliceblue;
         font-weight: bold;
-        margin-top: 15px;
     }
 
     label.required::before {
@@ -200,15 +242,15 @@
         font-weight: 600;
     }
 
-    .success-dungeon-message {
-        margin: 0;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: rgb(0 0 0 / 59%);
-        border: 1px solid #2b8a3e;
-        color: #b7f7c1;
-        font-size: 0.9rem;
+    .success-modal-message {
+        color: green;
+        margin: 0 0 16px;
+        font-size: 1rem;
         font-weight: 600;
+    }
+
+    .success-modal-button {
+        background: linear-gradient(90deg, #3498db, #8e44ad);
     }
 
     .submit-add-dungeon-button:disabled {
@@ -216,12 +258,55 @@
         opacity: 0.7;
     }
 
+    .image {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .image label {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .image img.dungeon-image-preview {
+        grid-row: 2;
+        grid-column: 1;
+        max-width: 150px;
+    }
+
+    .image input#dungeon_image {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .image small {
+        color: aliceblue;
+        grid-row: 3;
+        grid-column: 1 / -1;
+    }
+
     @media (max-width: 640px) {
 
         .add-dungeon-container {
             width: 100%;
         }
-        
+
+        .image {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .image img.dungeon-image-preview {
+            max-width: 150px;
+        }
+
+        .image input#dungeon_image {
+            width: 100%;
+        }
+
     }
 
 </style>

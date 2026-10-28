@@ -1,6 +1,10 @@
 <script setup>
 
+    import { useRouter } from 'vue-router';
+
     import { useIsekaiGame } from '@/composables/useIsekaiGame.js';
+
+    const router = useRouter();
 
     const {
         user,
@@ -20,10 +24,23 @@
         dungeons,
         dungeonsLoading,
         dungeonsError,
+        dungeonsRefreshError,
         skipIntroduction,
         enterGameHub,
-        retryProfileLoad
+        retryProfileLoad,
+        loadDungeons
     } = useIsekaiGame();
+
+    function openDungeonDetails(event, dungeonId) {
+        if (event.target.closest('a, button')) {
+            return;
+        }
+
+        router.push({
+            name: 'user-dungeon-details',
+            params: { id: dungeonId },
+        });
+    }
 
 </script>
 
@@ -88,9 +105,14 @@
 
                         <h2>Donjons disponibles</h2>
 
+                        <p v-if="dungeonsRefreshError" class="dungeon-refresh-error" role="status">
+                            La liste des donjons n’a pas pu être actualisée.
+                            <button type="button" @click="loadDungeons">Réessayer</button>
+                        </p>
+
                         <div class="dungeon-list">
                             
-                            <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked }">
+                            <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked }" @click="dungeon.unlocked && openDungeonDetails($event, dungeon.id)">
                                 
                                 <h3>{{ dungeon.name }}</h3>
                                 
@@ -317,7 +339,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 12px;
-        text-align: left;
+        text-align: center;
     }
 
     .dungeon-card h3 {
@@ -337,6 +359,14 @@
     .dungeon-status {
         color: #a8e6a1;
         font-weight: bold;
+    }
+
+    .dungeon-refresh-error {
+        color: #ffd28a;
+    }
+
+    .dungeon-refresh-error button {
+        margin-left: 8px;
     }
 
     .locked .dungeon-status {

@@ -82,11 +82,20 @@ Toutes ces routes nécessitent un JWT valide. Les routes d'administration néces
 | `GET`    | `/dungeons/:id`       | Connecté       | Récupérer un donjon actif par son identifiant                                |
 | `GET`    | `/dungeons/admin`     | Administrateur | Récupérer tous les donjons, actifs ou non                                    |
 | `GET`    | `/dungeons/admin/:id` | Administrateur | Récupérer un donjon par son identifiant, y compris s'il est désactivé        |
-| `POST`   | `/dungeons`           | Administrateur | Créer un donjon                                                              |
-| `PATCH`  | `/dungeons/:id`       | Administrateur | Modifier les champs fournis d'un donjon                                      |
+| `POST`   | `/dungeons`           | Administrateur | Créer un donjon avec une image dans une requête `multipart/form-data`        |
+| `PATCH`  | `/dungeons/:id`       | Administrateur | Modifier les champs du donjon et éventuellement remplacer son image         |
 | `DELETE` | `/dungeons/:id`       | Administrateur | Supprimer définitivement un donjon et les historiques qui lui sont associés  |
 
-Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `description` et `is_active`.
+Les réponses des routes de donjons incluent le champ `image_url`. Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). La création attend les champs `id`, `name`, `required_level`, `description`, `is_active` et le fichier obligatoire `image` (JPEG, PNG ou WebP, 5 Mo maximum), envoyés en `multipart/form-data`. L'image est enregistrée par le backend et son URL est associée au donjon créé. Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `description`, `image_url` et `is_active`; pour remplacer l'image, envoyer le fichier `image` dans une requête `multipart/form-data`. Si aucun fichier n'est envoyé, l'image actuelle est conservée. Si le fichier sélectionné est strictement identique octet par octet à l'image actuelle, le fichier existant est conservé. Lorsqu'une image gérée localement est remplacée avec succès, l'ancien fichier est supprimé du serveur. La suppression définitive d'un donjon supprime aussi son image si elle est stockée localement par l'application; les images externes ne sont pas supprimées.
+
+### 🖼️ Images des donjons
+
+| Méthode | Route                        | Accès          | Description                                                        |
+|---------|------------------------------|----------------|--------------------------------------------------------------------|
+| `POST`  | `/api/v1/upload`             | Administrateur | Téléverser séparément une image de donjon et obtenir son URL       |
+| `GET`   | `/images/dungeons/:filename` | Public         | Consulter une image de donjon enregistrée par le backend          |
+
+La création et la modification d'un donjon utilisent directement le champ fichier `image` sur leurs routes respectives. La route `POST /api/v1/upload` reste disponible pour un téléversement indépendant : elle attend un champ `image` en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum), vérifie la signature du fichier, puis renvoie l'URL dans `data`. Cet appel indépendant n'associe pas automatiquement l'image à un donjon. Les fichiers sont stockés dans `backend/uploads/images/dungeons/`; le serveur les expose publiquement sous `/images/dungeons/`. En production, ce dossier doit être conservé sur un stockage persistant pour éviter la perte des images après un redémarrage ou un redéploiement.
 
 ## Routes frontend
 
@@ -107,7 +116,9 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard/profile/update_password` | Connecté       | Modification du mot de passe                   |
 | `/dashboard/admin/home`              | Administrateur | Tableau de bord d'administration               |
 | `/dashboard/admin/users`             | Administrateur | Gestion des utilisateurs                       |
+| `/dashboard/admin/users/:id`          | Administrateur | Détail d'un utilisateur                        |
 | `/dashboard/admin/dungeons`          | Administrateur | Gestion des donjons                            |
+| `/dashboard/admin/dungeons/:id`      | Administrateur | Détail d'un donjon                             |
 | `/dashboard/admin/add_dungeon`       | Administrateur | Création d'un donjon                           |
 | `/dashboard/admin/update/:id`        | Administrateur | Modification d'un donjon                       |
 | `/:pathMatch(.*)*` (autres URL)      | Public         | Page introuvable                               |
@@ -165,11 +176,11 @@ Créée par la migration `20261007220000_create_user_game_progress.js`, cette ta
 | `inventory`  | Inventaire JSON, nullable                                                                                 |
 | `intro_seen` | Introduction vue (booléen obligatoire, valeur par défaut `false`)                                         |
 
-La migration crée une progression initiale pour les comptes déjà présents. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction.
+La migration crée une progression initiale pour les comptes déjà présents. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress` pour afficher le niveau, l'expérience et l'or au verso de la carte de guilde.
 
 ### 🏰 `dungeons`
 
-Créée par la migration `20261011225500_create_dungeons.js`, cette table contient les donjons disponibles dans le jeu et initialise quelques donjons prédéfinis.
+Créée par la migration `20261011225500_create_dungeons.js`, puis complétée par `20261024233000_add_image_url_to_dungeons.js`, cette table contient les donjons disponibles dans le jeu et initialise quelques donjons prédéfinis.
 
 | Colonne          | Définition                                                       |
 |------------------|------------------------------------------------------------------|
@@ -177,6 +188,7 @@ Créée par la migration `20261011225500_create_dungeons.js`, cette table contie
 | `name`           | Nom affiché du donjon, obligatoire                               |
 | `required_level` | Niveau requis, entier non signé et obligatoire                   |
 | `description`    | Description du donjon, obligatoire                               |
+| `image_url`      | URL de l'image du donjon, nullable                                |
 | `is_active`      | Disponibilité du donjon, booléen obligatoire, `true` par défaut  |
 | `created_at`     | Date de création, initialisée à l'heure courante                 |
 | `updated_at`     | Date de dernière modification, actualisée lors d'un changement   |

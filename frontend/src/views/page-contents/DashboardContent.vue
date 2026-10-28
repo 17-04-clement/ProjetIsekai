@@ -14,73 +14,89 @@
 
     <main>
 
-        <div v-if="loading">Chargement...</div>
+        <div class="dashboard-content-container">
 
-        <section class="dashboard-container" v-else-if="user?.role === 'admin'">
+            <div v-if="loading">Chargement...</div>
 
-            <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai ! Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
+            <section class="dashboard-container" v-else-if="user?.role === 'admin'">
 
-            <div class="dashboard-text-intro">
+                <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai ! Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
 
-                <p class="text-intro">Vous êtes maintenant dans votre espace personnel et administrateur de l'isekai.</p>
+                <div class="dashboard-text-intro">
 
-                <p class="text-intro">Vous pouvez consulter votre profil, mettre à jour vos informations, gérer l'administration ou vous déconnecter.</p>
-                
-            </div>
-            
+                    <p class="text-intro">Vous êtes maintenant dans votre espace personnel et administrateur de l'isekai.</p>
 
-            <div class="btn-container-actions">
-
-                <div class="btn-router-container">
-
-                    <router-link class="button-go-profile" :to="{ path: '/dashboard/profile' }">Accéder à mon profil aventurier</router-link>
-
-                    <router-link class="button-go-admin" :to="{ path: '/dashboard/admin/home' }">Accéder à l'administration de l'isekai</router-link>
-                
-                </div>
-
-                <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">✨ Rejoindre votre aventure isekai !!! ✨</router-link>
-                
-                <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
-
-            </div>
-
-        </section>
-
-        <section class="dashboard-container" v-else-if="user?.role === 'user'">
-
-            <div class="dashboard-text-intro">
-
-                <p class="text-intro">Bonjour Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</p>
-
-                <p class="text-intro">Vous êtes maintenant dans votre espace personnel de l'isekai.</p>
-
-                <p class="text-intro">Vous pouvez consulter votre profil, mettre à jour vos informations ou vous déconnecter.</p>
-                
-            </div>
-            
-
-            <div class="btn-container-actions">
-
-                <div class="btn-router-container">
-
-                    <router-link class="button-go-profile" :to="{ path: '/dashboard/profile' }">Accéder à mon profil aventurier</router-link>
+                    <p class="text-intro">Vous pouvez consulter votre profil, mettre à jour vos informations, gérer l'administration ou vous déconnecter.</p>
 
                 </div>
 
-                <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">Plonger dans la mini aventure de l'isekai</router-link>
-                
-                <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
 
-            </div>
-            
-        </section>
+                <div class="btn-container-actions">
+
+                    <div class="btn-router-container">
+
+                        <router-link class="button-go-profile" :to="{ path: '/dashboard/profile' }">Accéder à mon profil aventurier</router-link>
+
+                        <router-link class="button-go-admin" :to="{ path: '/dashboard/admin/home' }">Accéder à l'administration de l'isekai</router-link>
+
+                    </div>
+
+                    <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">✨ Rejoindre votre aventure isekai !!! ✨</router-link>
+
+                    <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
+
+                </div>
+
+            </section>
+
+            <section class="dashboard-container" v-else-if="user?.role === 'user'">
+
+                <h3 class="dashboard-title">Bienvenue sur le tableau de bord Isekai ! Aventurier {{ formatKey(user.lastname) }} {{ formatKey(user.firstname) }}</h3>
+
+                <div class="dashboard-text-intro">
+
+                    <p class="text-intro">Vous êtes maintenant dans votre espace personnel de l'isekai.</p>
+
+                    <p class="text-intro">Vous pouvez consulter votre profil, mettre à jour vos informations ou vous déconnecter.</p>
+
+                </div>
+
+                <div class="btn-container-actions">
+
+                    <div class="btn-router-container">
+
+                        <router-link class="button-go-profile" :to="{ path: '/dashboard/profile' }">Accéder à mon profil aventurier</router-link>
+
+                    </div>
+
+                    <router-link class="button-go-game" :to="{ path: '/dashboard/game' }">✨ Rejoindre votre aventure isekai !!! ✨</router-link>
+
+                    <button class="btn-deconnexion" @click="logout" >🚪 Déconnexion</button>
+
+                </div>
+
+            </section>
+
+        </div>
 
     </main>
 
 </template>
 
 <style scoped>
+
+    .dashboard-content-container {
+        width: 100%;
+        border: 5px solid #616468;
+        border-radius: 20px;
+        background: url(/images/UserDashboardBackground.jpg) no-repeat center center;
+        background-size: cover;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
 
     .dashboard-text-intro {
         margin: 20px;
@@ -96,7 +112,7 @@
 
     .dashboard-title {
         color: #ffd484;
-        margin: 20px 10px 0px 10px;
+        margin: 30px 10px 0px 10px;
         font-size: 20px;
     }
 
@@ -104,14 +120,9 @@
         width: 80%;
         margin: 10px;
         padding: 10px;
-        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        background: url(/images/bois-fond.jpg) no-repeat center center;
-        background-size: cover;
-        border: 10px solid #616468;
-        border-radius: 20px;
     }
 
     .button-go-profile {
@@ -119,7 +130,7 @@
         font-size: 15px;
         background: linear-gradient(90deg, #2de045, #0a72e9);
         color: white;
-        border: none;
+        border: 1px solid aliceblue;
         border-radius: 5px;
         cursor: pointer;
         text-decoration: none;
@@ -137,7 +148,7 @@
         font-size: 15px;
         background: linear-gradient(90deg, #f85509, #ee1818);
         color: white;
-        border: none;
+        border: 1px solid aliceblue;
         border-radius: 5px;
         cursor: pointer;
         text-decoration: none;
@@ -186,7 +197,7 @@
         margin: 15px 10px 30px 10px;
         background: linear-gradient(90deg, #f73434, #7b3af5);
         color: white;
-        border: none;
+        border: 1px solid aliceblue;
         padding: 10px 20px;
         border-radius: 8px;
         cursor: pointer;
@@ -205,13 +216,14 @@
         width: 100%;
         display: flex;
         align-items: center;
-        justify-content: space-around;
+        justify-content: space-evenly;
     }
 
     @media (max-width: 640px) {
 
         .dashboard-title {
-            font-size: 16px;
+            font-size: 14px;
+            padding: 20px;
         }
         
         .dashboard-container {
