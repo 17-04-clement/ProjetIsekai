@@ -67,7 +67,7 @@ Toutes ces routes nécessitent un JWT valide. La progression est propre à l'uti
 
 | Méthode | Route                       | Description                                                                             |
 |---------|-----------------------------|-----------------------------------------------------------------------------------------|
-| `GET`   | `/game-progress`            | Récupérer sa progression (niveau, expérience, or, inventaire et état de l'introduction) |
+| `GET`   | `/game-progress`            | Récupérer sa progression (niveau, expérience, or, statistiques, inventaire et état de l'introduction) |
 | `PATCH` | `/game-progress/intro-seen` | Enregistrer que l'introduction de l'aventure a été vue                                  |
 
 Ces routes renvoient les données de progression de l'utilisateur, la seconde après mise à jour.
@@ -173,20 +173,28 @@ Créée par la migration `20261007220000_create_user_game_progress.js`, cette ta
 | `level`      | Niveau (entier non signé, obligatoire, valeur par défaut `1`)                                             |
 | `experience` | Expérience (entier non signé, obligatoire, valeur par défaut `0`)                                         |
 | `gold`       | Or (entier non signé, obligatoire, valeur par défaut `0`)                                                 |
-| `inventory`  | Inventaire JSON, nullable                                                                                 |
+| `max_health` | Points de vie maximum permanents (entier non signé, définis selon la classe)                             |
+| `attack`     | Attaque (entier non signé, valeur par défaut `10`)                                                         |
+| `defense`    | Défense (entier non signé, valeur par défaut `5`)                                                          |
 | `intro_seen` | Introduction vue (booléen obligatoire, valeur par défaut `false`)                                         |
 
-La migration crée une progression initiale pour les comptes déjà présents. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress` pour afficher le niveau, l'expérience et l'or au verso de la carte de guilde.
+La migration `20261007220000_create_user_game_progress.js` crée une progression initiale pour les comptes déjà présents ; les migrations `20261031233500_add_combat_stats_to_user_game_progress.js` et `20261031234000_create_user_inventory.js` ajoutent les statistiques de combat et remplacent l'ancien inventaire JSON par une relation dédiée. `max_health` représente les PV permanents du personnage : sa valeur initiale dépend de sa classe et peut ensuite augmenter avec des objets. Les valeurs de départ actuelles (Guerrier 120, Tank 140, Archer 90, Mage 80, Voleur 90, Invocateur 85, Soigneur 100, Nain 130, Fermier 110) sont des bases de jeu modifiables. Changer de classe ajuste les PV de base en conservant les bonus permanents déjà obtenus. Les PV actuels d'un combat de donjon seront temporaires et ne sont pas stockés dans cette progression. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress`.
+
+### 🎒 `user_inventory`
+
+Cette table relie les comptes aux objets définis dans `loots`. Sa clé primaire (`user_id`, `loot_id`) empêche de dupliquer une ligne pour le même objet ; `quantity` indique le nombre d'objets possédés. La suppression d'un compte ou d'un objet supprime les lignes d'inventaire correspondantes.
 
 ### 🏰 `dungeons`
 
-Créée par la migration `20261011225500_create_dungeons.js`, puis complétée par `20261024233000_add_image_url_to_dungeons.js`, cette table contient les donjons disponibles dans le jeu et initialise quelques donjons prédéfinis.
+Créée par la migration `20261011225500_create_dungeons.js`, puis complétée par les migrations d'image et de récompense en or, cette table contient les donjons disponibles. Les données de départ sont dans le seed `001_dungeons.js`.
 
 | Colonne          | Définition                                                       |
 |------------------|------------------------------------------------------------------|
 | `id`             | Identifiant textuel du donjon, clé primaire                     |
 | `name`           | Nom affiché du donjon, obligatoire                               |
 | `required_level` | Niveau requis, entier non signé et obligatoire                   |
+| `gold_min`       | Récompense minimale en or, entier non signé, `0` par défaut     |
+| `gold_max`       | Récompense maximale en or, entier non signé, `0` par défaut     |
 | `description`    | Description du donjon, obligatoire                               |
 | `image_url`      | URL de l'image du donjon, nullable                                |
 | `is_active`      | Disponibilité du donjon, booléen obligatoire, `true` par défaut  |
@@ -207,9 +215,78 @@ Créée par la migration `20261011230000_create_user_dungeons.js`, cette table a
 
 La clé primaire est composée de `user_id` et `dungeon_id`. La suppression d'un utilisateur ou d'un donjon supprime en cascade les associations correspondantes.
 
+### 👾 `monsters`
+
+Créée par `20261031231000_create_monsters.js`, cette table contient les fiches permanentes des monstres. Le seed `001_monsters.js` fournit les monstres de départ.
+
+| Colonne             | Définition                                                       |
+|---------------------|------------------------------------------------------------------|
+| `id`                | Identifiant numérique auto-incrémenté, clé primaire             |
+| `slug`              | Identifiant texte stable et unique, utilisé notamment dans seeds |
+| `name`              | Nom affiché du monstre                                           |
+| `description`       | Description du monstre                                           |
+| `image_url`         | URL de l'image, nullable                                         |
+| `max_health`        | Points de vie maximum du modèle de monstre                       |
+| `attack`            | Valeur d'attaque                                                 |
+| `defense`           | Valeur de défense                                                |
+| `experience_reward` | Expérience accordée si le monstre est vaincu                     |
+| `created_at`        | Date de création, initialisée à l'heure courante                  |
+| `updated_at`        | Date de dernière modification                                     |
+
+Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche.
+
+### 🎁 `loots`
+
+Créée par `20261031231500_create_loots.js`, cette table décrit les objets réutilisables du jeu. Le seed `001_loots.js` fournit les objets de départ.
+
+| Colonne       | Définition                                           |
+|---------------|------------------------------------------------------|
+| `id`          | Identifiant numérique auto-incrémenté, clé primaire |
+| `slug`        | Identifiant texte stable et unique                   |
+| `name`        | Nom affiché de l'objet                               |
+| `description` | Description de l'objet                               |
+| `image_url`   | URL de l'image, nullable                             |
+| `created_at`  | Date de création, initialisée à l'heure courante     |
+| `updated_at`  | Date de dernière modification                        |
+
+### 🔗 `dungeon_monsters`
+
+Créée par `20261031233000_create_dungeon_monsters.js`, cette table associe les monstres aux donjons. Le seed `002_dungeon_monsters.js` utilise le slug des monstres pour retrouver leurs IDs numériques et définir leur ordre d'apparition.
+
+| Colonne      | Définition                                   |
+|--------------|----------------------------------------------|
+| `dungeon_id` | Clé étrangère vers `dungeons.id`             |
+| `monster_id` | Clé étrangère vers `monsters.id`             |
+| `position`   | Ordre d'apparition du monstre dans le donjon |
+
+La clé primaire composée de `dungeon_id` et `position` garantit une position unique par donjon. La suppression d'un donjon ou d'un monstre supprime ses associations.
+
+### 🎲 `monster_loots`
+
+Créée par `20261031232000_create_monster_loots.js`, cette table associe les monstres aux objets qu'ils peuvent laisser. Le seed `003_monster_loots.js` définit les butins de départ. Chaque association est un tirage indépendant : plusieurs objets peuvent donc tomber pour le même monstre.
+
+| Colonne        | Définition                                           |
+|----------------|------------------------------------------------------|
+| `monster_id`   | Clé étrangère vers `monsters.id`                     |
+| `loot_id`      | Clé étrangère vers `loots.id`                        |
+| `drop_chance`  | Chance de drop en pourcentage (convention de `0` à `100`), `100` par défaut |
+| `quantity_min` | Quantité minimale, `1` par défaut                    |
+| `quantity_max` | Quantité maximale, `1` par défaut                    |
+
+La clé primaire est composée de `monster_id` et `loot_id`. La suppression d'un monstre ou d'un loot supprime ses associations.
+
+### 📦 `user_inventory`
+
+Créée par `20261031234000_create_user_inventory.js`, cette table associe les comptes aux objets possédés. Sa clé primaire (`user_id`, `loot_id`) empêche plusieurs lignes pour un même objet et utilisateur ; `quantity` indique la quantité. La suppression du compte ou de l'objet supprime l'association.
+
 ### 🔗 Relations
 
 - Un compte `users` possède sa progression `user_game_progress`, identifiée par le même `user_id`.
 - Un compte peut être associé à des jetons `password_reset_tokens`.
 - Les comptes et les donjons sont associés via `user_dungeons`.
-- La suppression d'un compte supprime en cascade ses lignes de progression, ses jetons de réinitialisation et ses associations de donjons.
+- `dungeon_monsters` relie les donjons aux monstres et conserve leur ordre d'apparition.
+- `monster_loots` relie les monstres aux loots avec leurs chances et quantités de drop.
+- `user_inventory` relie les utilisateurs aux loots qu'ils possèdent.
+- La suppression d'un compte supprime en cascade ses lignes de progression, son inventaire, ses jetons de réinitialisation et ses associations de donjons.
+
+Les seeds Knex sont configurés dans `backend/knexfile.js` et se lancent avec `npm run seed` depuis `backend`, après les migrations. Ils utilisent des clés de conflit pour pouvoir être rejoués sans créer de doublons. Les routes de gestion des monstres, loots, combats et récompenses ne sont pas encore implémentées.

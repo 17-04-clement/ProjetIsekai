@@ -12,6 +12,7 @@
         profileError,
         progressLoading,
         progressError,
+        progress,
         isRevealed,
         showIntroduction,
         showGameHub,
@@ -83,6 +84,10 @@
                         <p><strong>Votre arme équipée</strong><span>{{ weaponLabel }}</span></p>
                         <p><strong>Votre niveau</strong><span>{{ level }}</span></p>
                         <p><strong>Votre or</strong><span>🪙 {{ gold }}</span></p>
+                        <p><strong>Votre experience</strong><span>{{ progress?.experience ?? '—' }}</span></p>
+                        <p><strong>Vos PV maximum</strong><span>{{ progress?.max_health ?? '—' }}</span></p>
+                        <p><strong>Votre attaque</strong><span>{{ progress?.attack ?? '—' }}</span></p>
+                        <p><strong>Votre défense</strong><span>{{ progress?.defense ?? '—' }}</span></p>
 
                     </div>
 
@@ -231,7 +236,7 @@
     }
 
     .eyebrow {
-        margin: 12px 0 24px;
+        margin: 10px 0px;
         color: #ffb700;
         font-size: 1rem;
         letter-spacing: 0.12em;
@@ -290,13 +295,13 @@
 
     .character-stats {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-        margin: 24px 0;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 8px;
+        margin: 20px 0px;
     }
 
     .character-stats p, .dungeon-card {
-        padding: 14px;
+        padding: 10px;
         border: 1px solid rgb(255 255 255 / 22%);
         border-radius: 10px;
         background: rgb(0 0 0 / 38%);

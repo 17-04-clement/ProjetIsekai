@@ -250,10 +250,11 @@ Configurez ensuite `backend/.env` comme indiqué dans la section [Configuration]
 
 ```bash
 npm run migrate
+npm run seed
 npm run start-dev
 ```
 
-`npm run migrate` crée les tables de l'application et applique les migrations en attente. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
+`npm run migrate` crée les tables de l'application et applique les migrations en attente. `npm run seed` ajoute ou met à jour les données de départ (donjons, monstres, loots et associations) ; cette commande est réexécutable. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
 
 #### 3. Frontend
 
@@ -366,6 +367,8 @@ La structure détaillée du projet est disponible dans la documentation dédiée
 - **Fermier** : Fourche enchantée, Faux magique, Houlette mystique
 
 Chaque classe possède des armes spécifiques.
+
+Les PV maximum permanents de départ dépendent également de la classe. Les données de départ des donjons, monstres, loots et associations sont gérées par des seeds Knex dans `backend/src/database/seeds/`. Les PV actuels des monstres et du joueur seront gérés par la logique des combats de donjon ; ils ne sont pas conservés dans les fiches permanentes.
 
 ---
 

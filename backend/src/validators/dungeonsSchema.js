@@ -15,6 +15,22 @@ const dungeonFields = {
             .positive("Le niveau requis doit être supérieur à zéro")
             .max(4294967295, "Le niveau requis dépasse la valeur maximale autorisée")
     ),
+    gold_min: z.preprocess(
+        (value) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+        z.number()
+            .int()
+            .min(0, "L'or minimum ne peut pas être négatif")
+            .max(4294967295, "L'or minimum dépasse la valeur maximale autorisée")
+            .default(0)
+    ),
+    gold_max: z.preprocess(
+        (value) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+        z.number()
+            .int()
+            .min(0, "L'or maximum ne peut pas être négatif")
+            .max(4294967295, "L'or maximum dépasse la valeur maximale autorisée")
+            .default(0)
+    ),
     description: z.string().trim().min(1, "La description du donjon est requise").max(2000),
     is_active: z.preprocess(
         (value) => value === "true" ? true : value === "false" ? false : value,
@@ -33,10 +49,21 @@ export const dungeonIdSchema = z.object({ id: dungeonId }).strict();
 export const createDungeonSchema = z.object({
     id: dungeonId,
     ...dungeonFields
-}).strict();
+}).strict().refine((data) => data.gold_min <= data.gold_max, {
+    message: "L'or minimum ne peut pas dépasser l'or maximum",
+    path: ["gold_min"]
+});
 
 export const updateDungeonSchema = z.object({
     ...dungeonFields
-}).partial().strict().refine((data) => Object.keys(data).length > 0, {
-    message: "Au moins un champ doit être fourni"
-});
+}).partial().strict()
+    .refine((data) => Object.keys(data).length > 0, {
+        message: "Au moins un champ doit être fourni"
+    })
+    .refine(
+        (data) => data.gold_min === undefined || data.gold_max === undefined || data.gold_min <= data.gold_max,
+        {
+            message: "L'or minimum ne peut pas dépasser l'or maximum",
+            path: ["gold_min"]
+        }
+    );

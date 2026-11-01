@@ -142,6 +142,18 @@
                             </p>
 
                             <p>
+                                <strong class="title-resume">PV maximum :</strong> {{ gameProgress?.max_health ?? '—' }}
+                            </p>
+
+                            <p>
+                                <strong class="title-resume">Attaque :</strong> {{ gameProgress?.attack ?? '—' }}
+                            </p>
+
+                            <p>
+                                <strong class="title-resume">Défense :</strong> {{ gameProgress?.defense ?? '—' }}
+                            </p>
+
+                            <p>
                                 <strong class="title-resume">Or :</strong> {{ gameProgress?.gold ?? '—' }} 🪙
                             </p>
 

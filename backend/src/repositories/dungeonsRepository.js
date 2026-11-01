@@ -1,6 +1,6 @@
 import db from "../config/db.js";
 
-const publicFields = "id, name, required_level, description, image_url, is_active, created_at, updated_at";
+const publicFields = "id, name, required_level, gold_min, gold_max, description, image_url, is_active, created_at, updated_at";
 
 const normalizeDungeon = (dungeon) => ({
     ...dungeon,
@@ -32,12 +32,12 @@ export const findDungeonById = async (dungeonId, { includeInactive = false } = {
 
 // POST /dungeons
 export const createDungeon = async (dungeonData) => {
-    const { id, name, required_level, description, image_url, is_active } = dungeonData;
+    const { id, name, required_level, gold_min, gold_max, description, image_url, is_active } = dungeonData;
 
     const [result] = await db.query(
-        `INSERT INTO dungeons (id, name, required_level, description, image_url, is_active)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [id, name, required_level, description, image_url ?? null, is_active]
+        `INSERT INTO dungeons (id, name, required_level, gold_min, gold_max, description, image_url, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, name, required_level, gold_min, gold_max, description, image_url ?? null, is_active]
     );
 
     return result;
@@ -45,7 +45,7 @@ export const createDungeon = async (dungeonData) => {
 
 // PATCH /dungeons/:id
 export const updateDungeon = async (dungeonId, dungeonData) => {
-    const allowedFields = ["name", "required_level", "description", "image_url", "is_active"];
+    const allowedFields = ["name", "required_level", "gold_min", "gold_max", "description", "image_url", "is_active"];
 
     const updates = Object.entries(dungeonData).filter(([field]) => allowedFields.includes(field));
 

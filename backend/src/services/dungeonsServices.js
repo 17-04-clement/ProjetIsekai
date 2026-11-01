@@ -60,6 +60,12 @@ export const updateDungeon = async (dungeonId, dungeonData, image) => {
         throw createHttpError(404, "Donjon introuvable");
     }
 
+    const goldMin = dungeonData.gold_min ?? dungeon.gold_min;
+    const goldMax = dungeonData.gold_max ?? dungeon.gold_max;
+    if (goldMin > goldMax) {
+        throw createHttpError(400, "L'or minimum ne peut pas dépasser l'or maximum");
+    }
+
     let savedImage;
     const updates = { ...dungeonData };
     let imageUnchanged = false;

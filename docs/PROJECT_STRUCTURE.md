@@ -20,14 +20,27 @@ ProjetIsekai/
 │   │   │   ├── uploadImageDungeonController.js
 │   │   │   └── userControllers.js
 │   │   │
-│   │   ├── database/                           # Dossier des migrations de la base de données
-│   │   │   └── migrations/
-│   │   │       ├── 20260906110000_create_users.js
-│   │   │       ├── 20260927182000_create_password_reset_tokens.js
-│   │   │       ├── 20261007220000_create_user_game_progress.js
-│   │   │       ├── 20261011225500_create_dungeons.js
-│   │   │       ├── 20261011230000_create_user_dungeons.js
-│   │   │       └── 20261024233000_add_image_url_to_dungeons.js
+│   │   ├── database/                           # Migrations et seeds Knex
+│   │   │   ├── migrations/
+│   │   │   │   ├── 20260906110000_create_users.js
+│   │   │   │   ├── 20260927182000_create_password_reset_tokens.js
+│   │   │   │   ├── 20261007220000_create_user_game_progress.js
+│   │   │   │   ├── 20261011225500_create_dungeons.js
+│   │   │   │   ├── 20261011230000_create_user_dungeons.js
+│   │   │   │   ├── 20261024233000_add_image_url_to_dungeons.js
+│   │   │   │   ├── 20261031230000_add_gold_range_to_dungeons.js
+│   │   │   │   ├── 20261031231000_create_monsters.js
+│   │   │   │   ├── 20261031231500_create_loots.js
+│   │   │   │   ├── 20261031232000_create_monster_loots.js
+│   │   │   │   ├── 20261031233000_create_dungeon_monsters.js
+│   │   │   │   ├── 20261031233500_add_combat_stats_to_user_game_progress.js
+│   │   │   │   └── 20261031234000_create_user_inventory.js
+│   │   │   └── seeds/
+│   │   │       ├── 001_dungeons.js
+│   │   │       ├── 001_loots.js
+│   │   │       ├── 001_monsters.js
+│   │   │       ├── 002_dungeon_monsters.js
+│   │   │       └── 003_monster_loots.js
 │   │   │
 │   │   ├── middleware/                         # Dossier des middleware (.js)
 │   │   │   │
@@ -69,6 +82,7 @@ ProjetIsekai/
 │   │   ├── utils/                              # Dossier des fichiers JS utilitaires
 │   │   │   │
 │   │   │   ├── apiResponse.js
+│   │   │   ├── characterStats.js               # Valeurs de base des stats selon la classe
 │   │   │   └── errors.js
 │   │   │
 │   │   ├── validators/                         # Dossier des fichiers JS des Schème (avec ZOD (pour la vérification des données))
@@ -81,7 +95,7 @@ ProjetIsekai/
 │   │   └── app.js                              # Fichier racine JS (l'app du backend)
 │   │
 │   ├── .env.example                            # Modèle des variables d'environnement backend
-│   ├── knexfile.js                             # Configuration Knex pour les migrations
+│   ├── knexfile.js                             # Configuration Knex pour migrations et seeds
 │   ├── package-lock.json                       # Fichier de package(lock) (NodeJS/npm)
 │   ├── package.json                            # Fichier de package (NodeJS/npm)
 │   └── server.js                               # Fichier JS du point d'entrée du serveur backend

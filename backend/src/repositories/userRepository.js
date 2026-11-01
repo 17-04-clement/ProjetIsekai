@@ -43,7 +43,7 @@ export const create = async (userData) => {
             [userData.lastname, userData.firstname, userData.email, userData.password, userData.age, userData.story, userData.gender, userData.weapon, userData.class_user]
         );
 
-        await gameProgressRepository.createForUser(result.insertId, connection);
+        await gameProgressRepository.createForUser(result.insertId, userData.class_user, connection);
 
         await connection.commit();
         return result.insertId;

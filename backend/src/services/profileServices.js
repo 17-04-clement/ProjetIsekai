@@ -35,7 +35,11 @@ export const updateProfile = async (UserId, UserData) => {
         }
     }
 
-    await profileRepository.updateById(UserId, updates);
+    if (updates.class !== undefined) {
+        await profileRepository.updateByIdWithClassChange(UserId, updates);
+    } else {
+        await profileRepository.updateById(UserId, updates);
+    }
     return profileRepository.findById(UserId);
 };
 

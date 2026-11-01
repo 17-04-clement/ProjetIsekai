@@ -14,6 +14,10 @@ export default {
         migrations: {
             directory: "./src/database/migrations",
             extension: "js"
+        },
+        seeds: {
+            directory: "./src/database/seeds",
+            extension: "js"
         }
     }
 };
