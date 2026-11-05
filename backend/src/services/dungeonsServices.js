@@ -18,6 +18,17 @@ export const getDungeonById = async (dungeonId, { includeInactive = false } = {}
     return dungeon;
 };
 
+// GET /dungeons/:id/monsters
+export const getDungeonMonsters = async (dungeonId) => {
+    const dungeon = await dungeonsRepository.findDungeonById(dungeonId);
+
+    if (!dungeon) {
+        throw createHttpError(404, "Donjon introuvable");
+    }
+
+    return dungeonsRepository.findDungeonMonsters(dungeonId);
+};
+
 // POST /dungeons
 export const createDungeon = async (dungeonData, image) => {
     if (!image) {

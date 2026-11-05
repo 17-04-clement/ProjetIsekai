@@ -78,6 +78,15 @@
 
                     <h1>Bienvenue dans l’Isekai, Aventurier {{ user?.firstname }} !</h1>
 
+                    <router-link
+                        class="bestiary-button"
+                        :to="{ name: 'user-bestiary' }"
+                        aria-label="Ouvrir le bestiaire"
+                        title="Ouvrir le bestiaire"
+                    >
+                        📖 Bestiares
+                    </router-link>
+
                     <div class="character-stats" aria-label="Progression du personnage">
 
                         <p><strong>Votre classe</strong><span>{{ classLabel }}</span></p>
@@ -298,6 +307,27 @@
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 8px;
         margin: 20px 0px;
+    }
+
+    .bestiary-button {
+        display: flex;
+        width: 100px;
+        height: 55px;
+        margin: auto;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(255 255 255 / 65%);
+        border-radius: 10px;
+        background: rgb(0 0 0 / 55%);
+        color: white;
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .bestiary-button:hover, .bestiary-button:focus-visible {
+        transform: translateY(-2px);
+        background: rgb(255 255 255 / 18%);
     }
 
     .character-stats p, .dungeon-card {

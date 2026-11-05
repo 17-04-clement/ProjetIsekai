@@ -25,6 +25,9 @@ router.get("/admin/:id", adminMiddleware, validate(dungeonIdSchema, "params"), d
 // GET /dungeons/:id
 router.get("/:id", validate(dungeonIdSchema, "params"), dungeonsController.getDungeonById);
 
+// GET /dungeons/:id/monsters
+router.get("/:id/monsters", validate(dungeonIdSchema, "params"), dungeonsController.getDungeonMonsters);
+
 router.use(adminMiddleware);
 
 // POST /dungeons

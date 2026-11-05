@@ -20,6 +20,12 @@ export const getDungeonById = async (req, res) => {
     return successResponse(res, "Le donjon à été récupéré avec succès", dungeon);
 };
 
+// GET /dungeons/:id/monsters
+export const getDungeonMonsters = async (req, res) => {
+    const monsters = await dungeonsService.getDungeonMonsters(req.params.id);
+    return successResponse(res, "Les monstres du donjon ont été récupérés avec succès", monsters);
+};
+
 // GET /dungeons/admin/:id
 export const getDungeonByIdForAdmin = async (req, res) => {
     const dungeon = await dungeonsService.getDungeonById(req.params.id, { includeInactive: true });

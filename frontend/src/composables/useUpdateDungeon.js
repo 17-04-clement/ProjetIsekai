@@ -11,6 +11,8 @@ export function useUpdateDungeon() {
     const form = reactive({
         name: '',
         requiredLevel: null,
+        goldMin: 0,
+        goldMax: 0,
         description: '',
         isActive: true,
         imageUrl: null
@@ -71,6 +73,8 @@ export function useUpdateDungeon() {
 
             form.name = dungeon.name;
             form.requiredLevel = dungeon.required_level;
+            form.goldMin = dungeon.gold_min;
+            form.goldMax = dungeon.gold_max;
             form.description = dungeon.description;
             form.isActive = dungeon.is_active;
             form.imageUrl = dungeon.image_url || null;
@@ -121,6 +125,18 @@ export function useUpdateDungeon() {
             return 'Le niveau requis doit être un entier supérieur à zéro.';
         }
 
+        if (!Number.isInteger(form.goldMin) || form.goldMin < 0 || form.goldMin > 4294967295) {
+            return "L'or minimum doit être un entier positif ou nul.";
+        }
+
+        if (!Number.isInteger(form.goldMax) || form.goldMax < 0 || form.goldMax > 4294967295) {
+            return "L'or maximum doit être un entier positif ou nul.";
+        }
+
+        if (form.goldMin > form.goldMax) {
+            return "L'or minimum ne peut pas dépasser l'or maximum.";
+        }
+
         if (!description) {
             return 'La description du donjon est obligatoire.';
         }
@@ -165,6 +181,8 @@ export function useUpdateDungeon() {
             const dungeonData = {
                 name: form.name.trim(),
                 required_level: form.requiredLevel,
+                gold_min: form.goldMin,
+                gold_max: form.goldMax,
                 description: form.description.trim(),
                 is_active: form.isActive
             };

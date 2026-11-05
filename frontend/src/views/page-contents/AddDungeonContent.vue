@@ -70,6 +70,16 @@
                             <input v-model.number="form.requiredLevel" class="input-form" type="number" @input="clearMessages" id="dungeon_required_level" name="dungeon_required_level" min="1" max="4294967295" step="1" placeholder="Ex. : 25" required>
                         </div>
 
+                        <div class="gold-range">
+                            <label class="required" for="dungeon_gold_min">Or minimum gagné : </label>
+                            <input v-model.number="form.goldMin" class="input-form" type="number" @input="clearMessages" id="dungeon_gold_min" name="dungeon_gold_min" min="0" max="4294967295" step="1" required>
+                        </div>
+
+                        <div class="gold-range">
+                            <label class="required" for="dungeon_gold_max">Or maximum gagné : </label>
+                            <input v-model.number="form.goldMax" class="input-form" type="number" @input="clearMessages" id="dungeon_gold_max" name="dungeon_gold_max" min="0" max="4294967295" step="1" required>
+                        </div>
+
                         <div class="description">
                             <!-- Description -->
                             <label class="required" for="dungeon_description">Description du donjon : </label>

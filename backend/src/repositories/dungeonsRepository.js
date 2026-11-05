@@ -30,6 +30,23 @@ export const findDungeonById = async (dungeonId, { includeInactive = false } = {
     return rows[0] ? normalizeDungeon(rows[0]) : null;
 };
 
+// GET /dungeons/:id/monsters
+export const findDungeonMonsters = async (dungeonId) => {
+    const [rows] = await db.query(
+        `SELECT monsters.id, monsters.slug, monsters.name, monsters.description,
+                monsters.image_url, monsters.max_health, monsters.attack,
+                monsters.defense, monsters.experience_reward, dungeon_monsters.position
+         FROM dungeon_monsters
+         INNER JOIN monsters ON monsters.id = dungeon_monsters.monster_id
+         INNER JOIN dungeons ON dungeons.id = dungeon_monsters.dungeon_id
+         WHERE dungeon_monsters.dungeon_id = ? AND dungeons.is_active = TRUE
+         ORDER BY dungeon_monsters.position`,
+        [dungeonId]
+    );
+
+    return rows;
+};
+
 // POST /dungeons
 export const createDungeon = async (dungeonData) => {
     const { id, name, required_level, gold_min, gold_max, description, image_url, is_active } = dungeonData;

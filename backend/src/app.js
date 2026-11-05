@@ -16,16 +16,32 @@ const app = express();
 const currentFile = fileURLToPath(import.meta.url);
 const currentDir = path.dirname(currentFile);
 
-// Dossier backend/uploads/images/dungeons
+// Dossiers des images téléversées
 const dungeonsFolder = path.resolve(
     currentDir,
     "../uploads/images/dungeons"
+);
+const monstersFolder = path.resolve(
+    currentDir,
+    "../uploads/images/monsters"
+);
+const lootsFolder = path.resolve(
+    currentDir,
+    "../uploads/images/loots"
 );
 
 // Exposition publique des images
 app.use(
     "/images/dungeons",
     express.static(dungeonsFolder)
+);
+app.use(
+    "/images/monsters",
+    express.static(monstersFolder)
+);
+app.use(
+    "/images/loots",
+    express.static(lootsFolder)
 );
 
 app.use(cors({ origin: frontendUrl }));
@@ -39,15 +55,16 @@ import meRoutes from "./routes/profileRoutes.js";
 import passwordRoutes from "./routes/passwordRoutes.js";
 import gameProgressRoutes from "./routes/gameProgressRoutes.js";
 import dungeonsRoutes from "./routes/dungeonsRoutes.js";
-import uploadDungeonImageRoutes from "./routes/uploadDungeonImageRoutes.js";
+import monstersRoutes from "./routes/monstersRoutes.js";
+import lootsRoutes from "./routes/lootsRoutes.js";
 
 app.use("/users", userRoutes);
 app.use("/me", meRoutes); // Route protégé (Route du profile de l'utilisateur connecté au site...)
 app.use("/password", passwordRoutes);
 app.use("/game-progress", gameProgressRoutes);
 app.use("/dungeons", dungeonsRoutes);
-// Route d'upload
-app.use("/api/v1/upload", uploadDungeonImageRoutes);
+app.use("/monsters", monstersRoutes);
+app.use("/loots", lootsRoutes);
 
 // route home
 app.get("/", (req, res) => {

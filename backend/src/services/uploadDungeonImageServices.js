@@ -157,9 +157,3 @@ export const removeManagedDungeonImageByUrl = async (imageUrl, baseUrl) => {
     await removeDungeonImage(filePath);
     return true;
 };
-
-// POST /upload
-export const upload = async (image, baseUrl) => {
-    const { url } = await saveDungeonImage(image, baseUrl);
-    return url;
-};

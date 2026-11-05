@@ -3,7 +3,9 @@ ProjetIsekai/
 │
 ├── backend/                                    # Dossier BACKEND
 │   │
-│   ├── uploads/images/dungeons/                # Images téléversées (stockage local, ignoré par Git)
+│   ├── uploads/images/dungeons/                # Images de donjons téléversées (ignorées par Git)
+│   ├── uploads/images/monsters/                # Images de monstres téléversées (ignorées par Git)
+│   ├── uploads/images/loots/                   # Images de loots téléversées (ignorées par Git)
 │   ├── src/                                    # Dossier src du backend
 │   │   │
 │   │   ├── config/                             # Dossier des fichiers JS de configuration (database, env)
@@ -15,9 +17,10 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   ├── dungeonsControllers.js
 │   │   │   ├── gameProgressControllers.js
+│   │   │   ├── lootsControllers.js
+│   │   │   ├── monstersControllers.js
 │   │   │   ├── passwordControllers.js
 │   │   │   ├── profileControllers.js
-│   │   │   ├── uploadImageDungeonController.js
 │   │   │   └── userControllers.js
 │   │   │
 │   │   ├── database/                           # Migrations et seeds Knex
@@ -49,12 +52,16 @@ ProjetIsekai/
 │   │   │   ├── errorHandler.js
 │   │   │   ├── logger.js
 │   │   │   ├── uploadDungeonImage.js
+│   │   │   ├── uploadLootImage.js
+│   │   │   ├── uploadMonsterImage.js
 │   │   │   └── validate.js
 │   │   │
 │   │   ├── repositories/                       # Dossier des repositories (.js)
 │   │   │   │
 │   │   │   ├── dungeonsRepository.js
 │   │   │   ├── gameProgressRepository.js
+│   │   │   ├── lootsRepository.js
+│   │   │   ├── monstersRepository.js
 │   │   │   ├── passwordRepository.js
 │   │   │   ├── profileRepository.js
 │   │   │   └── userRepository.js
@@ -63,19 +70,24 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   ├── dungeonsRoutes.js
 │   │   │   ├── gameProgressRoutes.js
+│   │   │   ├── lootsRoutes.js
+│   │   │   ├── monstersRoutes.js
 │   │   │   ├── passwordRoutes.js
 │   │   │   ├── profileRoutes.js
-│   │   │   ├── uploadDungeonImageRoutes.js
 │   │   │   └── userRoutes.js
 │   │   │
 │   │   ├── services/                           # Dossier des services (.js)
 │   │   │   │
 │   │   │   ├── dungeonsServices.js
 │   │   │   ├── gameProgressServices.js
+│   │   │   ├── lootsServices.js
 │   │   │   ├── mailService.js
+│   │   │   ├── monstersServices.js
 │   │   │   ├── passwordServices.js
 │   │   │   ├── profileServices.js
 │   │   │   ├── uploadDungeonImageServices.js
+│   │   │   ├── uploadLootImageServices.js
+│   │   │   ├── uploadMonsterImageServices.js
 │   │   │   └── userServices.js
 │   │   │
 │   │   │
@@ -89,6 +101,8 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   ├── dungeonsSchema.js
 │   │   │   ├── gameProgressSchema.js
+│   │   │   ├── lootsSchema.js
+│   │   │   ├── monstersSchema.js
 │   │   │   ├── passwordSchemas.js
 │   │   │   └── userSchemas.js
 │   │   │
@@ -135,6 +149,8 @@ ProjetIsekai/
 │   │   │   ├── DefaultHeader.vue
 │   │   │   ├── DeleteAccountModal.vue
 │   │   │   ├── DeleteDungeonModal.vue
+│   │   │   ├── DeleteLootModal.vue
+│   │   │   ├── DeleteMonsterModal.vue
 │   │   │   ├── DeleteUserModal.vue
 │   │   │   ├── HomeModal.vue
 │   │   │   ├── RegisterModal.vue
@@ -144,24 +160,38 @@ ProjetIsekai/
 │   │   │   │
 │   │   │   ├── useAdminDungeonDetails.js
 │   │   │   ├── useAdminDungeons.js
+│   │   │   ├── useAdminLootDetails.js
 │   │   │   ├── useAdminUserDetails.js
+│   │   │   ├── useAllLoots.js
+│   │   │   ├── useAllMonsters.js
 │   │   │   ├── useAllUsers.js
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCurrentUser.js
 │   │   │   ├── useCreateDungeon.js
+│   │   │   ├── useCreateLoot.js
+│   │   │   ├── useCreateMonster.js
 │   │   │   ├── useDeleteAccount.js
 │   │   │   ├── useDeleteDungeon.js
+│   │   │   ├── useDeleteLoot.js
+│   │   │   ├── useDeleteMonster.js
 │   │   │   ├── useDeleteUser.js
 │   │   │   ├── useDungeonListFilters.js
+│   │   │   ├── useLootListFilter.js
+│   │   │   ├── useMonsterDetails.js
+│   │   │   ├── useMonsterListFilters.js
 │   │   │   ├── useForgotPassword.js
 │   │   │   ├── useIsekaiGame.js
 │   │   │   ├── useLogin.js
 │   │   │   ├── useRegister.js
 │   │   │   ├── useResetPassword.js
 │   │   │   ├── useUpdateDungeon.js
+│   │   │   ├── useUpdateLoot.js
+│   │   │   ├── useUpdateMonster.js
 │   │   │   ├── useUpdateProfile.js
 │   │   │   ├── useUpdateUserRole.js
 │   │   │   ├── useUserDungeonDetails.js
+│   │   │   ├── useUserDungeonMonsters.js
+│   │   │   ├── useUserMonsterLoots.js
 │   │   │   └── useUserListFilters.js
 │   │   │
 │   │   ├── constants/                          # Dossier des données du jeu
@@ -185,6 +215,9 @@ ProjetIsekai/
 │   │   │   ├── page-contents/                  # Contenus principaux des différentes views
 │   │   │   │   │
 │   │   │   │   ├── AddDungeonContent.vue
+│   │   │   │   ├── AddLootContent.vue
+│   │   │   │   ├── AddMonsterContent.vue
+│   │   │   │   ├── BestiaryContent.vue
 │   │   │   │   ├── DashboardAdminContent.vue
 │   │   │   │   ├── DashboardContent.vue
 │   │   │   │   ├── DungeonListContent.vue
@@ -194,10 +227,17 @@ ProjetIsekai/
 │   │   │   │   ├── HomeContent.vue
 │   │   │   │   ├── IsekaiGameContent.vue
 │   │   │   │   ├── LoginContent.vue
+│   │   │   │   ├── LootDetailsAdminContent.vue
+│   │   │   │   ├── LootListContent.vue
+│   │   │   │   ├── MonsterDetailsAdminContent.vue
+│   │   │   │   ├── MonsterDetailsUserContent.vue
+│   │   │   │   ├── MonsterListContent.vue
 │   │   │   │   ├── ProfileContent.vue
 │   │   │   │   ├── RegisterContent.vue
 │   │   │   │   ├── ResetPasswordContent.vue
 │   │   │   │   ├── UpdateDungeonContent.vue
+│   │   │   │   ├── UpdateLootContent.vue
+│   │   │   │   ├── UpdateMonsterContent.vue
 │   │   │   │   ├── UpdatePasswordContent.vue
 │   │   │   │   ├── UpdateProfileContent.vue
 │   │   │   │   ├── UrlNotFoundContent.vue
@@ -206,6 +246,9 @@ ProjetIsekai/
 │   │   │   │ 
 │   │   │   ├── About.vue
 │   │   │   ├── AddDungeon.vue
+│   │   │   ├── AddLoot.vue
+│   │   │   ├── AddMonster.vue
+│   │   │   ├── Bestiary.vue
 │   │   │   ├── DungeonList.vue
 │   │   │   ├── DungeonDetailsAdmin.vue
 │   │   │   ├── DungeonDetailsUser.vue
@@ -215,10 +258,17 @@ ProjetIsekai/
 │   │   │   ├── HomeDashboardAdmin.vue
 │   │   │   ├── IsekaiGame.vue
 │   │   │   ├── Login.vue
+│   │   │   ├── LootDetailsAdmin.vue
+│   │   │   ├── LootList.vue
+│   │   │   ├── MonsterDetailsAdmin.vue
+│   │   │   ├── MonsterDetailsUser.vue
+│   │   │   ├── MonsterList.vue
 │   │   │   ├── Profile.vue
 │   │   │   ├── Register.vue
 │   │   │   ├── ResetPassword.vue
 │   │   │   ├── UpdateDungeon.vue
+│   │   │   ├── UpdateLoot.vue
+│   │   │   ├── UpdateMonster.vue
 │   │   │   ├── UpdatePassword.vue
 │   │   │   ├── UpdateProfile.vue
 │   │   │   ├── UrlNotFound.vue

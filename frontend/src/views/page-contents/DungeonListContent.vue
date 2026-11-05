@@ -122,6 +122,8 @@
                             </button>
                         </th>
 
+                        <th>Récompense en or</th>
+
                         <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
                             <button type="button" class="sort-button" @click="toggleSort('created_at')">
                                 Donjons créé le <span aria-hidden="true">{{sortIndicator('created_at')}}</span>
@@ -140,13 +142,13 @@
 
                     <tr v-if="loading">
 
-                        <td colspan="6">Chargement des donjons…</td>
+                        <td colspan="7">Chargement des donjons…</td>
 
                     </tr>
 
                     <tr v-else-if="error">
 
-                        <td colspan="6" role="alert">
+                        <td colspan="7" role="alert">
                             Impossible de charger les donjons.
                             <button type="button" class="reset-button" @click="loadDungeons">Réessayer</button>
                         </td>
@@ -160,6 +162,8 @@
                         <td>{{ value.name }}</td>
 
                         <td>{{value.required_level}}</td>
+
+                        <td>🪙 {{ value.gold_min }}–{{ value.gold_max }}</td>
 
                         <td>{{formatDate(value.created_at)}}</td>
 
@@ -187,7 +191,7 @@
 
                     <tr v-if="!loading && !error && filteredDungeons.length === 0">
 
-                        <td colspan="6">Aucun donjon ne correspond à ces critères.</td>
+                        <td colspan="7">Aucun donjon ne correspond à ces critères.</td>
 
                     </tr>
 
@@ -199,7 +203,13 @@
 
     </main>
 
-    <DeleteDungeonModal :visible="showDeleteModal" :dungeonId="dungeonSelected" :dungeonName="dungeonSelectedName" @deleted="handleDungeonDeleted" @close="showDeleteModal = false"/>
+    <DeleteDungeonModal
+        :visible="showDeleteModal"
+        :dungeonId="dungeonSelected"
+        :dungeonName="dungeonSelectedName"
+        @deleted="handleDungeonDeleted"
+        @close="showDeleteModal = false"
+    />
 
 </template>
 
@@ -450,19 +460,6 @@
         transition: background-color 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
     }
 
-    .dungeon-details-link {
-        color: inherit;
-        font-weight: 700;
-        text-decoration-color: rgb(255 231 163 / 65%);
-        text-underline-offset: 3px;
-    }
-
-    .dungeon-details-link:hover,
-    .dungeon-details-link:focus-visible {
-        color: #ffe7a3;
-        text-decoration-thickness: 2px;
-    }
-
     .dungeons-table tbody tr:nth-child(even) td {
         background: rgba(20, 65, 115, 0.5);
     }
@@ -493,7 +490,7 @@
         padding: 6px;
         border: 1px solid rgb(255 255 255 / 45%);
         border-radius: 8px;
-        background: rgb(0 0 0 / 45%);
+        background-color: dodgerblue;
         color: white;
         text-decoration: none;
     }

@@ -445,8 +445,14 @@
     }
 
     .manage-button {
-        background-color: dodgerblue;
+        font-size: 15px;
+        margin: 5px;
         padding: 6px;
+        border: 1px solid rgb(255 255 255 / 45%);
+        border-radius: 8px;
+        background-color: dodgerblue;
+        color: white;
+        text-decoration: none;
     }
 
     .manage-button:hover {

@@ -1,0 +1,186 @@
+<script setup>
+
+    import { useRouter } from 'vue-router';
+
+    import { useAllMonsters } from '@/composables/useAllMonsters.js';
+
+    const router = useRouter();
+    const { monsters, loading, error, loadMonsters } = useAllMonsters();
+
+    function openMonster(monsterId) {
+        router.push({
+            name: 'user-monster-details',
+            params: { id: monsterId }
+        });
+    }
+
+</script>
+
+<template>
+
+    <main class="bestiary-page">
+
+        <header class="bestiary-heading">
+            <p class="bestiary-eyebrow">Guide de l’aventurier</p>
+            <h1>Bestiaire</h1>
+            <p>Les créatures connues de ce monde, réunies dans un seul grimoire.</p>
+        </header>
+
+        <p v-if="loading" class="bestiary-message" role="status">Le grimoire s’ouvre…</p>
+
+        <section v-else-if="error" class="bestiary-message bestiary-error" role="alert">
+
+            <h2>Le bestiaire est momentanément inaccessible</h2>
+
+            <p>La liste des monstres n’a pas pu être chargée.</p>
+
+            <button type="button" class="bestiary-return" @click="loadMonsters">Réessayer</button>
+
+        </section>
+
+        <p v-else-if="monsters.length === 0" class="bestiary-message">
+            Aucune créature n’a encore été consignée dans le bestiaire.
+        </p>
+
+        <section v-else class="monster-grid" aria-label="Liste des monstres">
+
+            <button v-for="monster in monsters" :key="monster.id" type="button" class="monster-card" @click="openMonster(monster.id)">
+
+                <img
+                    v-if="monster.image_url"
+                    :src="monster.image_url"
+                    :alt="`Image de ${monster.name}`"
+                    loading="lazy"
+                >
+
+                <span v-else class="monster-placeholder" aria-hidden="true">❔</span>
+
+                <span class="monster-name">{{ monster.name }}</span>
+
+                <span class="monster-prompt">Consulter la fiche</span>
+
+            </button>
+
+        </section>
+
+        <router-link class="bestiary-return" :to="{ name: 'isekai-game' }">
+            Retour à l’aventure
+        </router-link>
+
+    </main>
+
+</template>
+
+<style scoped>
+
+    .bestiary-page {
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: clamp(20px, 5vw, 20px) 20px;
+        background: linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 40%)), #050609 url('/images/PaysageIsekai_4.jpg') center / cover fixed no-repeat;
+        color: #fff;
+        text-align: center;
+    }
+
+    .bestiary-heading, .bestiary-message, .monster-grid {
+        width: min(1000px, 100%);
+        margin: 0 auto 28px;
+    }
+
+    .bestiary-heading {
+        padding: 15px;
+        border: 1px solid rgb(255 255 255 / 25%);
+        border-radius: 18px;
+        background: rgb(0 0 0 / 78%);
+    }
+
+    .bestiary-heading h1 {
+        margin: 8px 0;
+        color: #ffe5a3;
+    }
+
+    .bestiary-eyebrow {
+        color: #ffb700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .monster-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+    }
+
+    .monster-card {
+        display: flex;
+        min-height: 220px;
+        padding: 16px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 16px;
+        background: rgb(0 0 0 / 78%);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .monster-card:hover, .monster-card:focus-visible {
+        transform: translateY(-4px);
+        border-color: #ffe5a3;
+    }
+
+    .monster-card img, .monster-placeholder {
+        display: grid;
+        width: 100%;
+        height: 120px;
+        place-items: center;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 8%);
+        object-fit: contain;
+    }
+
+    .monster-placeholder {
+        font-size: 2rem;
+    }
+
+    .monster-name {
+        color: #ffe5a3;
+        font-weight: 700;
+    }
+
+    .monster-prompt {
+        color: #d7e5f5;
+        font-size: 0.9rem;
+    }
+
+    .bestiary-message {
+        box-sizing: border-box;
+        padding: 24px;
+        border: 1px solid rgb(255 255 255 / 25%);
+        border-radius: 16px;
+        background: rgb(0 0 0 / 78%);
+    }
+
+    .bestiary-error {
+        border-color: rgb(255 135 135 / 70%);
+    }
+
+    .bestiary-return {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid rgb(255 255 255 / 45%);
+        border-radius: 8px;
+        background: rgb(0 0 0 / 65%);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .bestiary-return:hover, .bestiary-return:focus-visible {
+        background: rgb(255 255 255 / 18%);
+    }
+
+</style>

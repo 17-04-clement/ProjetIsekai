@@ -157,7 +157,7 @@
         margin: 5px auto;
         align-items: stretch;
         justify-content: center;
-        padding: clamp(20px, 5vw, 42px);
+        padding: clamp(20px, 5vw, 25px);
         border: 1px solid rgb(255 255 255 / 45%);
         border-radius: 18px;
         background: linear-gradient(135deg, rgb(13 32 72 / 94%), rgb(39 74 110 / 92%));

@@ -1,0 +1,207 @@
+import { onBeforeUnmount, reactive, ref } from 'vue';
+
+import api from '@/services/api.js';
+
+import { useAuth } from '@/composables/useAuth.js';
+
+const monsterSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
+export function useCreateMonster() {
+
+    const { logout } = useAuth();
+
+    const form = reactive({
+        slug: '',
+        name: '',
+        description: '',
+        max_health: null,
+        attack: null,
+        defense: null,
+        experience_reward: null
+    });
+
+    const error = ref('');
+    const success = ref('');
+    const isSubmitting = ref(false);
+    const imageFile = ref(null);
+    const imageInput = ref(null);
+    const imagePreviewUrl = ref('');
+
+    function clearImagePreview() {
+        if (imagePreviewUrl.value) {
+            URL.revokeObjectURL(imagePreviewUrl.value);
+            imagePreviewUrl.value = '';
+        }
+    }
+
+    function resetForm() {
+        form.slug = '';
+        form.name = '';
+        form.description = '';
+        form.max_health = null;
+        form.attack = null;
+        form.defense = null;
+        form.experience_reward = null;
+        imageFile.value = null;
+        clearImagePreview();
+        if (imageInput.value) {
+            imageInput.value.value = '';
+        }
+    }
+
+    function setImageFile(event) {
+        imageFile.value = event.target.files?.[0] || null;
+        clearImagePreview();
+        if (imageFile.value) {
+            imagePreviewUrl.value = URL.createObjectURL(imageFile.value);
+        }
+        clearMessages();
+    }
+
+    onBeforeUnmount(clearImagePreview);
+
+    function clearMessages() {
+        error.value = '';
+        success.value = '';
+    }
+
+    function validateForm() {
+
+        const slug = form.slug.trim();
+        const name = form.name.trim();
+        const description = form.description.trim();
+
+        if (!slug) {
+            error.value = 'Le slug du monstre est obligatoire.';
+            return false;
+        }
+
+        if (slug.length > 64) {
+            error.value = 'Le slug du monstre ne peut pas dépasser 64 caractères.';
+            return false;
+        }
+
+        if (!monsterSlugPattern.test(slug)) {
+            error.value = 'Le slug du monstre n\'est pas au format requis.';
+            return false;
+        }
+
+        if (!name) {
+            error.value = 'Le nom du monstre est obligatoire.';
+            return false;
+        }
+
+        if (!Number.isInteger(form.max_health) || form.max_health < 1 || form.max_health > 4294967295) {
+            error.value = 'Les PV maximum doivent être un entier supérieur à zéro.';
+            return false;
+        }
+
+        if (![form.attack, form.defense, form.experience_reward].every(
+            (value) => Number.isInteger(value) && value >= 0 && value <= 4294967295
+        )) {
+            error.value = 'L’attaque, la défense et l’expérience doivent être des entiers positifs ou nuls.';
+            return false;
+        }
+
+        if (name.length > 100) {
+            error.value = 'Le nom du monstre ne peut pas dépasser 100 caractères.';
+            return false;
+        }
+
+        if (!description) {
+            error.value = 'La description du monstre est obligatoire.';
+            return false;
+        }
+
+        if (description.length > 2000) {
+            error.value = 'La description ne peut pas dépasser 2 000 caractères.';
+            return false;
+        }
+
+        if (!imageFile.value) {
+            error.value = 'L\'image du monstre est obligatoire.';
+            return false;
+        }
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
+            error.value = "L'image doit être au format JPEG, PNG ou WebP.";
+            return false;
+        }
+
+        if (imageFile.value.size > 5 * 1024 * 1024) {
+            error.value = "L'image ne doit pas dépasser 5 Mo.";
+            return false;
+        }
+
+        return true;
+    }
+
+    async function createMonster() {
+
+        if (isSubmitting.value) {
+            return false;
+        }
+
+        clearMessages();
+
+        if (!validateForm()) {
+            return false;
+        }
+
+        isSubmitting.value = true;
+
+        try {
+            const monsterData = new FormData();
+            monsterData.append('slug', form.slug.trim());
+            monsterData.append('name', form.name.trim());
+            monsterData.append('max_health', String(form.max_health));
+            monsterData.append('attack', String(form.attack));
+            monsterData.append('defense', String(form.defense));
+            monsterData.append('experience_reward', String(form.experience_reward));
+            monsterData.append('description', form.description.trim());
+            monsterData.append('image', imageFile.value);
+
+            const response = await api.post('/monsters', monsterData);
+
+            success.value = response.data.message || 'Le monstre a été créé avec succès.';
+
+            resetForm();
+
+            return true;
+
+        } catch (requestError) {
+
+            const responseData = requestError.response?.data;
+            const validationDetails = responseData?.data?.details;
+
+            if (Array.isArray(validationDetails) && validationDetails.length > 0) {
+                error.value = `${responseData.message}: ${validationDetails.map((detail) => detail.message).join(' ')}`;
+            } else {
+                error.value = responseData?.message
+                    || 'Une erreur est survenue lors de la création du monstre.';
+            }
+
+            if (requestError.response?.status === 401) {
+                await logout();
+            }
+
+            return false;
+
+        } finally {
+            isSubmitting.value = false;
+        }
+    }
+
+    return {
+        form,
+        error,
+        success,
+        isSubmitting,
+        imageFile,
+        imagePreviewUrl,
+        imageInput,
+        setImageFile,
+        createMonster,
+        clearMessages
+    };
+};

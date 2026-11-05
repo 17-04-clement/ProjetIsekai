@@ -22,6 +22,16 @@ import UpdateDungeon from '@/views/UpdateDungeon.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
 import ResetPassword from "../views/ResetPassword.vue";
 import IsekaiGame from '@/views/IsekaiGame.vue'
+import Bestiary from '@/views/Bestiary.vue'
+import MonsterDetailsUser from '@/views/MonsterDetailsUser.vue'
+import MonsterList from '@/views/MonsterList.vue'
+import MonsterDetailsAdmin from '@/views/MonsterDetailsAdmin.vue'
+import AddMonster from '@/views/AddMonster.vue'
+import UpdateMonster from '@/views/UpdateMonster.vue'
+import LootList from '@/views/LootList.vue'
+import LootDetailsAdmin from '@/views/LootDetailsAdmin.vue'
+import AddLoot from '@/views/AddLoot.vue'
+import UpdateLoot from '@/views/UpdateLoot.vue'
 
 const routes = [
     {
@@ -65,6 +75,18 @@ const routes = [
         name: 'isekai-game',
         meta: { requiresAuth: true },
         component: IsekaiGame
+    },
+    {
+        path: '/dashboard/game/bestiary',
+        name: 'user-bestiary',
+        meta: { requiresAuth: true },
+        component: Bestiary
+    },
+    {
+        path: '/dashboard/game/bestiary/:id',
+        name: 'user-monster-details',
+        meta: { requiresAuth: true },
+        component: MonsterDetailsUser
     },
     {
         path: '/dashboard/profile',
@@ -131,6 +153,60 @@ const routes = [
         name: 'admin-update_dungeon',
         meta: { requiresAuth: true, requiresAdmin: true},
         component : UpdateDungeon
+    },
+    {
+        path: '/dashboard/admin/monsters',
+        name: 'admin-monsters',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: MonsterList
+    },
+    {
+        path: '/dashboard/admin/monsters/:id',
+        name: 'admin-monster-details',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: MonsterDetailsAdmin
+    },
+    {
+        path: '/dashboard/admin/add_monster',
+        name: 'admin-add_monster',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : AddMonster
+    },
+    {
+        path: '/dashboard/admin/update_monster/:id',
+        name: 'admin-update_monster',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : UpdateMonster
+    },
+    {
+        path: '/dashboard/admin/loots',
+        name: 'admin-loots',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: LootList
+    },
+    {
+        path: '/dashboard/admin/loots/:id',
+        name: 'admin-loot-details',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: LootDetailsAdmin
+    },
+    {
+        path: '/dashboard/admin/add_loot',
+        name: 'admin-add_loot',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : AddLoot
+    },
+    {
+        path: '/dashboard/admin/update_loot/:id',
+        name: 'admin-update_loot',
+        meta: { requiresAuth: true, requiresAdmin: true},
+        component : UpdateLoot
+    },
+    {
+        path: '/dashboard/admin/loot',
+        name: 'admin-loot',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: LootList
     },
     {
         path: '/:pathMatch(.*)*',

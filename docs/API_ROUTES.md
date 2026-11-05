@@ -80,22 +80,59 @@ Toutes ces routes nécessitent un JWT valide. Les routes d'administration néces
 |----------|-----------------------|----------------|------------------------------------------------------------------------------|
 | `GET`    | `/dungeons`           | Connecté       | Récupérer les donjons actifs, triés par niveau requis puis par nom           |
 | `GET`    | `/dungeons/:id`       | Connecté       | Récupérer un donjon actif par son identifiant                                |
+| `GET`    | `/dungeons/:id/monsters` | Connecté     | Récupérer les monstres d'un donjon actif, dans leur ordre d'apparition         |
 | `GET`    | `/dungeons/admin`     | Administrateur | Récupérer tous les donjons, actifs ou non                                    |
 | `GET`    | `/dungeons/admin/:id` | Administrateur | Récupérer un donjon par son identifiant, y compris s'il est désactivé        |
 | `POST`   | `/dungeons`           | Administrateur | Créer un donjon avec une image dans une requête `multipart/form-data`        |
 | `PATCH`  | `/dungeons/:id`       | Administrateur | Modifier les champs du donjon et éventuellement remplacer son image         |
 | `DELETE` | `/dungeons/:id`       | Administrateur | Supprimer définitivement un donjon et les historiques qui lui sont associés  |
 
-Les réponses des routes de donjons incluent le champ `image_url`. Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). La création attend les champs `id`, `name`, `required_level`, `description`, `is_active` et le fichier obligatoire `image` (JPEG, PNG ou WebP, 5 Mo maximum), envoyés en `multipart/form-data`. L'image est enregistrée par le backend et son URL est associée au donjon créé. Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `description`, `image_url` et `is_active`; pour remplacer l'image, envoyer le fichier `image` dans une requête `multipart/form-data`. Si aucun fichier n'est envoyé, l'image actuelle est conservée. Si le fichier sélectionné est strictement identique octet par octet à l'image actuelle, le fichier existant est conservé. Lorsqu'une image gérée localement est remplacée avec succès, l'ancien fichier est supprimé du serveur. La suppression définitive d'un donjon supprime aussi son image si elle est stockée localement par l'application; les images externes ne sont pas supprimées.
+Les réponses des routes de donjons incluent les champs `image_url`, `gold_min` et `gold_max`. Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). La création attend les champs `id`, `name`, `required_level`, `gold_min`, `gold_max`, `description`, `is_active` et le fichier obligatoire `image` (JPEG, PNG ou WebP, 5 Mo maximum), envoyés en `multipart/form-data`. Les bornes d'or sont des entiers non signés, facultatifs côté API (valeur par défaut `0`) et la borne minimale ne peut pas dépasser la borne maximale. L'image est enregistrée par le backend et son URL est associée au donjon créé. Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `gold_min`, `gold_max`, `description`, `image_url` et `is_active`; pour remplacer l'image, envoyer le fichier `image` dans une requête `multipart/form-data`. Si aucun fichier n'est envoyé, l'image actuelle est conservée. Si le fichier sélectionné est strictement identique octet par octet à l'image actuelle, le fichier existant est conservé. Lorsqu'une image gérée localement est remplacée avec succès, l'ancien fichier est supprimé du serveur. La suppression définitive d'un donjon supprime aussi son image si elle est stockée localement par l'application; les images externes ne sont pas supprimées.
 
 ### 🖼️ Images des donjons
 
 | Méthode | Route                        | Accès          | Description                                                        |
 |---------|------------------------------|----------------|--------------------------------------------------------------------|
-| `POST`  | `/api/v1/upload`             | Administrateur | Téléverser séparément une image de donjon et obtenir son URL       |
 | `GET`   | `/images/dungeons/:filename` | Public         | Consulter une image de donjon enregistrée par le backend          |
 
-La création et la modification d'un donjon utilisent directement le champ fichier `image` sur leurs routes respectives. La route `POST /api/v1/upload` reste disponible pour un téléversement indépendant : elle attend un champ `image` en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum), vérifie la signature du fichier, puis renvoie l'URL dans `data`. Cet appel indépendant n'associe pas automatiquement l'image à un donjon. Les fichiers sont stockés dans `backend/uploads/images/dungeons/`; le serveur les expose publiquement sous `/images/dungeons/`. En production, ce dossier doit être conservé sur un stockage persistant pour éviter la perte des images après un redémarrage ou un redéploiement.
+La création et la modification d'un donjon téléversent l'image directement via le champ fichier `image` de leurs routes respectives. Les fichiers sont stockés dans `backend/uploads/images/dungeons/`; le serveur les expose publiquement sous `/images/dungeons/`. En production, ce dossier doit être conservé sur un stockage persistant pour éviter la perte des images après un redémarrage ou un redéploiement.
+
+### 👾 Monstres
+
+Toutes ces routes nécessitent un JWT valide. Les routes de création, modification et suppression nécessitent également le rôle `admin`.
+
+| Méthode  | Route          | Accès          | Description                                                      |
+|----------|----------------|----------------|------------------------------------------------------------------|
+| `GET`    | `/monsters`           | Connecté       | Récupérer tous les monstres                                       |
+| `GET`    | `/monsters/:id`       | Connecté       | Récupérer un monstre par son identifiant numérique                |
+| `GET`    | `/monsters/:id/loots` | Connecté       | Récupérer les loots, chances de drop et quantités d'un monstre    |
+| `POST`   | `/monsters`           | Administrateur | Créer un monstre avec une image obligatoire                       |
+| `PATCH`  | `/monsters/:id`       | Administrateur | Modifier les informations d'un monstre et éventuellement l'image |
+| `DELETE` | `/monsters/:id`       | Administrateur | Supprimer définitivement un monstre                               |
+
+La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense`, `experience_reward` et le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
+
+| Méthode | Route                        | Accès  | Description                                            |
+|---------|------------------------------|--------|--------------------------------------------------------|
+| `GET`   | `/images/monsters/:filename` | Public | Consulter une image de monstre téléversée par le backend |
+
+### 🎁 Loots
+
+Toutes ces routes nécessitent un JWT valide. Les routes de création, modification et suppression nécessitent également le rôle `admin`.
+
+| Méthode  | Route        | Accès          | Description                                                        |
+|----------|--------------|----------------|--------------------------------------------------------------------|
+| `GET`    | `/loots`     | Connecté       | Récupérer tous les loots                                           |
+| `GET`    | `/loots/:id` | Connecté       | Récupérer un loot par son identifiant numérique                    |
+| `POST`   | `/loots`     | Administrateur | Créer un loot avec une image obligatoire                           |
+| `PATCH`  | `/loots/:id` | Administrateur | Modifier les informations d'un loot et éventuellement son image   |
+| `DELETE` | `/loots/:id` | Administrateur | Supprimer définitivement un loot et ses associations               |
+
+La création accepte les champs `slug`, `name` et `description`, ainsi qu'un fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` accepte un ou plusieurs de ces champs, une URL `image_url` ou un fichier `image` facultatif pour remplacer l'image. Les images téléversées sont stockées dans `backend/uploads/images/loots/` et servies publiquement sous `/images/loots/`. La suppression d'un loot supprime également ses associations dans `monster_loots` et `user_inventory` via les clés étrangères en cascade.
+
+| Méthode | Route                     | Accès  | Description                                         |
+|---------|---------------------------|--------|-----------------------------------------------------|
+| `GET`   | `/images/loots/:filename` | Public | Consulter une image de loot téléversée par le backend |
 
 ## Routes frontend
 
@@ -111,6 +148,9 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/reset-password/:token`             | Public         | Réinitialisation avec le token reçu par e-mail |
 | `/dashboard`                         | Connecté       | Tableau de bord                                |
 | `/dashboard/game`                    | Connecté       | Mini-aventure Isekai                           |
+| `/dashboard/game/bestiary`           | Connecté       | Bestiaire des monstres                         |
+| `/dashboard/game/bestiary/:id`       | Connecté       | Fiche d'un monstre                             |
+| `/dashboard/game/dungeons/:id`       | Connecté       | Détail d'un donjon                             |
 | `/dashboard/profile`                 | Connecté       | Profil                                         |
 | `/dashboard/profile/update_profile`  | Connecté       | Modification du profil                         |
 | `/dashboard/profile/update_password` | Connecté       | Modification du mot de passe                   |
@@ -121,6 +161,15 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard/admin/dungeons/:id`      | Administrateur | Détail d'un donjon                             |
 | `/dashboard/admin/add_dungeon`       | Administrateur | Création d'un donjon                           |
 | `/dashboard/admin/update/:id`        | Administrateur | Modification d'un donjon                       |
+| `/dashboard/admin/monsters`          | Administrateur | Gestion des monstres                           |
+| `/dashboard/admin/monsters/:id`      | Administrateur | Détail d'un monstre                            |
+| `/dashboard/admin/add_monster`       | Administrateur | Création d'un monstre                          |
+| `/dashboard/admin/update_monster/:id` | Administrateur | Modification d'un monstre                    |
+| `/dashboard/admin/loots`             | Administrateur | Gestion des loots                              |
+| `/dashboard/admin/loots/:id`         | Administrateur | Détail d'un loot                               |
+| `/dashboard/admin/add_loot`          | Administrateur | Création d'un loot                             |
+| `/dashboard/admin/update_loot/:id`  | Administrateur | Modification d'un loot                         |
+| `/dashboard/admin/loot`              | Administrateur | Ancienne URL de la gestion des loots           |
 | `/:pathMatch(.*)*` (autres URL)      | Public         | Page introuvable                               |
 
 Sans authentification, une navigation vers une page protégée redirige vers `/login`. Un utilisateur non administrateur redirigé depuis une page d'administration retourne vers `/dashboard`.
@@ -289,4 +338,4 @@ Créée par `20261031234000_create_user_inventory.js`, cette table associe les c
 - `user_inventory` relie les utilisateurs aux loots qu'ils possèdent.
 - La suppression d'un compte supprime en cascade ses lignes de progression, son inventaire, ses jetons de réinitialisation et ses associations de donjons.
 
-Les seeds Knex sont configurés dans `backend/knexfile.js` et se lancent avec `npm run seed` depuis `backend`, après les migrations. Ils utilisent des clés de conflit pour pouvoir être rejoués sans créer de doublons. Les routes de gestion des monstres, loots, combats et récompenses ne sont pas encore implémentées.
+Les seeds Knex sont configurés dans `backend/knexfile.js` et se lancent avec `npm run seed` depuis `backend`, après les migrations. Ils utilisent des clés de conflit pour pouvoir être rejoués sans créer de doublons. Les routes CRUD des monstres et des loots sont disponibles pour les utilisateurs connectés (lecture) et les administrateurs (écriture). Les routes de combat et de récompenses restent à implémenter.

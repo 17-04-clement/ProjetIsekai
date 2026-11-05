@@ -35,7 +35,23 @@
             type: Boolean,
             default: false,
         },
+        showBackDashboardMonsterList: {
+            type: Boolean,
+            default: false,
+        },
+        showBackDashboardLootList: {
+            type: Boolean,
+            default: false,
+        },
         backDashboardDungeonListQuery: {
+            type: Object,
+            default: () => ({}),
+        },
+        showBackDashboardMonsterListQuery: {
+            type: Object,
+            default: () => ({}),
+        },
+        showBackDashboardLootListQuery: {
             type: Object,
             default: () => ({}),
         },
@@ -89,6 +105,14 @@
 
         <div v-if="showBackDashboardDungeonList">
             <router-link :to="{ path: '/dashboard/admin/dungeons', query: backDashboardDungeonListQuery }" class="btn-retour">🔙 Retour à la liste des donjons</router-link>
+        </div>
+
+        <div v-if="showBackDashboardMonsterList">
+            <router-link :to="{ path: '/dashboard/admin/monsters', query: showBackDashboardMonsterListQuery }" class="btn-retour">🔙 Retour à la liste des monstres</router-link>
+        </div>
+
+        <div v-if="showBackDashboardLootList">
+            <router-link :to="{ path: '/dashboard/admin/loots', query: showBackDashboardLootListQuery }" class="btn-retour">🔙 Retour à la liste des butins</router-link>
         </div>
 
         <div v-if="showBackDashboardUserList">

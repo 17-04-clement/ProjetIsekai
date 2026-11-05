@@ -4,10 +4,14 @@
     import { useRoute } from 'vue-router';
 
     import { useUserDungeonDetails } from '@/composables/useUserDungeonDetails.js';
+    import { useUserDungeonMonsters } from '@/composables/useUserDungeonMonsters.js';
 
     const route = useRoute();
 
     const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
+
+    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useUserDungeonMonsters();
+
     const failedImageUrl = ref('');
 
     function handleDungeonImageError() {
@@ -19,6 +23,7 @@
         (dungeonId) => {
             failedImageUrl.value = '';
             loadDungeon(dungeonId);
+            loadMonsters(dungeonId);
         },
         { immediate: true }
     );
@@ -61,36 +66,51 @@
                     <h1 class="title-dungeon">Bienvenue dans le donjon : {{ dungeon.name }}</h1>
 
                     <section class="dungeons-details">
-
-                        <h2>Description de ce donjon : </h2>
                         
                         <div class="dungeons-stats">
+
+                            <p class="text-stats">
+                                <strong>Niveau requis : </strong>
+                                <span>Niveau {{ dungeon.required_level }}</span>
+                            </p>
+                            
+                            <p class="text-stats">
+                                <strong>Récompense en or : </strong>
+                                <span>🪙 Entre {{ dungeon.gold_min }} et {{ dungeon.gold_max }} pièces d’or</span>
+                            </p>
 
                             <p class="text-stats">
                                 <strong>Description : </strong>
                                 <span>{{ dungeon.description }}</span>
                             </p>
-                            
-                            <p class="text-stats">
-                                <strong>Le butin du donjon : </strong>
-                                <span>🪙 Or, Arme, Butins de monstres (en développement...)</span>
-                            </p>
-                           
-                            <p class="text-stats">
-                                <strong>Niveau requis : </strong>
-                                <span>Niveau {{ dungeon.required_level }}</span>
-                            </p>
 
                             <div class="text-stats">
+
                                 <strong>Monstres du donjon : </strong>
-                                <ul>
-                                    En développement...
-                                    <!-- En développement 
-                                    <li>Slime vert basique</li>
-                                    <li>Gobelin des forêts</li>
-                                    <li>Fée maléphique</li>
-                                    -->
+
+                                <p v-if="monstersLoading" role="status">Chargement des monstres…</p>
+
+                                <div v-else-if="monstersError" role="alert">
+
+                                    <p>La liste des monstres n’a pas pu être chargée.</p>
+
+                                    <button type="button" class="details-button" @click="loadMonsters(route.params.id)">Réessayer</button>
+
+                                </div>
+
+                                <p v-else-if="monsters.length === 0">Aucun monstre n’est associé à ce donjon pour le moment.</p>
+
+                                <ul v-else class="dungeon-monster-list">
+
+                                    <li class="dungeon-monsters" v-for="monster in monsters" :key="monster.id">
+
+                                        <img v-if="monster.image_url" :src="monster.image_url" :alt="''" loading="lazy">
+                                        {{ monster.name }}
+
+                                    </li>
+
                                 </ul>
+
                             </div>
 
                         </div>
@@ -198,7 +218,32 @@
         justify-content: center;
         grid-auto-flow: row;
     }
-    
+
+    .dungeon-monster-list {
+        display: grid;
+        gap: 10px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        grid-auto-flow: column;
+    }
+
+    .dungeon-monster-list a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffe5a3;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .dungeon-monster-list img {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 10%);
+        object-fit: contain;
+    }
 
     .dungeons-details {
         display: flex;
@@ -228,6 +273,14 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-around;
+    }
+
+    .dungeon-monsters {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
     }
 
     .text-stats:hover {

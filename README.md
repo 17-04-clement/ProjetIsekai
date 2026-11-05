@@ -305,7 +305,7 @@ Configurez notamment :
 Après toute modification de `frontend/.env`, redémarrez le serveur Vite pour qu'il prenne en compte la nouvelle valeur.
 
 `API_PUBLIC_URL` est l'adresse publique du backend utilisée pour construire les liens des images téléversées. En local, utilisez `http://localhost:3000`; en production, configurez l'adresse HTTPS publique de l'API. Cette URL est fournie par le backend et ne dépend pas des en-têtes de la requête d'upload.
-Les images de donjon sont enregistrées dans `backend/uploads/images/dungeons/`. En production, assurez-vous que ce dossier utilise un stockage persistant; certains hébergeurs effacent les fichiers locaux lors d'un redémarrage ou d'un redéploiement.
+Les images de donjon, de monstre et de loot sont enregistrées dans `backend/uploads/images/dungeons/`, `backend/uploads/images/monsters/` et `backend/uploads/images/loots/`. En production, assurez-vous que ces dossiers utilisent un stockage persistant ; certains hébergeurs effacent les fichiers locaux lors d'un redémarrage ou d'un redéploiement.
 
 #### Configuration : Envoi des e-mails avec Gmail
 

@@ -14,6 +14,8 @@ export function useCreateDungeon() {
         id: '',
         name: '',
         requiredLevel: null,
+        goldMin: 0,
+        goldMax: 0,
         description: '',
         isActive: true
     });
@@ -36,6 +38,8 @@ export function useCreateDungeon() {
         form.id = '';
         form.name = '';
         form.requiredLevel = null;
+        form.goldMin = 0;
+        form.goldMax = 0;
         form.description = '';
         form.isActive = true;
         imageFile.value = null;
@@ -91,6 +95,18 @@ export function useCreateDungeon() {
             return 'Le niveau requis doit être un entier supérieur à zéro.';
         }
 
+        if (!Number.isInteger(form.goldMin) || form.goldMin < 0 || form.goldMin > 4294967295) {
+            return "L'or minimum doit être un entier positif ou nul.";
+        }
+
+        if (!Number.isInteger(form.goldMax) || form.goldMax < 0 || form.goldMax > 4294967295) {
+            return "L'or maximum doit être un entier positif ou nul.";
+        }
+
+        if (form.goldMin > form.goldMax) {
+            return "L'or minimum ne peut pas dépasser l'or maximum.";
+        }
+
         if (!description) {
             return 'La description du donjon est obligatoire.';
         }
@@ -140,6 +156,8 @@ export function useCreateDungeon() {
             dungeonData.append('id', form.id.trim());
             dungeonData.append('name', form.name.trim());
             dungeonData.append('required_level', String(form.requiredLevel));
+            dungeonData.append('gold_min', String(form.goldMin));
+            dungeonData.append('gold_max', String(form.goldMax));
             dungeonData.append('description', form.description.trim());
             dungeonData.append('is_active', String(form.isActive));
             dungeonData.append('image', imageFile.value);

@@ -1,11 +1,14 @@
 <script setup>
 
     import { ref, watch } from 'vue';
-    import { useUpdateDungeon } from '@/composables/useUpdateDungeon.js';
     import { useRoute } from 'vue-router';
+
+    import { useUpdateDungeon } from '@/composables/useUpdateDungeon.js';
+
     import BaseModal from '@/components/BaseModal.vue';
 
-    const route = useRoute()
+    const route = useRoute();
+
     const isSuccessModalVisible = ref(false);
 
     const {
@@ -74,6 +77,16 @@
                             <!-- Niveau requis -->
                             <label class="required" for="dungeon_required_level">Niveau requis du donjon : </label>
                             <input v-model.number="form.requiredLevel" class="input-form" type="number" @input="clearMessages" id="dungeon_required_level" name="dungeon_required_level" min="1" max="4294967295" step="1" placeholder="Ex. : 25" required>
+                        </div>
+
+                        <div class="gold-range">
+                            <label class="required" for="dungeon_gold_min">Or minimum gagné : </label>
+                            <input v-model.number="form.goldMin" class="input-form" type="number" @input="clearMessages" id="dungeon_gold_min" name="dungeon_gold_min" min="0" max="4294967295" step="1" required>
+                        </div>
+
+                        <div class="gold-range">
+                            <label class="required" for="dungeon_gold_max">Or maximum gagné : </label>
+                            <input v-model.number="form.goldMax" class="input-form" type="number" @input="clearMessages" id="dungeon_gold_max" name="dungeon_gold_max" min="0" max="4294967295" step="1" required>
                         </div>
 
                         <div class="description">
