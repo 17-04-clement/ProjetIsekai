@@ -93,13 +93,13 @@
                             <!-- Image associée au loot -->
                             <label class="image-label" for="loot_image">Remplacer l’image du loot (facultatif) : </label>
                             <input class="input-form" type="file" ref="imageInput" id="loot_image" name="image" accept="image/jpeg,image/png,image/webp" @change="setImageFile">
-                            <img v-if="form.imageUrl" class="loot-image" :src="form.imageUrl" alt="Image actuelle du loot">
+                            <img v-if="form.imageUrl" class="loot-image" :src="form.imageUrl" alt="Image actuelle du loot" width="150" height="150">
                             <small class="image-text-small">L’image actuelle est conservée si tu n’en sélectionnes pas. JPEG, PNG ou WebP, 5 Mo maximum.</small>
                         </div>
 
                         <div v-if="imagePreviewUrl" class="image-preview">
                             <label class="image-preview-label">Aperçu de la nouvelle image sélectionnée : </label>
-                            <img class="loot-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée">
+                            <img class="loot-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée" width="150" height="150">
                         </div>
 
                     </div>
@@ -265,6 +265,7 @@
 
     .loot-image {
         max-width: 150px;
+        object-fit: contain;
     }
 
     .image-label {
@@ -293,6 +294,7 @@
 
     .loot-image-preview {
         max-width: 150px;
+        object-fit: contain;
     }
 
     @media (max-width: 640px) {

@@ -1,4 +1,5 @@
 import * as dungeonsRepository from "../repositories/dungeonsRepository.js";
+import * as monstersRepository from "../repositories/monstersRepository.js";
 import * as uploadDungeonImageServices from "./uploadDungeonImageServices.js";
 import { apiPublicUrl } from "../config/env.js";
 import { createHttpError } from "../utils/errors.js";
@@ -29,6 +30,70 @@ export const getDungeonMonsters = async (dungeonId) => {
     return dungeonsRepository.findDungeonMonsters(dungeonId);
 };
 
+export const getAdminDungeonMonsters = async (dungeonId) => {
+    await getDungeonById(dungeonId, { includeInactive: true });
+    return dungeonsRepository.findDungeonMonsters(dungeonId, { includeInactive: true });
+};
+
+export const addDungeonMonsters = async (dungeonId, monsterIds) => {
+    await getDungeonById(dungeonId, { includeInactive: true });
+
+    const existingMonsters = await monstersRepository.findMonstersByIds(monsterIds);
+    if (existingMonsters.length !== monsterIds.length) {
+        throw createHttpError(404, "Un ou plusieurs monstres sélectionnés sont introuvables");
+    }
+
+    if (existingMonsters.some((monster) => !monster.is_available)) {
+        throw createHttpError(400, "Seuls les monstres disponibles peuvent être associés à un donjon.");
+    }
+
+    try {
+        return await dungeonsRepository.addDungeonMonsters(dungeonId, monsterIds);
+    } catch (error) {
+        if (error.code === "MONSTER_UNAVAILABLE") {
+            throw createHttpError(400, "Seuls les monstres disponibles peuvent être associés à un donjon.");
+        }
+        if (error.code === "ER_NO_REFERENCED_ROW_2") {
+            throw createHttpError(404, "Le donjon ou le monstre est introuvable");
+        }
+        throw error;
+    }
+};
+
+export const deleteDungeonMonster = async (dungeonId, position) => {
+    await getDungeonById(dungeonId, { includeInactive: true });
+
+    const result = await dungeonsRepository.deleteDungeonMonster(dungeonId, position);
+    if (!result) {
+        throw createHttpError(404, "Cette association entre le monstre et le donjon est introuvable");
+    }
+
+    return result;
+};
+
+export const updateDungeonMonsterPosition = async (dungeonId, currentPosition, newPosition) => {
+    await getDungeonById(dungeonId, { includeInactive: true });
+
+    const result = await dungeonsRepository.updateDungeonMonsterPosition(
+        dungeonId,
+        currentPosition,
+        newPosition
+    );
+
+    if (result.notFound) {
+        throw createHttpError(404, "Cette association entre le monstre et le donjon est introuvable");
+    }
+
+    if (result.invalidPosition) {
+        throw createHttpError(
+            400,
+            `La nouvelle position doit être comprise entre 1 et ${result.maxPosition}.`
+        );
+    }
+
+    return result;
+};
+
 // POST /dungeons
 export const createDungeon = async (dungeonData, image) => {
     if (!image) {
@@ -41,7 +106,8 @@ export const createDungeon = async (dungeonData, image) => {
         savedImage = await uploadDungeonImageServices.saveDungeonImage(image, apiPublicUrl);
         return await dungeonsRepository.createDungeon({
             ...dungeonData,
-            image_url: savedImage.url
+            image_url: savedImage.url,
+            is_active: false
         });
     } catch (error) {
         if (savedImage) {
@@ -75,6 +141,12 @@ export const updateDungeon = async (dungeonId, dungeonData, image) => {
     const goldMax = dungeonData.gold_max ?? dungeon.gold_max;
     if (goldMin > goldMax) {
         throw createHttpError(400, "L'or minimum ne peut pas dépasser l'or maximum");
+    }
+
+    if (dungeonData.is_active === true
+        && !dungeon.is_active
+        && !await dungeonsRepository.hasDungeonMonsters(dungeonId)) {
+        throw createHttpError(400, "Associez au moins un monstre disponible avant d'activer ce donjon.");
     }
 
     let savedImage;

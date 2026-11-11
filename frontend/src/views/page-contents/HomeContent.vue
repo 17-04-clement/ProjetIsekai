@@ -22,7 +22,7 @@
             <!-- Logo du portail Isekai dans un conteneur sémantique -->
             <figure class="figure-container">
 
-                <img class="paysage" src="/images/PaysageIsekai_5.jpg" alt="Le Paysage Isekai">
+                <img class="paysage" src="/images/PaysageIsekai_5.jpg" alt="Le Paysage Isekai" width="700" height="500">
 
             </figure>
             

@@ -26,6 +26,45 @@ export const getDungeonMonsters = async (req, res) => {
     return successResponse(res, "Les monstres du donjon ont été récupérés avec succès", monsters);
 };
 
+// GET /dungeons/admin/:id/monsters
+export const getAdminDungeonMonsters = async (req, res) => {
+    const monsters = await dungeonsService.getAdminDungeonMonsters(req.params.id);
+    return successResponse(res, "Les monstres du donjon ont été récupérés avec succès", monsters);
+};
+
+// POST /dungeons/:id/monsters
+export const addDungeonMonster = async (req, res) => {
+    const associations = await dungeonsService.addDungeonMonsters(req.params.id, req.body.monster_ids);
+    return successResponse(res, "Les monstres ont été ajoutés au donjon avec succès", associations, 201);
+};
+
+// DELETE /dungeons/:id/monsters/:position
+export const deleteDungeonMonster = async (req, res) => {
+    const result = await dungeonsService.deleteDungeonMonster(
+        req.params.id,
+        req.params.position
+    );
+    const message = result.dungeonDeactivated
+        ? "Le monstre a été retiré du donjon. Comme il ne contient plus de monstre, le donjon a été désactivé."
+        : "Le monstre a été retiré du donjon avec succès.";
+
+    return successResponse(res, message, result);
+};
+
+// PATCH /dungeons/:id/monsters/:position
+export const updateDungeonMonsterPosition = async (req, res) => {
+    const result = await dungeonsService.updateDungeonMonsterPosition(
+        req.params.id,
+        req.params.position,
+        req.body.new_position
+    );
+    const message = result.unchanged
+        ? "Le monstre est déjà à cette position."
+        : "La position du monstre a été mise à jour avec succès.";
+
+    return successResponse(res, message, result);
+};
+
 // GET /dungeons/admin/:id
 export const getDungeonByIdForAdmin = async (req, res) => {
     const dungeon = await dungeonsService.getDungeonById(req.params.id, { includeInactive: true });

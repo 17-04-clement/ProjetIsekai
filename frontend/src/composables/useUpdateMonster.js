@@ -18,6 +18,7 @@ export function useUpdateMonster() {
         attack: null,
         defense: null,
         experience_reward: null,
+        isAvailable: false,
         imageUrl: null
     });
 
@@ -64,7 +65,7 @@ export function useUpdateMonster() {
         clearMessages();
 
         try {
-            const response = await api.get(`/monsters/${encodeURIComponent(monsterId)}`);
+            const response = await api.get(`/monsters/admin/${encodeURIComponent(monsterId)}`);
             const monster = response.data?.data;
 
             if (!monster || typeof monster !== 'object') {
@@ -82,6 +83,7 @@ export function useUpdateMonster() {
             form.attack = monster.attack ?? null;
             form.defense = monster.defense ?? null;
             form.experience_reward = monster.experience_reward ?? null;
+            form.isAvailable = monster.is_available === true;
             form.imageUrl = monster.image_url ?? null;
             imageFile.value = null;
             clearImagePreview();
@@ -113,7 +115,7 @@ export function useUpdateMonster() {
                 isLoading.value = false;
             }
         }
-    }
+    };
 
     function validateForm() {
 
@@ -150,6 +152,11 @@ export function useUpdateMonster() {
             (value) => Number.isInteger(value) && value >= 0 && value <= 4294967295
         )) {
             error.value = 'L’attaque, la défense et l’expérience doivent être des entiers positifs ou nuls.';
+            return false;
+        }
+
+        if (typeof form.isAvailable !== 'boolean') {
+            error.value = 'Sélectionnez la disponibilité du monstre.';
             return false;
         }
 
@@ -203,7 +210,8 @@ export function useUpdateMonster() {
                 attack: form.attack,
                 defense: form.defense,
                 experience_reward: form.experience_reward,
-                description: form.description.trim()
+                description: form.description.trim(),
+                is_available: form.isAvailable
             };
 
             let response;

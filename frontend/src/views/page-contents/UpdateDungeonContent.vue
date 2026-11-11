@@ -99,13 +99,13 @@
                             <!-- Image associée au donjon -->
                             <label class="required image-label" for="dungeon_image">Image du donjon : </label>
                             <input class="input-form" type="file" ref="imageInput" id="dungeon_image" name="image" accept="image/jpeg,image/png,image/webp" @change="setImageFile">
-                            <img v-if="form.imageUrl" class="dungeon-image" :src="form.imageUrl" alt="Image actuelle du donjon">
+                            <img v-if="form.imageUrl" class="dungeon-image" :src="form.imageUrl" alt="Image actuelle du donjon" width="150" height="150">
                             <small class="image-text-small">Choisis une nouvelle image pour remplacer l’actuelle. JPEG, PNG ou WebP, 5 Mo maximum.</small>
                         </div>
 
                         <div v-if="imagePreviewUrl" class="image-preview">
                             <label class="image-preview-label">Aperçu de la nouvelle image sélectionnée : </label>
-                            <img class="dungeon-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée">
+                            <img class="dungeon-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée" width="150" height="150">
                         </div>
 
                         <div class="is-active">
@@ -114,6 +114,7 @@
                                 <option :value="true">Activer le donjon maintenant</option>
                                 <option :value="false">Désactiver le donjon pour l’instant</option>
                             </select>
+                            <small class="small-text">Un donjon doit contenir au moins un monstre pour pouvoir être activé.</small>
                         </div>
 
                     </div>
@@ -307,6 +308,11 @@
 
     .dungeon-image-preview {
         max-width: 150px;
+        object-fit: contain;
+    }
+
+    .small-text {
+        color: aliceblue;
     }
 
     @media (max-width: 640px) {

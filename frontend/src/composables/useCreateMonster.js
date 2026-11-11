@@ -22,6 +22,7 @@ export function useCreateMonster() {
 
     const error = ref('');
     const success = ref('');
+    const createdMonsterId = ref(null);
     const isSubmitting = ref(false);
     const imageFile = ref(null);
     const imageInput = ref(null);
@@ -148,6 +149,7 @@ export function useCreateMonster() {
             return false;
         }
 
+        createdMonsterId.value = null;
         isSubmitting.value = true;
 
         try {
@@ -164,6 +166,9 @@ export function useCreateMonster() {
             const response = await api.post('/monsters', monsterData);
 
             success.value = response.data.message || 'Le monstre a été créé avec succès.';
+            createdMonsterId.value = response.data?.data?.id
+                ?? response.data?.data?.insertId
+                ?? null;
 
             resetForm();
 
@@ -196,6 +201,7 @@ export function useCreateMonster() {
         form,
         error,
         success,
+        createdMonsterId,
         isSubmitting,
         imageFile,
         imagePreviewUrl,

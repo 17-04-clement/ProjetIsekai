@@ -32,6 +32,10 @@ import LootList from '@/views/LootList.vue'
 import LootDetailsAdmin from '@/views/LootDetailsAdmin.vue'
 import AddLoot from '@/views/AddLoot.vue'
 import UpdateLoot from '@/views/UpdateLoot.vue'
+import ManageDungeonMonsters from '@/views/ManageDungeonMonsters.vue'
+import ManageMonsterLoots from '@/views/ManageMonsterLoots.vue'
+import AddDungeonMonster from '@/views/AddDungeonMonster.vue'
+import AddMonsterLoot from '@/views/AddMonsterLoot.vue'
 
 const routes = [
     {
@@ -207,6 +211,30 @@ const routes = [
         name: 'admin-loot',
         meta: { requiresAuth: true, requiresAdmin: true },
         component: LootList
+    },
+    {
+        path: '/dashboard/admin/dungeons/:id/manage',
+        name: 'admin-manage-dungeon-monsters',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: ManageDungeonMonsters
+    },
+    {
+        path: '/dashboard/admin/dungeons/:id/add-monster',
+        name: 'admin-add-dungeon-monster',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: AddDungeonMonster
+    },
+    {
+        path: '/dashboard/admin/monsters/:id/manage',
+        name: 'admin-manage-monster-loots',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: ManageMonsterLoots
+    },
+    {
+        path: '/dashboard/admin/monsters/:id/add-loot',
+        name: 'admin-add-monster-loot',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: AddMonsterLoot
     },
     {
         path: '/:pathMatch(.*)*',

@@ -20,20 +20,23 @@
 
     const emit = defineEmits(['close', 'deleted']);
     const isDeleted = ref(false);
+    const successMessage = ref('');
 
     watch(() => props.visible, (visible) => {
         if (visible) {
             isDeleted.value = false;
+            successMessage.value = '';
             error.value = null;
         }
     });
 
     const handleConfirmDelete = async (monsterId) => {
 
-        const success = await handleDeleteMonster(monsterId);
+        const message = await handleDeleteMonster(monsterId);
 
-        if (success) {
+        if (message) {
             isDeleted.value = true;
+            successMessage.value = message;
             emit('deleted');
         }
     };
@@ -48,7 +51,7 @@
 
         <div v-if="isDeleted" class="delete-success" role="status" aria-live="polite">
 
-            <p>Le monstre a été supprimé avec succès.</p>
+            <p>{{ successMessage }}</p>
 
             <button class="cancel-modal" @click="$emit('close')">
                 Fermer
@@ -62,7 +65,12 @@
 
                 <p class="delete-text">Voulez-vous vraiment supprimer le monstre ? :</p>
                 <p class="delete-text"><b>"{{ props.monsterName }}"</b></p>
-                <p class="delete-text">(Les données liées aux joueurs et aux monstres seront supprimées à jamais)</p>
+                <p class="delete-text">
+                    Ses associations aux donjons seront supprimées. Tout donjon qui n’aura alors plus de monstre disponible sera désactivé.
+                </p>
+                <p class="delete-text">
+                    La fiche du monstre et ses associations de butins seront supprimées; les fiches des butins, elles, seront conservées.
+                </p>
 
             </div>
 
@@ -87,7 +95,7 @@
 <style scoped>
 
     .text-container {
-        height: 115px;
+        min-height: 150px;
         margin: 10px;
         display: flex;
         flex-direction: column;

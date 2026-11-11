@@ -51,6 +51,8 @@
                     :src="monster.image_url"
                     :alt="`Image de ${monster.name}`"
                     loading="lazy"
+                    width="300"
+                    height="120"
                 >
 
                 <span v-else class="monster-placeholder" aria-hidden="true">❔</span>

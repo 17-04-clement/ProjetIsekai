@@ -138,8 +138,8 @@ export const deleteLoot = async (lootId) => {
         throw createHttpError(404, "Loot introuvable");
     }
 
-    const deleted = await lootsRepository.deleteLoot(lootId);
-    if (!deleted) {
+    const deletion = await lootsRepository.deleteLoot(lootId);
+    if (!deletion.deleted) {
         throw createHttpError(404, "Loot introuvable");
     }
 
@@ -156,5 +156,9 @@ export const deleteLoot = async (lootId) => {
         }
     }
 
-    return { imageCleanupFailed };
+    return {
+        imageCleanupFailed,
+        deactivatedMonsters: deletion.deactivatedMonsters,
+        deactivatedDungeons: deletion.deactivatedDungeons
+    };
 };

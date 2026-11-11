@@ -1,10 +1,13 @@
 <script setup>
 
     import { ref } from 'vue';
+    import { useRouter } from 'vue-router';
     import { useCreateDungeon } from '@/composables/useCreateDungeon.js';
     import BaseModal from '@/components/BaseModal.vue';
 
     const isSuccessModalVisible = ref(false);
+    const router = useRouter();
+    const createdDungeonId = ref('');
 
     const {
         form,
@@ -19,8 +22,16 @@
 
     async function submitDungeon() {
         isSuccessModalVisible.value = false;
+        createdDungeonId.value = form.id.trim();
         const created = await createDungeon();
         isSuccessModalVisible.value = created;
+    }
+
+    function goToDungeonMonsters() {
+        router.push({
+            name: 'admin-manage-dungeon-monsters',
+            params: { id: createdDungeonId.value }
+        });
     }
 
 </script>
@@ -39,8 +50,8 @@
                 @close="isSuccessModalVisible = false"
             >
                 <p class="success-modal-message" role="status" aria-live="polite">{{ success }}</p>
-                <button class="success-modal-button" type="button" @click="isSuccessModalVisible = false">
-                    Fermer
+                <button class="success-modal-button" type="button" @click="goToDungeonMonsters">
+                    Cliquer ici pour ajouter des monstres au donjon
                 </button>
             </BaseModal>
 
@@ -103,16 +114,10 @@
                                 class="dungeon-image-preview"
                                 :src="imagePreviewUrl"
                                 alt="Aperçu de l’image sélectionnée pour le donjon"
+                                width="150"
+                                height="150"
                             >
                             <small>Formats acceptés : JPEG, PNG ou WebP. Taille maximale : 5 Mo.</small>
-                        </div>
-
-                        <div class="is-active">
-                            <label class="required" for="dungeon_is_active">Accessibilité :</label>
-                            <select v-model="form.isActive" class="input-select" @change="clearMessages" id="dungeon_is_active" name="dungeon_is_active" required>
-                                <option :value="true">Activer le donjon maintenant</option>
-                                <option :value="false">Désactiver le donjon pour l’instant</option>
-                            </select>
                         </div>
 
                     </div>
@@ -121,7 +126,9 @@
                     <!-- Soumission -->
                     <div class="button-soumission">
 
-                        <p class="submit-text">Vérifiez les informations avant d’ajouter ce donjon.</p>
+                        <p class="submit-text">
+                            Le donjon sera créé désactivé. Vous pourrez lui associer des monstres avant de l’activer.
+                        </p>
 
                         <button type="submit" class="submit-add-dungeon-button" :disabled="isSubmitting">
                             {{ isSubmitting ? 'Création en cours…' : 'Ajouter le donjon !' }}
@@ -260,7 +267,26 @@
     }
 
     .success-modal-button {
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
         background: linear-gradient(90deg, #3498db, #8e44ad);
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .success-modal-button:hover {
+        background: linear-gradient(90deg, #8e44ad, #3498db);
+        box-shadow: 0 0 15px rgb(255 255 255 / 40%);
+        transform: scale(1.05);
+    }
+
+    .success-modal-button:focus-visible {
+        outline: 3px solid #ffd484;
+        outline-offset: 3px;
     }
 
     .submit-add-dungeon-button:disabled {
@@ -284,6 +310,7 @@
         grid-row: 2;
         grid-column: 1;
         max-width: 150px;
+        object-fit: contain;
     }
 
     .image input#dungeon_image {

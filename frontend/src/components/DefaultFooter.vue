@@ -62,7 +62,47 @@
         backDashboardUserListQuery: {
             type: Object,
             default: () => ({}),
-        }
+        },
+        showBackDetailDungeon: {
+            type: Boolean,
+            default: false,
+        },
+        backDetailDungeonId: {
+            type: [String, Number],
+            default: null,
+        },
+        showBackManageDungeonMonsters: {
+            type: Boolean,
+            default: false,
+        },
+        backManageDungeonMonstersId: {
+            type: [String, Number],
+            default: null,
+        },
+        backManageDungeonMonstersQuery: {
+            type: Object,
+            default: () => ({}),
+        },
+        showBackDetailMonster: {
+            type: Boolean,
+            default: false,
+        },
+        backDetailMonsterId: {
+            type: [String, Number],
+            default: null,
+        },
+        showBackManageMonsterLoots: {
+            type: Boolean,
+            default: false,
+        },
+        backManageMonsterLootsId: {
+            type: [String, Number],
+            default: null,
+        },
+        backManageMonsterLootsQuery: {
+            type: Object,
+            default: () => ({}),
+        },
     });
 
     async function returnFromNotFound() {
@@ -117,6 +157,42 @@
 
         <div v-if="showBackDashboardUserList">
             <router-link :to="{ path: '/dashboard/admin/users', query: backDashboardUserListQuery }" class="btn-retour">🔙 Retour à la liste des utilisateurs</router-link>
+        </div>
+
+        <div v-if="showBackDetailDungeon">
+            <router-link
+                :to="{ name: 'admin-dungeon-details', params: { id: backDetailDungeonId } }"
+                class="btn-retour"
+            >
+                🔙 Retour au détail du donjon
+            </router-link>
+        </div>
+
+        <div v-if="showBackManageDungeonMonsters">
+            <router-link
+                :to="{ name: 'admin-manage-dungeon-monsters', params: { id: backManageDungeonMonstersId }, query: backManageDungeonMonstersQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la gestion des monstres du donjon
+            </router-link>
+        </div>
+
+        <div v-if="showBackDetailMonster">
+            <router-link
+                :to="{ name: 'admin-monster-details', params: { id: backDetailMonsterId } }"
+                class="btn-retour"
+            >
+                🔙 Retour au détail du monstre
+            </router-link>
+        </div>
+
+        <div v-if="showBackManageMonsterLoots">
+            <router-link
+                :to="{ name: 'admin-manage-monster-loots', params: { id: backManageMonsterLootsId }, query: backManageMonsterLootsQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la gestion des butins du monstre
+            </router-link>
         </div>
 
         <slot />

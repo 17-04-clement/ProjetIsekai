@@ -16,9 +16,8 @@ export function useDeleteMonster() {
 
         try {
 
-            await api.delete(`/monsters/${monsterId}`);
-
-            return true;
+            const response = await api.delete(`/monsters/${monsterId}`);
+            return response.data?.message || 'Le monstre a été supprimé avec succès.';
 
         } catch (err) {
             error.value = err.response?.data?.message

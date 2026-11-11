@@ -1,4 +1,5 @@
 import * as monstersRepository from '../repositories/monstersRepository.js';
+import * as lootsRepository from '../repositories/lootsRepository.js';
 import * as uploadMonsterImageServices from './uploadMonsterImageServices.js';
 import { apiPublicUrl } from "../config/env.js";
 import { createHttpError } from "../utils/errors.js";
@@ -8,12 +9,26 @@ export const getAllMonsters = async () => {
     return monstersRepository.findAllMonsters();
 };
 
+export const getAllMonstersForAdmin = async () => {
+    return monstersRepository.findAllMonsters({ includeUnavailable: true });
+};
+
 // GET /monsters/:id
 export const getMonsterById = async (monsterId) => {
     const monster = await monstersRepository.findMonsterById(monsterId);
 
     if (!monster) {
         throw createHttpError(404, 'Monstre introuvable');
+    }
+
+    return monster;
+};
+
+export const getMonsterByIdForAdmin = async (monsterId) => {
+    const monster = await monstersRepository.findMonsterById(monsterId, { includeUnavailable: true });
+
+    if (!monster) {
+        throw createHttpError(404, "Monstre introuvable");
     }
 
     return monster;
@@ -28,6 +43,64 @@ export const getMonsterLoots = async (monsterId) => {
     }
 
     return monstersRepository.findMonsterLoots(monsterId);
+};
+
+export const getMonsterLootsForAdmin = async (monsterId) => {
+    await getMonsterByIdForAdmin(monsterId);
+    return monstersRepository.findAdminMonsterLoots(monsterId);
+};
+
+export const addMonsterLoots = async (monsterId, lootAssociations) => {
+    await getMonsterByIdForAdmin(monsterId);
+
+    const lootIds = lootAssociations.map(({ loot_id }) => loot_id);
+    const existingLoots = await Promise.all(lootIds.map((lootId) => lootsRepository.findLootById(lootId)));
+    if (existingLoots.some((loot) => !loot)) {
+        throw createHttpError(404, "Un ou plusieurs butins sélectionnés sont introuvables");
+    }
+
+    const existingAssociationIds = await monstersRepository.findExistingMonsterLootIds(monsterId, lootIds);
+    if (existingAssociationIds.length > 0) {
+        throw createHttpError(409, "Un ou plusieurs butins sont déjà associés à ce monstre");
+    }
+
+    try {
+        return await monstersRepository.addMonsterLoots(monsterId, lootAssociations);
+    } catch (error) {
+        if (error.code === "ER_NO_REFERENCED_ROW_2") {
+            throw createHttpError(404, "Le monstre ou le butin est introuvable");
+        }
+        if (error.code === "ER_DUP_ENTRY") {
+            throw createHttpError(409, "Un ou plusieurs butins sont déjà associés à ce monstre");
+        }
+        throw error;
+    }
+};
+
+export const updateMonsterLoot = async (monsterId, lootId, lootData) => {
+    await getMonsterByIdForAdmin(monsterId);
+
+    if (lootData.quantity_min > lootData.quantity_max) {
+        throw createHttpError(400, "La quantité minimale ne peut pas dépasser la quantité maximale");
+    }
+
+    const updated = await monstersRepository.updateMonsterLoot(monsterId, lootId, lootData);
+    if (!updated) {
+        throw createHttpError(404, "Cette association entre le monstre et le butin est introuvable");
+    }
+
+    return true;
+};
+
+export const deleteMonsterLoot = async (monsterId, lootId) => {
+    await getMonsterByIdForAdmin(monsterId);
+
+    const result = await monstersRepository.deleteMonsterLoot(monsterId, lootId);
+    if (!result) {
+        throw createHttpError(404, "Cette association entre le monstre et le butin est introuvable");
+    }
+
+    return result;
 };
 
 // POST /monsters
@@ -66,10 +139,16 @@ export const createMonster = async (monsterData, image) => {
 
 // PATCH /monsters/:id
 export const updateMonster = async (monsterId, monsterData, image) => {
-    const monster = await monstersRepository.findMonsterById(monsterId);
+    const monster = await monstersRepository.findMonsterById(monsterId, { includeUnavailable: true });
 
     if (!monster) {
         throw createHttpError(404, "Monstre introuvable");
+    }
+
+    if (monsterData.is_available === true
+        && !monster.is_available
+        && !await monstersRepository.hasMonsterLoots(monsterId)) {
+        throw createHttpError(400, "Associez au moins un butin avant de rendre ce monstre disponible.");
     }
 
     let savedImage;
@@ -90,8 +169,10 @@ export const updateMonster = async (monsterId, monsterData, image) => {
         }
     }
 
+    let deactivatedDungeons = 0;
     try {
-        await monstersRepository.updateMonster(monsterId, updates);
+        const updateResult = await monstersRepository.updateMonster(monsterId, updates);
+        deactivatedDungeons = updateResult.deactivatedDungeons;
     } catch (error) {
         if (savedImage) {
             try {
@@ -103,6 +184,10 @@ export const updateMonster = async (monsterId, monsterData, image) => {
                     "Le monstre n'a pas été mis à jour et sa nouvelle image temporaire n'a pas pu être supprimée."
                 );
             }
+        }
+
+        if (error.code === "MONSTER_WITHOUT_LOOTS") {
+            throw createHttpError(400, "Associez au moins un butin avant de rendre ce monstre disponible.");
         }
 
         if (error.code === "ER_DUP_ENTRY") {
@@ -124,23 +209,24 @@ export const updateMonster = async (monsterId, monsterData, image) => {
     }
 
     return {
-        monster: await monstersRepository.findMonsterById(monsterId),
+        monster: await monstersRepository.findMonsterById(monsterId, { includeUnavailable: true }),
         imageUnchanged,
-        previousImageCleanupFailed
+        previousImageCleanupFailed,
+        deactivatedDungeons
     };
 };
 
 // DELETE /monsters/:id
 export const deleteMonster = async (monsterId) => {
-    const monster = await monstersRepository.findMonsterById(monsterId);
+    const monster = await monstersRepository.findMonsterById(monsterId, { includeUnavailable: true });
 
     if (!monster) {
         throw createHttpError(404, "Monstre introuvable");
     }
 
-    const deleted = await monstersRepository.deleteMonster(monsterId);
+    const deletion = await monstersRepository.deleteMonster(monsterId);
 
-    if (!deleted) {
+    if (!deletion.deleted) {
         throw createHttpError(404, "Monstre introuvable");
     }
 
@@ -157,5 +243,8 @@ export const deleteMonster = async (monsterId) => {
         }
     }
 
-    return { imageCleanupFailed };
+    return {
+        imageCleanupFailed,
+        deactivatedDungeons: deletion.deactivatedDungeons
+    };
 };

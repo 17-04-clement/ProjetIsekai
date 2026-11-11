@@ -399,7 +399,7 @@
     }
 
     .users-table td {
-        max-width: 100px;
+        max-width: 150px;
         padding: 20px 5px;
         color: #f0f7ff;
         border: 1px solid rgba(130, 200, 255, 0.35);

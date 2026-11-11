@@ -122,8 +122,6 @@
                             </button>
                         </th>
 
-                        <th>Récompense en or</th>
-
                         <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
                             <button type="button" class="sort-button" @click="toggleSort('created_at')">
                                 Donjons créé le <span aria-hidden="true">{{sortIndicator('created_at')}}</span>
@@ -163,8 +161,6 @@
 
                         <td>{{value.required_level}}</td>
 
-                        <td>🪙 {{ value.gold_min }}–{{ value.gold_max }}</td>
-
                         <td>{{formatDate(value.created_at)}}</td>
 
                         <td>
@@ -176,12 +172,20 @@
                         <td>
                             <div class="manage-container">
 
-                                <button title="Supprimer un donjon" class="manage-button" @click="openDeleteModal(value.id, value.name)">
+                                <button @click="openDeleteModal(value.id, value.name) "title="Supprimer un donjon" class="manage-button">
                                     ❌
                                 </button>
                                 
                                 <router-link :to="{ name: 'admin-update_dungeon', params: { id: value.id } }" title="Modifier le donjon" class="manage-button">
                                     📝
+                                </router-link>
+
+                                <router-link
+                                    :to="{ name: 'admin-manage-dungeon-monsters', params: { id: value.id }, query: { ...route.query, returnTo: 'dungeon-list' } }"
+                                    title="Gérer les monstres du donjon"
+                                    class="manage-button"
+                                >
+                                    💀
                                 </router-link>
 
                             </div>
@@ -452,7 +456,7 @@
     }
 
     .dungeons-table td {
-        max-width: 120px;
+        max-width: 150px;
         padding: 20px 5px;
         color: #f0f7ff;
         border: 1px solid rgba(130, 200, 255, 0.35);

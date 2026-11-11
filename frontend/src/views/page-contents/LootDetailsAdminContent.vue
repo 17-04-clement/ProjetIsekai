@@ -93,15 +93,13 @@
                     <dt>Image du loot</dt>
 
                     <dd>
-                        <img
-                            v-if="loot.image_url && failedImageUrl !== loot.image_url"
-                            :src="loot.image_url"
-                            :alt="`Image de ${loot.name}`"
-                            @error="handleImageError"
-                        >
+
+                        <img v-if="loot.image_url && failedImageUrl !== loot.image_url" :src="loot.image_url" :alt="`Image de ${loot.name}`" @error="handleImageError" width="200" height="150">
+
                         <p v-else>
                             {{ loot.image_url ? "L'image du loot n'a pas pu être chargée." : "Aucune image n'est associée à ce loot." }}
                         </p>
+
                     </dd>
 
                 </div>
@@ -223,8 +221,8 @@
     }
 
     .details-image img {
-        max-width: min(100%, 320px);
-        max-height: 200px;
+        max-width: min(100%, 200px);
+        max-height: 150px;
         object-fit: contain;
     }
 

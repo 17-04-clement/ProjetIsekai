@@ -3,7 +3,7 @@
     import { ref } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
 
-    import { useAllMonsters } from '@/composables/useAllMonsters.js';
+    import { useAdminMonsters } from '@/composables/useAdminMonsters.js';
     import { useMonsterListFilters } from '@/composables/useMonsterListFilters.js';
 
     import { formatDate } from '@/utils/helpers.js';
@@ -14,7 +14,7 @@
 
     const router = useRouter();
 
-    const { monsters, loading, error, loadMonsters } = useAllMonsters();
+    const { monsters, loading, error, loadMonsters } = useAdminMonsters();
 
     const {
         recherche,
@@ -102,6 +102,8 @@
 
                         <th>Image du monstre</th>
 
+                        <th>Disponibilité</th>
+
                         <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
                             <button type="button" class="sort-button" @click="toggleSort('created_at')">
                                 Date de création <span aria-hidden="true">{{ sortIndicator('created_at') }}</span>
@@ -117,12 +119,12 @@
                 <tbody>
 
                     <tr v-if="loading">
-                        <td colspan="5">Chargement des monstres…</td>
+                        <td colspan="6">Chargement des monstres…</td>
                     </tr>
 
                     <tr v-else-if="error">
 
-                        <td colspan="5" role="alert">
+                        <td colspan="6" role="alert">
                             Impossible de charger les monstres.
                             <button type="button" class="reset-button" @click="loadMonsters">Réessayer</button>
                         </td>
@@ -162,8 +164,16 @@
                                     :src="value.image_url"
                                     :alt="`Image de ${value.name}`"
                                     loading="lazy"
+                                    width="100"
+                                    height="100"
                                 >
                                 <span v-else>Aucune image</span>
+                            </td>
+
+                            <td>
+                                <span :class="value.is_available ? 'availability-available' : 'availability-unavailable'">
+                                    {{ value.is_available ? 'Disponible' : 'Indisponible' }}
+                                </span>
                             </td>
 
                             <td>
@@ -175,12 +185,20 @@
                             <td>
                                 <div class="manage-container">
 
-                                    <button title="Supprimer un monstre" class="manage-button" @click="openDeleteModal(value.id, value.name)">
+                                    <button title="Supprimer le monstre" class="manage-button" @click="openDeleteModal(value.id, value.name)">
                                         ❌
                                     </button>
                                     
                                     <router-link :to="{ name: 'admin-update_monster', params: { id: value.id } }" title="Modifier le monstre" class="manage-button">
                                         📝
+                                    </router-link>
+
+                                    <router-link
+                                        :to="{ name: 'admin-manage-monster-loots', params: { id: value.id }, query: { ...route.query, returnTo: 'monster-list' } }"
+                                        title="Gérer les butins du monstre"
+                                        class="manage-button"
+                                    >
+                                        🪎
                                     </router-link>
 
                                 </div>
@@ -189,7 +207,7 @@
                         </tr>
 
                         <tr v-if="filteredMonsters.length === 0">
-                            <td colspan="5">Aucun monstre ne correspond à cette recherche.</td>
+                            <td colspan="6">Aucun monstre ne correspond à cette recherche.</td>
                         </tr>
 
                     </template>
@@ -213,6 +231,25 @@
 </template>
 
 <style scoped>
+
+    .availability-available,
+    .availability-unavailable {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .availability-available {
+        background: #d7f5df;
+        color: #14532d;
+    }
+
+    .availability-unavailable {
+        background: #ffe0df;
+        color: #7f1d1d;
+    }
 
     .monsters-list-controls {
         width: 80%;
@@ -410,7 +447,7 @@
     }
 
     .monsters-table td {
-        max-width: 120px;
+        max-width: 150px;
         padding: 20px 5px;
         color: #f0f7ff;
         border: 1px solid rgba(130, 200, 255, 0.35);

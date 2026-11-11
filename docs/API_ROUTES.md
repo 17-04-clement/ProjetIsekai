@@ -80,14 +80,24 @@ Toutes ces routes nécessitent un JWT valide. Les routes d'administration néces
 |----------|-----------------------|----------------|------------------------------------------------------------------------------|
 | `GET`    | `/dungeons`           | Connecté       | Récupérer les donjons actifs, triés par niveau requis puis par nom           |
 | `GET`    | `/dungeons/:id`       | Connecté       | Récupérer un donjon actif par son identifiant                                |
-| `GET`    | `/dungeons/:id/monsters` | Connecté     | Récupérer les monstres d'un donjon actif, dans leur ordre d'apparition         |
+| `GET`    | `/dungeons/:id/monsters` | Connecté     | Récupérer les monstres disponibles d'un donjon actif et leur position           |
 | `GET`    | `/dungeons/admin`     | Administrateur | Récupérer tous les donjons, actifs ou non                                    |
 | `GET`    | `/dungeons/admin/:id` | Administrateur | Récupérer un donjon par son identifiant, y compris s'il est désactivé        |
-| `POST`   | `/dungeons`           | Administrateur | Créer un donjon avec une image dans une requête `multipart/form-data`        |
+| `GET`    | `/dungeons/admin/:id/monsters` | Administrateur | Récupérer les monstres associés, même si le donjon est désactivé |
+| `POST`   | `/dungeons`           | Administrateur | Créer un donjon désactivé avec une image dans une requête `multipart/form-data` |
+| `POST`   | `/dungeons/:id/monsters` | Administrateur | Ajouter un ou plusieurs monstres à la fin de la liste d'un donjon |
+| `DELETE` | `/dungeons/:id/monsters/:position` | Administrateur | Retirer une association monstre-donjon et réajuster les positions |
+| `PATCH`  | `/dungeons/:id/monsters/:position` | Administrateur | Déplacer un monstre vers une autre position du donjon |
 | `PATCH`  | `/dungeons/:id`       | Administrateur | Modifier les champs du donjon et éventuellement remplacer son image         |
 | `DELETE` | `/dungeons/:id`       | Administrateur | Supprimer définitivement un donjon et les historiques qui lui sont associés  |
 
-Les réponses des routes de donjons incluent les champs `image_url`, `gold_min` et `gold_max`. Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). La création attend les champs `id`, `name`, `required_level`, `gold_min`, `gold_max`, `description`, `is_active` et le fichier obligatoire `image` (JPEG, PNG ou WebP, 5 Mo maximum), envoyés en `multipart/form-data`. Les bornes d'or sont des entiers non signés, facultatifs côté API (valeur par défaut `0`) et la borne minimale ne peut pas dépasser la borne maximale. L'image est enregistrée par le backend et son URL est associée au donjon créé. Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `gold_min`, `gold_max`, `description`, `image_url` et `is_active`; pour remplacer l'image, envoyer le fichier `image` dans une requête `multipart/form-data`. Si aucun fichier n'est envoyé, l'image actuelle est conservée. Si le fichier sélectionné est strictement identique octet par octet à l'image actuelle, le fichier existant est conservé. Lorsqu'une image gérée localement est remplacée avec succès, l'ancien fichier est supprimé du serveur. La suppression définitive d'un donjon supprime aussi son image si elle est stockée localement par l'application; les images externes ne sont pas supprimées.
+Les réponses des routes de donjons incluent les champs `image_url`, `gold_min` et `gold_max`. Les identifiants de donjon utilisent des minuscules, des chiffres et des tirets bas (`_`). La création attend les champs `id`, `name`, `required_level`, `gold_min`, `gold_max`, `description` et le fichier obligatoire `image` (JPEG, PNG ou WebP, 5 Mo maximum), envoyés en `multipart/form-data`; le nouveau donjon est toujours créé désactivé. Les bornes d'or sont des entiers non signés, facultatifs côté API (valeur par défaut `0`) et la borne minimale ne peut pas dépasser la borne maximale. L'image est enregistrée par le backend et son URL est associée au donjon créé. Une mise à jour `PATCH` accepte un ou plusieurs champs parmi `name`, `required_level`, `gold_min`, `gold_max`, `description`, `image_url` et `is_active`; un donjon ne peut pas être activé tant qu'il ne contient aucun monstre disponible. Pour remplacer l'image, envoyer le fichier `image` dans une requête `multipart/form-data`. Si aucun fichier n'est envoyé, l'image actuelle est conservée. Si le fichier sélectionné est strictement identique octet par octet à l'image actuelle, le fichier existant est conservé. Lorsqu'une image gérée localement est remplacée avec succès, l'ancien fichier est supprimé du serveur. La suppression définitive d'un donjon supprime aussi son image si elle est stockée localement par l'application; les images externes ne sont pas supprimées.
+
+L'ajout attend un corps JSON contenant `monster_ids`, un tableau d'identifiants numériques. Seuls les monstres disponibles peuvent être associés. Les associations sont enregistrées ensemble dans une transaction et reçoivent les positions suivantes du donjon, dans l'ordre du tableau. Une liste vide ou contenant des identifiants en double est refusée.
+
+La suppression cible la position de l'association dans le donjon afin de ne pas supprimer la fiche globale du monstre. Les positions suivantes sont compactées; si le dernier monstre disponible est retiré, le donjon est automatiquement désactivé. Les routes publiques des donjons masquent aussi tout monstre indisponible et les donjons qui n'ont aucun monstre disponible.
+
+La modification de position attend un corps JSON contenant `new_position` entre `1` et le nombre actuel de monstres. Le monstre est déplacé à cette place et les autres associations sont décalées dans une transaction.
 
 ### 🖼️ Images des donjons
 
@@ -103,14 +113,22 @@ Toutes ces routes nécessitent un JWT valide. Les routes de création, modificat
 
 | Méthode  | Route          | Accès          | Description                                                      |
 |----------|----------------|----------------|------------------------------------------------------------------|
-| `GET`    | `/monsters`           | Connecté       | Récupérer tous les monstres                                       |
+| `GET`    | `/monsters`           | Connecté       | Récupérer les monstres disponibles dans le jeu                     |
+| `GET`    | `/monsters/admin`     | Administrateur | Récupérer tous les monstres, disponibles ou non                    |
+| `GET`    | `/monsters/admin/:id` | Administrateur | Récupérer un monstre, même s'il est indisponible                    |
+| `GET`    | `/monsters/admin/:id/loots` | Administrateur | Récupérer les butins associés, même si le monstre est indisponible |
 | `GET`    | `/monsters/:id`       | Connecté       | Récupérer un monstre par son identifiant numérique                |
-| `GET`    | `/monsters/:id/loots` | Connecté       | Récupérer les loots, chances de drop et quantités d'un monstre    |
-| `POST`   | `/monsters`           | Administrateur | Créer un monstre avec une image obligatoire                       |
-| `PATCH`  | `/monsters/:id`       | Administrateur | Modifier les informations d'un monstre et éventuellement l'image |
-| `DELETE` | `/monsters/:id`       | Administrateur | Supprimer définitivement un monstre                               |
+| `GET`    | `/monsters/:id/loots` | Connecté       | Récupérer le monstre, ses loots, chances de drop et quantités     |
+| `POST`   | `/monsters`           | Administrateur | Créer un monstre indisponible avec une image obligatoire           |
+| `POST`   | `/monsters/:id/loots` | Administrateur | Associer plusieurs butins avec chances et quantités                |
+| `PATCH`  | `/monsters/:id/loots/:lootId` | Administrateur | Modifier une association butin-monstre                     |
+| `DELETE` | `/monsters/:id/loots/:lootId` | Administrateur | Retirer une association; sans butin le monstre et les donjons concernés sont désactivés |
+| `PATCH`  | `/monsters/:id`       | Administrateur | Modifier les informations et la disponibilité du monstre          |
+| `DELETE` | `/monsters/:id`       | Administrateur | Supprimer définitivement un monstre et désactiver les donjons devenus vides |
 
-La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense`, `experience_reward` et le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
+La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense`, `experience_reward` et le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Le monstre est créé indisponible. Pour le rendre disponible dans le bestiaire et les rencontres de donjons, associez-lui au moins un butin puis envoyez `is_available: true` avec une mise à jour `PATCH`. Retirer son dernier butin le rend automatiquement indisponible; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés. Rendre un monstre indisponible via `PATCH` applique la même règle. La suppression d'un monstre supprime ses associations aux donjons; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés et les positions restantes sont compactées. Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
+
+L'ajout de butins attend un corps JSON `loots` contenant un ou plusieurs objets avec `loot_id`, `drop_chance` (de 0 à 100), `quantity_min` et `quantity_max`. La quantité minimale ne peut pas dépasser la quantité maximale. Les monstres indisponibles ne sont pas retournés par les routes publiques; les donjons visibles dans le jeu doivent également contenir au moins un monstre disponible.
 
 | Méthode | Route                        | Accès  | Description                                            |
 |---------|------------------------------|--------|--------------------------------------------------------|
@@ -128,7 +146,7 @@ Toutes ces routes nécessitent un JWT valide. Les routes de création, modificat
 | `PATCH`  | `/loots/:id` | Administrateur | Modifier les informations d'un loot et éventuellement son image   |
 | `DELETE` | `/loots/:id` | Administrateur | Supprimer définitivement un loot et ses associations               |
 
-La création accepte les champs `slug`, `name` et `description`, ainsi qu'un fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` accepte un ou plusieurs de ces champs, une URL `image_url` ou un fichier `image` facultatif pour remplacer l'image. Les images téléversées sont stockées dans `backend/uploads/images/loots/` et servies publiquement sous `/images/loots/`. La suppression d'un loot supprime également ses associations dans `monster_loots` et `user_inventory` via les clés étrangères en cascade.
+La création accepte les champs `slug`, `name` et `description`, ainsi qu'un fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` accepte un ou plusieurs de ces champs, une URL `image_url` ou un fichier `image` facultatif pour remplacer l'image. Les images téléversées sont stockées dans `backend/uploads/images/loots/` et servies publiquement sous `/images/loots/`. La suppression d'un loot supprime également ses associations dans `monster_loots` et `user_inventory` via les clés étrangères en cascade. Les monstres qui n'ont alors plus aucun butin sont automatiquement rendus indisponibles, ainsi que les donjons qui n'ont plus de monstre disponible.
 
 | Méthode | Route                     | Accès  | Description                                         |
 |---------|---------------------------|--------|-----------------------------------------------------|
@@ -161,8 +179,12 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard/admin/dungeons/:id`      | Administrateur | Détail d'un donjon                             |
 | `/dashboard/admin/add_dungeon`       | Administrateur | Création d'un donjon                           |
 | `/dashboard/admin/update/:id`        | Administrateur | Modification d'un donjon                       |
+| `/dashboard/admin/dungeons/:id/manage` | Administrateur | Gestion des monstres d'un donjon             |
+| `/dashboard/admin/dungeons/:id/add-monster` | Administrateur | Ajout d'un monstre à un donjon             |
 | `/dashboard/admin/monsters`          | Administrateur | Gestion des monstres                           |
 | `/dashboard/admin/monsters/:id`      | Administrateur | Détail d'un monstre                            |
+| `/dashboard/admin/monsters/:id/manage` | Administrateur | Gestion des butins du monstre                 |
+| `/dashboard/admin/monsters/:id/add-loot` | Administrateur | Ajout des butins d'un monstre               |
 | `/dashboard/admin/add_monster`       | Administrateur | Création d'un monstre                          |
 | `/dashboard/admin/update_monster/:id` | Administrateur | Modification d'un monstre                    |
 | `/dashboard/admin/loots`             | Administrateur | Gestion des loots                              |
@@ -246,7 +268,7 @@ Créée par la migration `20261011225500_create_dungeons.js`, puis complétée p
 | `gold_max`       | Récompense maximale en or, entier non signé, `0` par défaut     |
 | `description`    | Description du donjon, obligatoire                               |
 | `image_url`      | URL de l'image du donjon, nullable                                |
-| `is_active`      | Disponibilité du donjon, booléen obligatoire, `true` par défaut  |
+| `is_active`      | Disponibilité du donjon, booléen obligatoire, `false` par défaut |
 | `created_at`     | Date de création, initialisée à l'heure courante                 |
 | `updated_at`     | Date de dernière modification, actualisée lors d'un changement   |
 
@@ -279,10 +301,11 @@ Créée par `20261031231000_create_monsters.js`, cette table contient les fiches
 | `attack`            | Valeur d'attaque                                                 |
 | `defense`           | Valeur de défense                                                |
 | `experience_reward` | Expérience accordée si le monstre est vaincu                     |
+| `is_available`      | Disponibilité en jeu, booléen obligatoire, `false` par défaut    |
 | `created_at`        | Date de création, initialisée à l'heure courante                  |
 | `updated_at`        | Date de dernière modification                                     |
 
-Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche.
+Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche. Un monstre est créé indisponible et doit avoir au moins un butin pour pouvoir être rendu disponible. La migration `20261110221000_add_monster_availability.js` ajoute ce champ et rend disponibles les monstres qui avaient déjà un butin.
 
 ### 🎁 `loots`
 

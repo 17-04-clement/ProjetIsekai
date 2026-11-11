@@ -52,6 +52,8 @@
                 :src="monster.image_url"
                 :alt="`Image de ${monster.name}`"
                 @error="failedImageUrl = monster.image_url"
+                width="360"
+                height="240"
             >
 
             <h1>{{ monster.name }}</h1>
@@ -120,6 +122,8 @@
                             :alt="`Image de ${loot.name}`"
                             loading="lazy"
                             @error="failedLootImages.push(loot.id)"
+                            width="100"
+                            height="100"
                         >
 
                         <span class="loot-info">

@@ -16,8 +16,7 @@ export function useCreateDungeon() {
         requiredLevel: null,
         goldMin: 0,
         goldMax: 0,
-        description: '',
-        isActive: true
+        description: ''
     });
 
     const error = ref('');
@@ -41,7 +40,6 @@ export function useCreateDungeon() {
         form.goldMin = 0;
         form.goldMax = 0;
         form.description = '';
-        form.isActive = true;
         imageFile.value = null;
         clearImagePreview();
         if (imageInput.value) {
@@ -115,10 +113,6 @@ export function useCreateDungeon() {
             return 'La description ne peut pas dépasser 2 000 caractères.';
         }
 
-        if (typeof form.isActive !== 'boolean') {
-            return 'Le statut du donjon doit être sélectionné.';
-        }
-
         if (!imageFile.value) {
             return "L'image du donjon est obligatoire.";
         }
@@ -159,7 +153,6 @@ export function useCreateDungeon() {
             dungeonData.append('gold_min', String(form.goldMin));
             dungeonData.append('gold_max', String(form.goldMax));
             dungeonData.append('description', form.description.trim());
-            dungeonData.append('is_active', String(form.isActive));
             dungeonData.append('image', imageFile.value);
 
             const response = await api.post('/dungeons', dungeonData);

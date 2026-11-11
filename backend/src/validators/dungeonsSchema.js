@@ -48,11 +48,47 @@ export const dungeonIdSchema = z.object({ id: dungeonId }).strict();
 
 export const createDungeonSchema = z.object({
     id: dungeonId,
-    ...dungeonFields
+    name: dungeonFields.name,
+    required_level: dungeonFields.required_level,
+    gold_min: dungeonFields.gold_min,
+    gold_max: dungeonFields.gold_max,
+    description: dungeonFields.description,
+    image_url: dungeonFields.image_url
 }).strict().refine((data) => data.gold_min <= data.gold_max, {
     message: "L'or minimum ne peut pas dépasser l'or maximum",
     path: ["gold_min"]
 });
+
+const monsterId = z.preprocess(
+    (value) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+    z.number()
+        .int("L’identifiant du monstre doit être un nombre entier")
+        .positive("L’identifiant du monstre doit être supérieur à zéro")
+        .max(4294967295, "L’identifiant du monstre dépasse la valeur maximale autorisée")
+);
+
+export const addDungeonMonsterSchema = z.object({
+    monster_ids: z.array(monsterId)
+        .min(1, "Sélectionnez au moins un monstre")
+        .refine((ids) => new Set(ids).size === ids.length, "Un même monstre ne peut être sélectionné qu’une fois")
+}).strict();
+
+const dungeonMonsterPosition = z.preprocess(
+    (value) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+    z.number()
+        .int("La position du monstre doit être un nombre entier")
+        .positive("La position du monstre doit être supérieure à zéro")
+        .max(4294967295, "La position du monstre dépasse la valeur maximale autorisée")
+);
+
+export const dungeonMonsterPositionSchema = z.object({
+    id: dungeonId,
+    position: dungeonMonsterPosition
+}).strict();
+
+export const updateDungeonMonsterPositionSchema = z.object({
+    new_position: dungeonMonsterPosition
+}).strict();
 
 export const updateDungeonSchema = z.object({
     ...dungeonFields

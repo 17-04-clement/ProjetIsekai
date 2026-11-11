@@ -1,8 +1,12 @@
 <script setup>
 
     import { ref } from 'vue';
+    import { useRouter } from 'vue-router';
     import { useCreateMonster } from '@/composables/useCreateMonster.js';
+
     import BaseModal from '@/components/BaseModal.vue';
+
+    const router = useRouter();
 
     const isSuccessModalVisible = ref(false);
 
@@ -10,8 +14,8 @@
         form,
         error,
         success,
+        createdMonsterId,
         isSubmitting,
-        imageInput,
         imagePreviewUrl,
         setImageFile,
         createMonster,
@@ -22,6 +26,17 @@
         isSuccessModalVisible.value = false;
         const created = await createMonster();
         isSuccessModalVisible.value = created;
+    }
+
+    function goToMonsterLoots() {
+        if (!createdMonsterId.value) {
+            return;
+        }
+
+        router.push({
+            name: 'admin-manage-monster-loots',
+            params: { id: createdMonsterId.value }
+        });
     }
 
 </script>
@@ -40,8 +55,8 @@
                 @close="isSuccessModalVisible = false"
             >
                 <p class="success-modal-message" role="status" aria-live="polite">{{ success }}</p>
-                <button class="success-modal-button" type="button" @click="isSuccessModalVisible = false">
-                    Fermer
+                <button class="success-modal-button" type="button" @click="goToMonsterLoots">
+                    Cliquer ici pour ajouter des butins au monstre
                 </button>
             </BaseModal>
 
@@ -112,6 +127,8 @@
                                 class="monster-image-preview"
                                 :src="imagePreviewUrl"
                                 alt="Aperçu de l’image sélectionnée pour le monstre"
+                                width="150"
+                                height="150"
                             >
                             <small>Formats acceptés : JPEG, PNG ou WebP. Taille maximale : 5 Mo.</small>
                         </div>
@@ -122,7 +139,9 @@
                     <!-- Soumission -->
                     <div class="button-soumission">
 
-                        <p class="submit-text">Vérifiez les informations avant d’ajouter ce monstre.</p>
+                        <p class="submit-text">
+                            Le monstre sera créé indisponible. Associez-lui au moins un butin avant de le rendre disponible.
+                        </p>
 
                         <button type="submit" class="submit-add-monster-button" :disabled="isSubmitting">
                             {{ isSubmitting ? 'Création en cours…' : 'Ajouter le monstre !' }}
@@ -285,6 +304,7 @@
         grid-row: 2;
         grid-column: 1;
         max-width: 150px;
+        object-fit: contain;
     }
 
     .image input#monster_image {

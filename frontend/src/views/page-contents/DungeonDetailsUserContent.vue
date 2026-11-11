@@ -40,6 +40,8 @@
             alt=""
             aria-hidden="true"
             @error="handleDungeonImageError"
+            width="1920"
+            height="1080"
         >
         <div v-if="dungeon?.image_url && failedImageUrl !== dungeon.image_url" class="dungeon-background-overlay" aria-hidden="true">
             
@@ -104,7 +106,7 @@
 
                                     <li class="dungeon-monsters" v-for="monster in monsters" :key="monster.id">
 
-                                        <img v-if="monster.image_url" :src="monster.image_url" :alt="''" loading="lazy">
+                                        <img v-if="monster.image_url" :src="monster.image_url" :alt="''" loading="lazy" width="48" height="48">
                                         {{ monster.name }}
 
                                     </li>

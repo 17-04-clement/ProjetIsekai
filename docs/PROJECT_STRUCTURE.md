@@ -37,7 +37,9 @@ ProjetIsekai/
 │   │   │   │   ├── 20261031232000_create_monster_loots.js
 │   │   │   │   ├── 20261031233000_create_dungeon_monsters.js
 │   │   │   │   ├── 20261031233500_add_combat_stats_to_user_game_progress.js
-│   │   │   │   └── 20261031234000_create_user_inventory.js
+│   │   │   │   ├── 20261031234000_create_user_inventory.js
+│   │   │   │   ├── 20261110220000_default_dungeons_inactive.js
+│   │   │   │   └── 20261110221000_add_monster_availability.js
 │   │   │   └── seeds/
 │   │   │       ├── 001_dungeons.js
 │   │   │       ├── 001_loots.js
@@ -59,6 +61,7 @@ ProjetIsekai/
 │   │   ├── repositories/                       # Dossier des repositories (.js)
 │   │   │   │
 │   │   │   ├── dungeonsRepository.js
+│   │   │   ├── dungeonAvailabilityRepository.js
 │   │   │   ├── gameProgressRepository.js
 │   │   │   ├── lootsRepository.js
 │   │   │   ├── monstersRepository.js
@@ -149,17 +152,25 @@ ProjetIsekai/
 │   │   │   ├── DefaultHeader.vue
 │   │   │   ├── DeleteAccountModal.vue
 │   │   │   ├── DeleteDungeonModal.vue
+│   │   │   ├── DeleteDungeonMonsterModal.vue
 │   │   │   ├── DeleteLootModal.vue
 │   │   │   ├── DeleteMonsterModal.vue
+│   │   │   ├── DeleteMonsterLootModal.vue
 │   │   │   ├── DeleteUserModal.vue
 │   │   │   ├── HomeModal.vue
 │   │   │   ├── RegisterModal.vue
-│   │   │   └── UpdateUserRoleModal.vue
+│   │   │   ├── UpdateUserRoleModal.vue
+│   │   │   ├── UpdateMonsterLootModal.vue
+│   │   │   └── UpdateDungeonMonsterPositionModal.vue
 │   │   │
 │   │   ├── composables/                        # Dossier des logiques réutilisables utilisé dans les contenues des pages (page-contents)
 │   │   │   │
 │   │   │   ├── useAdminDungeonDetails.js
 │   │   │   ├── useAdminDungeons.js
+│   │   │   ├── useAdminDungeonMonsters.js
+│   │   │   ├── useAdminMonsterDetails.js
+│   │   │   ├── useAdminMonsterLoots.js
+│   │   │   ├── useAdminMonsters.js
 │   │   │   ├── useAdminLootDetails.js
 │   │   │   ├── useAdminUserDetails.js
 │   │   │   ├── useAllLoots.js
@@ -168,16 +179,22 @@ ProjetIsekai/
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCurrentUser.js
 │   │   │   ├── useCreateDungeon.js
+│   │   │   ├── useCreateDungeonMonster.js
 │   │   │   ├── useCreateLoot.js
 │   │   │   ├── useCreateMonster.js
+│   │   │   ├── useCreateMonsterLoots.js
 │   │   │   ├── useDeleteAccount.js
 │   │   │   ├── useDeleteDungeon.js
+│   │   │   ├── useDeleteDungeonMonster.js
 │   │   │   ├── useDeleteLoot.js
 │   │   │   ├── useDeleteMonster.js
+│   │   │   ├── useDeleteMonsterLoot.js
 │   │   │   ├── useDeleteUser.js
 │   │   │   ├── useDungeonListFilters.js
+│   │   │   ├── useDungeonMonsterListFilters.js
 │   │   │   ├── useLootListFilter.js
 │   │   │   ├── useMonsterDetails.js
+│   │   │   ├── useMonsterLootListFilters.js
 │   │   │   ├── useMonsterListFilters.js
 │   │   │   ├── useForgotPassword.js
 │   │   │   ├── useIsekaiGame.js
@@ -185,8 +202,10 @@ ProjetIsekai/
 │   │   │   ├── useRegister.js
 │   │   │   ├── useResetPassword.js
 │   │   │   ├── useUpdateDungeon.js
+│   │   │   ├── useUpdateDungeonMonsterPosition.js
 │   │   │   ├── useUpdateLoot.js
 │   │   │   ├── useUpdateMonster.js
+│   │   │   ├── useUpdateMonsterLoot.js
 │   │   │   ├── useUpdateProfile.js
 │   │   │   ├── useUpdateUserRole.js
 │   │   │   ├── useUserDungeonDetails.js
@@ -215,6 +234,8 @@ ProjetIsekai/
 │   │   │   ├── page-contents/                  # Contenus principaux des différentes views
 │   │   │   │   │
 │   │   │   │   ├── AddDungeonContent.vue
+│   │   │   │   ├── AddDungeonMonsterContent.vue
+│   │   │   │   ├── AddMonsterLootContent.vue
 │   │   │   │   ├── AddLootContent.vue
 │   │   │   │   ├── AddMonsterContent.vue
 │   │   │   │   ├── BestiaryContent.vue
@@ -229,6 +250,8 @@ ProjetIsekai/
 │   │   │   │   ├── LoginContent.vue
 │   │   │   │   ├── LootDetailsAdminContent.vue
 │   │   │   │   ├── LootListContent.vue
+│   │   │   │   ├── ManageDungeonMonstersContent.vue
+│   │   │   │   ├── ManageMonsterLootsContent.vue
 │   │   │   │   ├── MonsterDetailsAdminContent.vue
 │   │   │   │   ├── MonsterDetailsUserContent.vue
 │   │   │   │   ├── MonsterListContent.vue
@@ -246,6 +269,8 @@ ProjetIsekai/
 │   │   │   │ 
 │   │   │   ├── About.vue
 │   │   │   ├── AddDungeon.vue
+│   │   │   ├── AddDungeonMonster.vue
+│   │   │   ├── AddMonsterLoot.vue
 │   │   │   ├── AddLoot.vue
 │   │   │   ├── AddMonster.vue
 │   │   │   ├── Bestiary.vue
@@ -260,6 +285,8 @@ ProjetIsekai/
 │   │   │   ├── Login.vue
 │   │   │   ├── LootDetailsAdmin.vue
 │   │   │   ├── LootList.vue
+│   │   │   ├── ManageDungeonMonsters.vue
+│   │   │   ├── ManageMonsterLoots.vue
 │   │   │   ├── MonsterDetailsAdmin.vue
 │   │   │   ├── MonsterDetailsUser.vue
 │   │   │   ├── MonsterList.vue
@@ -291,7 +318,7 @@ ProjetIsekai/
 │   ├── screenshots/
 │   │   ├── dashboard-user-admin.png
 │   │   ├── dashboard-user.png
-│   │   ├── dashboard-detail-game.png
+│   │   ├── dungeon-detail-game.png
 │   │   ├── game-intro.png
 │   │   ├── home.png
 │   │   └── login.png

@@ -93,13 +93,13 @@
                             <!-- Image associée au monstre -->
                             <label class="image-label" for="monster_image">Remplacer l’image du monstre (facultatif) : </label>
                             <input class="input-form" type="file" ref="imageInput" id="monster_image" name="image" accept="image/jpeg,image/png,image/webp" @change="setImageFile">
-                            <img v-if="form.imageUrl" class="monster-image" :src="form.imageUrl" alt="Image actuelle du monstre">
+                            <img v-if="form.imageUrl" class="monster-image" :src="form.imageUrl" alt="Image actuelle du monstre" width="150" height="150">
                             <small class="image-text-small">L’image actuelle est conservée si tu n’en sélectionnes pas. JPEG, PNG ou WebP, 5 Mo maximum.</small>
                         </div>
 
                         <div v-if="imagePreviewUrl" class="image-preview">
                             <label class="image-preview-label">Aperçu de la nouvelle image sélectionnée : </label>
-                            <img class="monster-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée">
+                            <img class="monster-image-preview" :src="imagePreviewUrl" alt="Aperçu de la nouvelle image sélectionnée" width="150" height="150">
                         </div>
 
                         <div class="max-health">
@@ -124,6 +124,24 @@
                             <!-- Récompense d'expérience -->
                             <label class="required" for="monster_experience_reward">Récompense d'expérience du monstre : </label>
                             <input v-model.number="form.experience_reward" class="input-form" type="number" @input="clearMessages" id="monster_experience_reward" name="monster_experience_reward" min="0" max="4294967295" step="1" placeholder="Ex. : 200" required>
+                        </div>
+
+                        <div class="is-available">
+                            <label class="required" for="monster_is_available">Disponibilité :</label>
+                            <select
+                                v-model="form.isAvailable"
+                                class="input-select"
+                                @change="clearMessages"
+                                id="monster_is_available"
+                                name="monster_is_available"
+                                required
+                            >
+                                <option :value="true">Rendre disponible dans le jeu</option>
+                                <option :value="false">Laisser indisponible</option>
+                            </select>
+
+                            <small class="small-text">Un monstre doit avoir au moins un butin associé pour être disponible.</small>
+
                         </div>
 
                     </div>
@@ -289,6 +307,7 @@
 
     .monster-image {
         max-width: 150px;
+        object-fit: contain;
     }
 
     .image-label {
@@ -317,6 +336,11 @@
 
     .monster-image-preview {
         max-width: 150px;
+        object-fit: contain;
+    }
+
+    .small-text {
+        color: aliceblue;
     }
 
     @media (max-width: 640px) {

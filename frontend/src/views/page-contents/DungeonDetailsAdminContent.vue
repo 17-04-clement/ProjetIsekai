@@ -4,12 +4,15 @@
     import { useRoute } from 'vue-router';
 
     import { useAdminDungeonDetails } from '@/composables/useAdminDungeonDetails.js';
+    import { useAdminDungeonMonsters } from '@/composables/useAdminDungeonMonsters.js';
 
     import { formatDate } from '@/utils/helpers.js';
 
     const route = useRoute();
 
     const { dungeon, loading, error, loadDungeon } = useAdminDungeonDetails();
+
+    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useAdminDungeonMonsters();
 
     const failedImageUrl = ref('');
 
@@ -22,6 +25,7 @@
         (dungeonId) => {
             failedImageUrl.value = '';
             loadDungeon(dungeonId);
+            loadMonsters(dungeonId);
         },
         { immediate: true }
     );
@@ -114,6 +118,8 @@
                             :src="dungeon.image_url"
                             :alt="`Image de fond du donjon ${dungeon.name}`"
                             @error="handleDungeonImageError"
+                            width="300"
+                            height="200"
                         >
                         <p v-else class="dungeon-image-fallback">
                             {{ dungeon.image_url ? "L'image du donjon n'a pas pu être chargée." : "Aucune image n'est associée à ce donjon." }}
@@ -123,6 +129,45 @@
                 </div>
 
             </dl>
+
+            <div class="dungeon-details-actions">
+
+                <div>
+
+                    <h3>Monstres associés à ce donjon</h3>
+
+                    <p v-if="monstersLoading" role="status">Chargement des monstres…</p>
+
+                    <div v-else-if="monstersError" role="alert">
+
+                        <p>La liste des monstres n’a pas pu être chargée.</p>
+
+                        <button type="button" class="details-button" @click="loadMonsters(route.params.id)">Réessayer</button>
+
+                    </div>
+
+                    <p v-else-if="monsters.length === 0">Aucun monstre n’est associé à ce donjon pour le moment.</p>
+
+                    <ul class="dungeon-monsters-list" v-else>
+
+                        <li class="dungeon-monsters" v-for="monster in monsters" :key="monster.id">
+
+                            <img v-if="monster.image_url" :src="monster.image_url" :alt="''" loading="lazy" width="60" height="60">
+                            {{ monster.name }}
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div>
+
+                    <router-link class="button-go-dungeon-monsters" :to="{ path: `/dashboard/admin/dungeons/${dungeon.id}/manage` }">Gérer les monstres du donjon</router-link>
+
+                </div>
+
+            </div>
 
         </article>
 
@@ -257,12 +302,12 @@
 
     .dungeon-facts {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 1rem;
     }
 
     .dungeon-image {
-        grid-column: 1 / span 3;
+        grid-column: 1 / -1;
         order: 4;
         display: block;
     }
@@ -310,14 +355,6 @@
         overflow-wrap: anywhere;
     }
 
-    .dungeon-details-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
-        margin-top: 28px;
-    }
-
     .details-button {
         display: inline-flex;
         align-items: center;
@@ -343,6 +380,56 @@
         filter: brightness(1.15);
     }
 
+    .dungeon-details-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-direction: row;
+        align-content: center;
+        align-items: center;
+    }
+
+    .dungeon-monsters-list {
+        margin : 10px 0 0;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dungeon-monsters {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .dungeon-monsters img {
+        object-fit: contain;
+    }
+
+    .button-go-dungeon-monsters {
+        padding: 10px;
+        align-items: center;
+        background-color: rgb(0 42 87);
+        border: 2px solid rgb(212, 175, 55);
+        border-radius: 4px;
+        color: aliceblue;
+        box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 10px, rgba(0, 0, 0, 0.8) 0px 0px 5px inset;
+        text-shadow: black 1px 1px 2px;
+        cursor: pointer;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .button-go-dungeon-monsters:hover {
+        background-color: rgb(26, 81, 143);
+        transform: scale(1.05);
+        transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
     @media (max-width: 520px) {
 
         .dungeon-state {
@@ -355,6 +442,10 @@
 
         .dungeon-state {
             align-items: flex-start;
+        }
+
+        .dungeon-facts {
+            grid-template-columns: 1fr;
         }
 
     }

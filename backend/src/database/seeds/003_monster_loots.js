@@ -51,4 +51,8 @@ export async function seed(knex) {
         .insert(associations)
         .onConflict(["monster_id", "loot_id"])
         .merge();
+
+    await knex("monsters")
+        .whereIn("id", [...monsterIdsBySlug.values()])
+        .update({ is_available: true });
 }

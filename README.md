@@ -19,12 +19,16 @@ Le projet repose sur :
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil, avec une carte de guilde retournable affichant les informations du personnage et sa progression
 - Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à explorer
-- Consultation du détail des donjons avec leur image personnalisée en arrière-plan
+- Consultation du bestiaire, des fiches de monstres et de leurs butins possibles
+- Consultation des donjons actifs et de leurs monstres disponibles, avec leur image personnalisée en arrière-plan
 
 ### 🛡️ Administrateur
 
 - Gestion des comptes et des rôles utilisateur
 - Création, consultation, modification (y compris de l'image), activation/désactivation et suppression des donjons
+- Gestion des monstres et de leurs associations aux donjons, avec ordre d'apparition et disponibilité
+- Gestion des loots et de leurs associations aux monstres, avec chances de drop et quantités
+- Les monstres sans butin sont indisponibles; les donjons sans monstre disponible sont désactivés
 
 ---
 
@@ -77,7 +81,7 @@ Le projet repose sur :
 
 ### Dépendances principales du backend
 - mysql2
-- multer pour le téléversement des images de donjon
+- multer pour le téléversement des images de donjons, monstres et loots
 - jsonwebtoken
 - bcrypt
 - cors

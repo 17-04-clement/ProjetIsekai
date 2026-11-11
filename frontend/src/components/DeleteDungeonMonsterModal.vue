@@ -1,0 +1,144 @@
+<script setup>
+
+    import { ref, watch } from 'vue';
+
+    import BaseModal from '@/components/BaseModal.vue';
+
+    import { useDeleteDungeonMonster } from '@/composables/useDeleteDungeonMonster.js';
+
+    const props = defineProps({
+        visible: Boolean,
+        dungeonId: String,
+        position: Number,
+        monsterName: String
+    });
+
+    const emit = defineEmits(['close', 'deleted']);
+
+    const isDeleted = ref(false);
+
+    const {
+        deleteDungeonMonster,
+        isLoading,
+        error,
+        successMessage
+    } = useDeleteDungeonMonster();
+
+    watch(() => props.visible, (visible) => {
+        if (visible) {
+            isDeleted.value = false;
+            error.value = '';
+            successMessage.value = '';
+        }
+    });
+
+    async function confirmDelete() {
+        const deleted = await deleteDungeonMonster(props.dungeonId, props.position);
+
+        if (deleted) {
+            isDeleted.value = true;
+            emit('deleted');
+        }
+    };
+
+</script>
+
+<template>
+
+    <BaseModal
+        :visible="visible"
+        :title="isDeleted ? 'Association supprimée' : 'Retirer ce monstre du donjon ?'"
+        close-label="Fermer la confirmation"
+        @close="$emit('close')"
+    >
+        <div v-if="isDeleted" class="delete-success" role="status" aria-live="polite">
+
+            <p>{{ successMessage }}</p>
+
+            <button type="button" class="cancel-modal" @click="$emit('close')">Fermer</button>
+
+        </div>
+
+        <template v-else>
+
+            <div class="text-container">
+
+                <p>Retirer <strong>« {{ monsterName }} »</strong> de ce donjon ?</p>
+                
+                <p>La fiche du monstre ne sera pas supprimée. Les positions des autres monstres seront réajustées.</p>
+                
+                <p>Si c’est le dernier monstre, le donjon sera automatiquement désactivé.</p>
+            
+            </div>
+
+            <p v-if="error" class="delete-error" role="alert">{{ error }}</p>
+
+            <div class="buttons-modal-container">
+
+                <button type="button" class="confirm-modal" :disabled="isLoading" @click="confirmDelete">
+                    {{ isLoading ? 'Suppression…' : 'Oui, retirer' }}
+                </button>
+
+                <button type="button" class="cancel-modal" :disabled="isLoading" @click="$emit('close')">
+                    Annuler
+                </button>
+
+            </div>
+
+        </template>
+
+    </BaseModal>
+
+</template>
+
+<style scoped>
+
+    .text-container {
+        max-width: 420px;
+        margin: 12px auto;
+    }
+
+    .delete-success {
+        display: flex;
+        margin: 15px;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #b7f7b7;
+    }
+
+    .delete-error {
+        color: #ffb3b3;
+        font-weight: 700;
+    }
+
+    .buttons-modal-container {
+        display: flex;
+        margin: 16px 0 4px;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .confirm-modal, .cancel-modal {
+        padding: 8px 14px;
+        border: 1px solid rgb(255 255 255 / 45%);
+        border-radius: 8px;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .confirm-modal {
+        background: #9c2525;
+    }
+
+    .cancel-modal {
+        background: #38536e;
+    }
+
+    button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+
+</style>

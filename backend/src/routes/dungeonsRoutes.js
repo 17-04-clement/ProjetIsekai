@@ -7,7 +7,14 @@ import adminMiddleware from "../middleware/admin.js";
 import uploadDungeonImage from "../middleware/uploadDungeonImage.js";
 import { validate } from "../middleware/validate.js";
 
-import { createDungeonSchema, dungeonIdSchema, updateDungeonSchema } from "../validators/dungeonsSchema.js";
+import {
+    addDungeonMonsterSchema,
+    createDungeonSchema,
+    dungeonMonsterPositionSchema,
+    dungeonIdSchema,
+    updateDungeonSchema,
+    updateDungeonMonsterPositionSchema
+} from "../validators/dungeonsSchema.js";
 
 const router = express.Router();
 
@@ -21,6 +28,14 @@ router.get("/admin", adminMiddleware, dungeonsController.getAllDungeonsForAdmin)
 
 // GET /dungeons/admin/:id
 router.get("/admin/:id", adminMiddleware, validate(dungeonIdSchema, "params"), dungeonsController.getDungeonByIdForAdmin);
+
+// GET /dungeons/admin/:id/monsters
+router.get(
+    "/admin/:id/monsters",
+    adminMiddleware,
+    validate(dungeonIdSchema, "params"),
+    dungeonsController.getAdminDungeonMonsters
+);
 
 // GET /dungeons/:id
 router.get("/:id", validate(dungeonIdSchema, "params"), dungeonsController.getDungeonById);
@@ -36,6 +51,29 @@ router.post(
     uploadDungeonImage.single("image"),
     validate(createDungeonSchema),
     dungeonsController.createDungeon
+);
+
+// POST /dungeons/:id/monsters
+router.post(
+    "/:id/monsters",
+    validate(dungeonIdSchema, "params"),
+    validate(addDungeonMonsterSchema),
+    dungeonsController.addDungeonMonster
+);
+
+// DELETE /dungeons/:id/monsters/:position
+router.delete(
+    "/:id/monsters/:position",
+    validate(dungeonMonsterPositionSchema, "params"),
+    dungeonsController.deleteDungeonMonster
+);
+
+// PATCH /dungeons/:id/monsters/:position
+router.patch(
+    "/:id/monsters/:position",
+    validate(dungeonMonsterPositionSchema, "params"),
+    validate(updateDungeonMonsterPositionSchema),
+    dungeonsController.updateDungeonMonsterPosition
 );
 
 // PATCH /dungeons/:id

@@ -3,13 +3,16 @@
     import { ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
 
-    import { useMonsterDetails } from '@/composables/useMonsterDetails.js';
+    import { useAdminMonsterDetails } from '@/composables/useAdminMonsterDetails.js';
+    import { useAdminMonsterLoots } from '@/composables/useAdminMonsterLoots.js';
 
     import { formatDate } from '@/utils/helpers.js';
 
     const route = useRoute();
 
-    const { monster, loading, error, loadMonster } = useMonsterDetails();
+    const { monster, loading, error, loadMonster } = useAdminMonsterDetails();
+
+    const { loots, loading: lootsLoading, error: lootsError, loadLoots } = useAdminMonsterLoots();
     
     const failedImageUrl = ref('');
 
@@ -22,6 +25,7 @@
         (monsterId) => {
             failedImageUrl.value = '';
             loadMonster(monsterId);
+            loadLoots(monsterId);
         },
         { immediate: true }
     );
@@ -56,59 +60,33 @@
 
                 </div>
 
-                <p class="details-id">Identifiant : <code>{{ monster.id }}</code></p>
+                <div>
+
+                    <p class="details-id">
+                        Identifiant : <code>{{ monster.id }}</code>
+                    </p>
+
+                    <p class="details-id">
+                        Slug : <code>{{ monster.slug  }}</code>
+                    </p>
+
+                    <p class="details-id" :class="monster.is_available ? 'availability-available' : 'availability-unavailable'">
+                        {{ monster.is_available ? 'Disponible dans le jeu' : 'Indisponible dans le jeu' }}
+                    </p>
+
+                </div>
 
             </header>
 
             <p class="details-description">{{ monster.description }}</p>
 
-            <dl class="details-facts">
+            <div class="details-facts">
 
                 <div class="details-fact">
 
-                    <dt>Slug</dt>
+                    <dt>Date de création</dt>
 
-                    <dd>{{ monster.slug }}</dd>
-
-                </div>
-
-                <div class="details-fact">
-
-                    <dt>Points de vie maximum</dt>
-
-                    <dd>{{ monster.max_health }}</dd>
-
-                </div>
-
-                <div class="details-fact">
-
-                    <dt>Attaque</dt>
-
-                    <dd>{{ monster.attack }}</dd>
-
-                </div>
-
-                <div class="details-fact">
-
-                    <dt>Défense</dt>
-
-                    <dd>{{ monster.defense }}</dd>
-
-                </div>
-
-                <div class="details-fact">
-
-                    <dt>Expérience accordée</dt>
-
-                    <dd>{{ monster.experience_reward }}</dd>
-
-                </div>
-
-                <div class="details-fact">
-
-                    <dt>Créé le</dt>
-
-                    <dd>{{ formatDate(monster.created_at) || 'Date indisponible' }}</dd>
+                    <dd>{{ formatDate(monster.created_at) || 'Aucune date disponible' }}</dd>
 
                 </div>
 
@@ -120,17 +98,16 @@
 
                 </div>
 
-                <div class="details-fact details-image">
+            </div>
+
+            <div class="details-fact details-img-stats">
+
+                <div class="details-image">
 
                     <dt>Image du monstre</dt>
 
                     <dd>
-                        <img
-                            v-if="monster.image_url && failedImageUrl !== monster.image_url"
-                            :src="monster.image_url"
-                            :alt="`Image de ${monster.name}`"
-                            @error="handleImageError"
-                        >
+                        <img v-if="monster.image_url && failedImageUrl !== monster.image_url" :src="monster.image_url" :alt="`Image de ${monster.name}`" @error="handleImageError" width="200" height="150">
                         <p v-else>
                             {{ monster.image_url ? "L'image du monstre n'a pas pu être chargée." : "Aucune image n'est associée à ce monstre." }}
                         </p>
@@ -139,7 +116,78 @@
 
                 </div>
 
-            </dl>
+                <div class="stats-container">
+
+                    <div class="details-fact">
+
+                        <dt>PV maximum</dt>
+                        <dd>{{ monster.max_health ? monster.max_health : '' }}</dd>
+
+                    </div>
+
+                    <div class="details-fact">
+
+                        <dt>Attaque</dt>
+                        <dd>{{ monster.attack ? monster.attack : '' }}</dd>
+
+                    </div>
+
+                    <div class="details-fact">
+
+                        <dt>Défense</dt>
+                        <dd>{{ monster.defense ? monster.defense : '' }}</dd>
+
+                    </div>
+
+                    <div class="details-fact">
+
+                        <dt>Expérience accordée</dt>
+                        <dd>{{ monster.experience_reward ? monster.experience_reward : '' }}</dd>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="monster-details-actions">
+
+                <div>
+
+                    <h3>Butin(s) associé à ce monstre</h3>
+
+                    <p v-if="lootsLoading" role="status">Chargement du loot…</p>
+
+                    <div v-else-if="lootsError" role="alert">
+
+                        <p>La liste des butins n’a pas pu être chargée.</p>
+
+                        <button type="button" class="details-button" @click="loadLoots(route.params.id)">Réessayer</button>
+
+                    </div>
+
+                    <p v-else-if="loots.length === 0">Aucun butin n’est associé à ce monstre pour le moment.</p>
+
+                    <ul class="monsters-loots-list" v-else>
+
+                        <li class="monsters-loot" v-for="loot in loots" :key="loot.id">
+
+                            <img v-if="loot.image_url" :src="loot.image_url" :alt="''" loading="lazy" width="60" height="60">
+                            {{ loot.name }}
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div>
+
+                    <router-link class="button-go-monster-loots" :to="{ path: `/dashboard/admin/monsters/${monster.id}/manage` }">Gérer les butins du monstre</router-link>
+
+                </div>
+
+            </div>
 
         </article>
 
@@ -172,6 +220,14 @@
     .details-message {
         align-items: center;
         text-align: center;
+    }
+
+    .availability-available {
+        color: #b7f7c5;
+    }
+
+    .availability-unavailable {
+        color: #ffb3b3;
     }
 
     .details-error {
@@ -227,7 +283,7 @@
 
     .details-facts {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 14px;
         margin: 0;
     }
@@ -251,17 +307,81 @@
         overflow-wrap: anywhere;
     }
 
-    .details-image {
-        grid-column: 1 / -1;
-    }
-
     .details-image img {
-        max-width: min(100%, 320px);
-        max-height: 200px;
+        max-width: min(100%, 200px);
+        max-height: 150px;
         object-fit: contain;
     }
 
+    .monsters-loot img {
+        object-fit: contain;
+    }
+
+    .monster-details-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-direction: row;
+        align-content: center;
+        align-items: center;
+    }
+
+    .monsters-loots-list {
+        margin : 10px 0 0;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .monsters-loot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .details-img-stats {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .stats-container {
+        display: grid;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .button-go-monster-loots {
+        padding: 10px;
+        align-items: center;
+        background-color: rgb(0 42 87);
+        border: 2px solid rgb(212, 175, 55);
+        border-radius: 4px;
+        color: aliceblue;
+        box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 10px, rgba(0, 0, 0, 0.8) 0px 0px 5px inset;
+        text-shadow: black 1px 1px 2px;
+        cursor: pointer;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .button-go-monster-loots:hover {
+        background-color: rgb(26, 81, 143);
+        transform: scale(1.05);
+        transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
     @media (max-width: 640px) {
+
+        .details-img-stats {
+            flex-direction: column;
+        }
 
         .details-heading {
             flex-direction: column;

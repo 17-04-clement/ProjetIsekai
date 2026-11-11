@@ -37,9 +37,29 @@ export const updateLoot = async (req, res) => {
 
 // DELETE /loots/:id
 export const deleteLoot = async (req, res) => {
-    const { imageCleanupFailed } = await lootsService.deleteLoot(req.params.id);
-    const message = imageCleanupFailed
-        ? "Le loot a été supprimé, mais son image n'a pas pu être supprimée du serveur."
-        : "Le loot a été supprimé définitivement.";
-    return successResponse(res, message, null);
+    const {
+        imageCleanupFailed,
+        deactivatedMonsters,
+        deactivatedDungeons
+    } = await lootsService.deleteLoot(req.params.id);
+
+    const messages = ["Le loot a été supprimé définitivement."];
+
+    if (deactivatedMonsters > 0) {
+        messages.push(
+            `${deactivatedMonsters} monstre${deactivatedMonsters > 1 ? 's' : ''} sans butin restant${deactivatedMonsters > 1 ? 's' : ''} ont été rendu${deactivatedMonsters > 1 ? 's' : ''} indisponible${deactivatedMonsters > 1 ? 's' : ''}.`
+        );
+    }
+
+    if (deactivatedDungeons > 0) {
+        messages.push(
+            `${deactivatedDungeons} donjon${deactivatedDungeons > 1 ? 's' : ''} sans autre monstre disponible ${deactivatedDungeons > 1 ? 'ont été désactivés' : 'a été désactivé'}.`
+        );
+    }
+
+    if (imageCleanupFailed) {
+        messages.push("L'image du loot n'a toutefois pas pu être supprimée du serveur.");
+    }
+
+    return successResponse(res, messages.join(' '), { deactivatedMonsters, deactivatedDungeons });
 };

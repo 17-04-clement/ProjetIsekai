@@ -88,6 +88,8 @@
                                 class="loot-image-preview"
                                 :src="imagePreviewUrl"
                                 alt="Aperçu de l’image sélectionnée pour le loot"
+                                width="150"
+                                height="150"
                             >
                             <small>Formats acceptés : JPEG, PNG ou WebP. Taille maximale : 5 Mo.</small>
                         </div>
@@ -261,6 +263,7 @@
         grid-row: 2;
         grid-column: 1;
         max-width: 150px;
+        object-fit: contain;
     }
 
     .image input#loot_image {
