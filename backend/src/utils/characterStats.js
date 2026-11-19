@@ -1,3 +1,4 @@
+// Constante contenant les points de vie de base de chaque classe (Object.freeze() empêche toute modification de ses propriétés).
 const baseHealthByClass = Object.freeze({
     guerrier: 120,
     tank: 140,
@@ -10,5 +11,5 @@ const baseHealthByClass = Object.freeze({
     fermier: 110
 });
 
-export const getBaseHealthForClass = (className) =>
-    baseHealthByClass[String(className).toLowerCase()] ?? 100;
+// Fonction retournant les points de vie de base associés à une classe (Retourne 100 si la classe n'est pas répertoriée).
+export const getBaseHealthForClass = (className) => baseHealthByClass[String(className).toLowerCase()] ?? 100;

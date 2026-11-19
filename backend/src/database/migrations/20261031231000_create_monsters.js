@@ -9,6 +9,7 @@ export async function up(knex) {
         table.integer("attack").unsigned().notNullable();
         table.integer("defense").unsigned().notNullable();
         table.integer("experience_reward").unsigned().notNullable().defaultTo(0);
+        table.boolean("is_available").notNullable().defaultTo(false);
         table.timestamp("created_at").notNullable().defaultTo(knex.fn.now());
         table.timestamp("updated_at")
             .notNullable()

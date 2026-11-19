@@ -1,5 +1,7 @@
+// Importe le fichier de configuration des variables d'environnement.
 import "./src/config/env.js";
 
+// Création d'un objet contenant les informations nécessaires pour se connecter à la base de données.
 const connection = {
     host: process.env.DB_HOST,
     database: process.env.DB_NAME,
@@ -7,6 +9,7 @@ const connection = {
     password: process.env.DB_PASSWORD
 };
 
+// Exportation de la configuration de Knex (Migrations).
 export default {
     development: {
         client: "mysql2",

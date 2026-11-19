@@ -50,6 +50,8 @@ Toutes ces routes nécessitent un JWT valide et le rôle administrateur.
 | `PATCH`  | `/users/update-role/:id` | Modifier le rôle d'un utilisateur            |
 | `DELETE` | `/users/:id`             | Supprimer un utilisateur                     |
 
+La modification du rôle attend un corps JSON contenant `role`, dont la seule valeur acceptée est `user` ou `admin`. L'identifiant de l'utilisateur doit être un entier positif.
+
 ### 👤 Profil utilisateur
 
 Toutes ces routes nécessitent un JWT valide et agissent sur le compte connecté.
@@ -126,7 +128,7 @@ Toutes ces routes nécessitent un JWT valide. Les routes de création, modificat
 | `PATCH`  | `/monsters/:id`       | Administrateur | Modifier les informations et la disponibilité du monstre          |
 | `DELETE` | `/monsters/:id`       | Administrateur | Supprimer définitivement un monstre et désactiver les donjons devenus vides |
 
-La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense`, `experience_reward` et le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Le monstre est créé indisponible. Pour le rendre disponible dans le bestiaire et les rencontres de donjons, associez-lui au moins un butin puis envoyez `is_available: true` avec une mise à jour `PATCH`. Retirer son dernier butin le rend automatiquement indisponible; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés. Rendre un monstre indisponible via `PATCH` applique la même règle. La suppression d'un monstre supprime ses associations aux donjons; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés et les positions restantes sont compactées. Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
+La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense` et `experience_reward` (entier positif ou nul), ainsi que le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Le monstre est créé indisponible. Pour le rendre disponible dans le bestiaire et les rencontres de donjons, associez-lui au moins un butin puis envoyez `is_available: true` avec une mise à jour `PATCH`. Retirer son dernier butin le rend automatiquement indisponible; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés. Rendre un monstre indisponible via `PATCH` applique la même règle. La suppression d'un monstre supprime ses associations aux donjons; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés et les positions restantes sont compactées. Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
 
 L'ajout de butins attend un corps JSON `loots` contenant un ou plusieurs objets avec `loot_id`, `drop_chance` (de 0 à 100), `quantity_min` et `quantity_max`. La quantité minimale ne peut pas dépasser la quantité maximale. Les monstres indisponibles ne sont pas retournés par les routes publiques; les donjons visibles dans le jeu doivent également contenir au moins un monstre disponible.
 
@@ -249,7 +251,7 @@ Créée par la migration `20261007220000_create_user_game_progress.js`, cette ta
 | `defense`    | Défense (entier non signé, valeur par défaut `5`)                                                          |
 | `intro_seen` | Introduction vue (booléen obligatoire, valeur par défaut `false`)                                         |
 
-La migration `20261007220000_create_user_game_progress.js` crée une progression initiale pour les comptes déjà présents ; les migrations `20261031233500_add_combat_stats_to_user_game_progress.js` et `20261031234000_create_user_inventory.js` ajoutent les statistiques de combat et remplacent l'ancien inventaire JSON par une relation dédiée. `max_health` représente les PV permanents du personnage : sa valeur initiale dépend de sa classe et peut ensuite augmenter avec des objets. Les valeurs de départ actuelles (Guerrier 120, Tank 140, Archer 90, Mage 80, Voleur 90, Invocateur 85, Soigneur 100, Nain 130, Fermier 110) sont des bases de jeu modifiables. Changer de classe ajuste les PV de base en conservant les bonus permanents déjà obtenus. Les PV actuels d'un combat de donjon seront temporaires et ne sont pas stockés dans cette progression. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress`.
+La migration `20261007220000_create_user_game_progress.js` crée la progression et ses statistiques de combat, avec les PV initiaux calculés selon la classe des comptes déjà présents. La migration `20261031234000_create_user_inventory.js` crée la table d'inventaire dédiée. `max_health` représente les PV permanents du personnage : sa valeur initiale dépend de sa classe et peut ensuite augmenter avec des objets. Les valeurs de départ actuelles (Guerrier 120, Tank 140, Archer 90, Mage 80, Voleur 90, Invocateur 85, Soigneur 100, Nain 130, Fermier 110) sont des bases de jeu modifiables. Changer de classe ajuste les PV de base en conservant les bonus permanents déjà obtenus. Les PV actuels d'un combat de donjon seront temporaires et ne sont pas stockés dans cette progression. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress`.
 
 ### 🎒 `user_inventory`
 
@@ -257,7 +259,7 @@ Cette table relie les comptes aux objets définis dans `loots`. Sa clé primaire
 
 ### 🏰 `dungeons`
 
-Créée par la migration `20261011225500_create_dungeons.js`, puis complétée par les migrations d'image et de récompense en or, cette table contient les donjons disponibles. Les données de départ sont dans le seed `001_dungeons.js`.
+Créée avec son schéma complet par la migration `20261011225500_create_dungeons.js`, cette table contient les donjons disponibles. Les données de départ sont dans le seed `001_dungeons.js`.
 
 | Colonne          | Définition                                                       |
 |------------------|------------------------------------------------------------------|
@@ -305,7 +307,7 @@ Créée par `20261031231000_create_monsters.js`, cette table contient les fiches
 | `created_at`        | Date de création, initialisée à l'heure courante                  |
 | `updated_at`        | Date de dernière modification                                     |
 
-Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche. Un monstre est créé indisponible et doit avoir au moins un butin pour pouvoir être rendu disponible. La migration `20261110221000_add_monster_availability.js` ajoute ce champ et rend disponibles les monstres qui avaient déjà un butin.
+Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche. Un monstre est créé indisponible et doit avoir au moins un butin pour pouvoir être rendu disponible. La colonne de disponibilité est définie dans la migration de création `20261031231000_create_monsters.js` ; le seed `003_monster_loots.js` rend disponibles les monstres qui reçoivent des butins.
 
 ### 🎁 `loots`
 

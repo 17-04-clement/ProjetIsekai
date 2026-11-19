@@ -1,47 +1,47 @@
 {
-  "name": "projetisekai",
-  "version": "1.0.0",
-  "description": "Backend du site projet isekai",
-  "keywords": [
-    "Site",
-    "style",
-    "animé",
-    "aventure",
-    "magie",
-    "héros",
-    "..."
-  ],
-  "homepage": "https://github.com/17-04-clement/ProjetIsekai#readme",
-  "bugs": {
-    "url": "https://github.com/17-04-clement/ProjetIsekai/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/17-04-clement/ProjetIsekai.git"
-  },
-  "license": "MIT",
-  "author": "Magniez Clément",
-  "type": "module",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "start-dev": "nodemon --quiet server.js",
-    "migrate": "knex migrate:latest",
-    "migrate:rollback": "knex migrate:rollback",
-    "seed": "knex seed:run",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "dependencies": {
-    "bcrypt": "^6.0.0",
-    "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "knex": "^3.3.0",
-    "multer": "^2.5.0",
-    "mysql2": "^3.24.3",
-    "nodemailer": "^10.0.11",
-    "nodemon": "^3.1.14",
-    "zod": "^4.5.4"
-  }
+    "name": "projetisekai",
+    "version": "1.0.0",
+    "description": "Backend du site projet isekai",
+    "keywords": [
+        "Site",
+        "style",
+        "animé",
+        "aventure",
+        "magie",
+        "héros",
+        "..."
+    ],
+    "homepage": "https://github.com/17-04-clement/ProjetIsekai#readme",
+    "bugs": {
+        "url": "https://github.com/17-04-clement/ProjetIsekai/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/17-04-clement/ProjetIsekai.git"
+    },
+    "license": "MIT",
+    "author": "Magniez Clément",
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "start-dev": "nodemon --quiet server.js",
+        "migrate": "knex migrate:latest",
+        "migrate:rollback": "knex migrate:rollback",
+        "seed": "knex seed:run",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "dependencies": {
+        "bcrypt": "^6.0.0",
+        "cors": "^2.8.6",
+        "dotenv": "^17.4.2",
+        "express": "^5.3.0",
+        "jsonwebtoken": "^9.0.3",
+        "knex": "^3.3.0",
+        "multer": "^2.5.0",
+        "mysql2": "^3.24.3",
+        "nodemailer": "^10.0.11",
+        "nodemon": "^3.1.14",
+        "zod": "^4.5.4"
+    }
 }

@@ -1,9 +1,15 @@
 <script setup>
 
+    // Importation du/des fonctionnalité(s) de Vue Router pour consulter la route actuelle et/ou gérer la navigation.
     import { useRouter } from 'vue-router';
-    import { useAuth } from '@/composables/useAuth.js';
 
+    // Importation du composable utilisé pour la gestion de l'authentification.
+    import { useAuth } from '@/composables/auth/useAuth.js';
+
+    // Récupération du routeur pour gérer la navigation de retour.
     const router = useRouter();
+
+    // Initialisation du composable pour récupérer la donnée nécessaires pour l'authentification.
     const { isAuthenticated } = useAuth();
 
     defineProps({
@@ -63,14 +69,6 @@
             type: Object,
             default: () => ({}),
         },
-        showBackDetailDungeon: {
-            type: Boolean,
-            default: false,
-        },
-        backDetailDungeonId: {
-            type: [String, Number],
-            default: null,
-        },
         showBackManageDungeonMonsters: {
             type: Boolean,
             default: false,
@@ -82,14 +80,6 @@
         backManageDungeonMonstersQuery: {
             type: Object,
             default: () => ({}),
-        },
-        showBackDetailMonster: {
-            type: Boolean,
-            default: false,
-        },
-        backDetailMonsterId: {
-            type: [String, Number],
-            default: null,
         },
         showBackManageMonsterLoots: {
             type: Boolean,
@@ -113,86 +103,139 @@
 
 <template>
 
-    <!-- Pied de page par défaut -->
+    <!-- Pied de page par défaut avec les boutons de retour -->
     <footer>
 
-        <!-- Bouton retour, visible uniquement quand showHomeButton est vrai -->
         <div v-if="showHomeButton">
-            <router-link to="/" class="btn-retour">🏠 Retour à l'accueil</router-link>
+
+            <router-link
+                to="/" class="btn-retour"
+            >
+                🏠 Retour à l'accueil
+            </router-link>
+
         </div>
 
         <div v-if="showLoginButton">
-            <router-link to="/login" class="btn-retour">🔙 Retour à la page de connexion</router-link>
+
+            <router-link
+                to="/login"
+                class="btn-retour"
+            >
+                🔙 Retour à la page de connexion
+            </router-link>
+
         </div>
 
         <div v-if="showBackDashboardButton">
-            <router-link to="/dashboard" class="btn-retour">🔙 Retour au tableau de bord</router-link>
+
+            <router-link
+                to="/dashboard"
+                class="btn-retour"
+            >
+                🔙 Retour au tableau de bord
+            </router-link>
+
         </div>
 
         <div v-if="showBackProfileButton">
-            <router-link to="/dashboard/profile" class="btn-retour">🔙 Retour au profil</router-link>
+
+            <router-link
+                to="/dashboard/profile"
+                class="btn-retour"
+            >
+                🔙 Retour au profil
+            </router-link>
+
         </div>
 
         <div v-if="showNotFoundReturnButton">
-            <button type="button" class="btn-retour" @click="returnFromNotFound">
+
+            <button
+                type="button"
+                class="btn-retour"
+                @click="returnFromNotFound"
+            >
                 {{ isAuthenticated ? '🔙 Retour au tableau de bord' : '🏠 Retour à l\'accueil' }}
             </button>
+
         </div>
 
         <div v-if="showBackDashboardAdminButton">
-            <router-link to="/dashboard/admin/home" class="btn-retour">🔙 Retour au tableau de bord admin</router-link>
+
+            <router-link
+                to="/dashboard/admin/home"
+                class="btn-retour"
+            >
+                🔙 Retour au tableau de bord admin
+            </router-link>
+
         </div>
 
         <div v-if="showBackDashboardDungeonList">
-            <router-link :to="{ path: '/dashboard/admin/dungeons', query: backDashboardDungeonListQuery }" class="btn-retour">🔙 Retour à la liste des donjons</router-link>
+
+            <router-link
+                :to="{ path: '/dashboard/admin/dungeons', query: backDashboardDungeonListQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la liste des donjons
+            </router-link>
+
         </div>
 
         <div v-if="showBackDashboardMonsterList">
-            <router-link :to="{ path: '/dashboard/admin/monsters', query: showBackDashboardMonsterListQuery }" class="btn-retour">🔙 Retour à la liste des monstres</router-link>
+
+            <router-link
+                :to="{ path: '/dashboard/admin/monsters', query: showBackDashboardMonsterListQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la liste des monstres
+            </router-link>
+
         </div>
 
         <div v-if="showBackDashboardLootList">
-            <router-link :to="{ path: '/dashboard/admin/loots', query: showBackDashboardLootListQuery }" class="btn-retour">🔙 Retour à la liste des butins</router-link>
+
+            <router-link
+                :to="{ path: '/dashboard/admin/loots', query: showBackDashboardLootListQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la liste des butins
+            </router-link>
+
         </div>
 
         <div v-if="showBackDashboardUserList">
-            <router-link :to="{ path: '/dashboard/admin/users', query: backDashboardUserListQuery }" class="btn-retour">🔙 Retour à la liste des utilisateurs</router-link>
-        </div>
 
-        <div v-if="showBackDetailDungeon">
             <router-link
-                :to="{ name: 'admin-dungeon-details', params: { id: backDetailDungeonId } }"
+                :to="{ path: '/dashboard/admin/users', query: backDashboardUserListQuery }"
                 class="btn-retour"
             >
-                🔙 Retour au détail du donjon
+                🔙 Retour à la liste des utilisateurs
             </router-link>
+
         </div>
 
         <div v-if="showBackManageDungeonMonsters">
+
             <router-link
                 :to="{ name: 'admin-manage-dungeon-monsters', params: { id: backManageDungeonMonstersId }, query: backManageDungeonMonstersQuery }"
                 class="btn-retour"
             >
                 🔙 Retour à la gestion des monstres du donjon
             </router-link>
-        </div>
 
-        <div v-if="showBackDetailMonster">
-            <router-link
-                :to="{ name: 'admin-monster-details', params: { id: backDetailMonsterId } }"
-                class="btn-retour"
-            >
-                🔙 Retour au détail du monstre
-            </router-link>
         </div>
 
         <div v-if="showBackManageMonsterLoots">
+
             <router-link
                 :to="{ name: 'admin-manage-monster-loots', params: { id: backManageMonsterLootsId }, query: backManageMonsterLootsQuery }"
                 class="btn-retour"
             >
                 🔙 Retour à la gestion des butins du monstre
             </router-link>
+
         </div>
 
         <slot />

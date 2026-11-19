@@ -1,11 +1,15 @@
 <script setup>
 
+    // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
     import { ref } from 'vue';
 
-    import HomeModal from '@/components/HomeModal.vue';
+    // Importation du/des composable(s) pour le composant.
+    import HomeModal from '@/components/home/HomeModal.vue';
 
+    // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showModalAccueil = ref(false);
 
+    // Définition de la/des fonction(s) utilisée(s) par le composant.
     function openModal() {
         showModalAccueil.value = true;
     }
@@ -19,14 +23,12 @@
 
         <section>
 
-            <!-- Logo du portail Isekai dans un conteneur sémantique -->
             <figure class="figure-container">
 
                 <img class="paysage" src="/images/PaysageIsekai_5.jpg" alt="Le Paysage Isekai" width="700" height="500">
 
             </figure>
             
-            <!-- Texte d'introduction -->
             <div class="introduction-container">
     
                 <p class="introduction-text">Voyageur d'un autre monde, un portail mystique s’est ouvert devant vous...</p>
@@ -41,8 +43,11 @@
 
             </div>
 
-            <!-- Lien stylisé en bouton pour commencer l'aventure -->
-            <button class="btn-aventure" aria-label="Commencer l'aventure vers l'univers Isekai" @click="openModal()">
+            <button
+                class="btn-aventure"
+                aria-label="Commencer l'aventure vers l'univers Isekai"
+                @click="openModal()"
+            >
                 ✨ Commencer l'aventure ✨
             </button> 
 
@@ -50,7 +55,10 @@
 
     </main>
 
-    <HomeModal :visible="showModalAccueil" @close="showModalAccueil = false"/>
+    <HomeModal
+        :visible="showModalAccueil"
+        @close="showModalAccueil = false"
+    />
 
 </template>
 

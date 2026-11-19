@@ -1,5 +1,6 @@
 <script setup>
 
+    // Définition du/des propriété(s) reçue(s) par le composant
     defineProps({
         visible: Boolean,
         title: String,
@@ -9,17 +10,21 @@
         }
     });
 
+    // Définition du/des événement(s) émis par le composant
     defineEmits(['close']);
 
 </script>
 
 <template>
 
+    <!-- Base principale d'une modale du site Isekai -->
     <div v-if="visible" class="modal-overlay" @click="$emit('close')">
 
         <div class="modal-content" @click.stop>
 
-            <button title="Annuler" class="modal-close" :aria-label="closeLabel" @click="$emit('close')">&times;</button>
+            <button title="Annuler" class="modal-close" :aria-label="closeLabel" @click="$emit('close')">
+                &times;
+            </button>
 
             <h2 v-if="title" class="modal-title">{{ title }}</h2>
 

@@ -1,8 +1,10 @@
 <script setup>
+
 </script>
 
 <template>
 
+    <!-- Contenu principal de la page d'url non trouvé -->
     <main class="not-found-page">
 
         <div class="not-found-content">

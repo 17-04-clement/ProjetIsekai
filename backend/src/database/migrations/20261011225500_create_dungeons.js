@@ -4,7 +4,10 @@ export async function up(knex) {
         table.string("name").notNullable();
         table.integer("required_level").unsigned().notNullable();
         table.string("description", 2000).notNullable();
-        table.boolean("is_active").notNullable().defaultTo(true);
+        table.text("image_url").nullable();
+        table.integer("gold_min").unsigned().notNullable().defaultTo(0);
+        table.integer("gold_max").unsigned().notNullable().defaultTo(0);
+        table.boolean("is_active").notNullable().defaultTo(false);
         table.timestamp("created_at").notNullable().defaultTo(knex.fn.now());
         table.timestamp("updated_at")
             .notNullable()

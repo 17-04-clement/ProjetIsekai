@@ -1,42 +1,64 @@
+// Importation des fonctionnalités nécessaires de Vue Router
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { getToken, getTokenRole } from '@/composables/useAuth.js'
+// Importation des composables utilisés pour la gestion de l'authentification et des rôles utilisateur
+import { getToken, getTokenRole } from '@/composables/auth/useAuth.js'
 
+// dossiers views/
 import About from '@/views/About.vue'
 import Home from '@/views/Home.vue'
-import Register from '@/views/Register.vue'
-import Profile from '@/views/Profile.vue'
-import Login from '@/views/Login.vue'
-import UpdateProfile from '@/views/UpdateProfile.vue'
-import UpdatePassword from '@/views/UpdatePassword.vue'
-import Dashboard from '@/views/HomeDashboard.vue'
 import UrlNotFound from '@/views/UrlNotFound.vue'
-import HomeDashboardAdmin from '@/views/HomeDashboardAdmin.vue'
-import UserList from '@/views/UserList.vue'
-import UserDetails from '@/views/UserDetails.vue'
-import DungeonList from '@/views/DungeonList.vue'
-import DungeonDetailsAdmin from '@/views/DungeonDetailsAdmin.vue'
-import DungeonDetailsUser from '@/views/DungeonDetailsUser.vue'
-import AddDungeon from '@/views/AddDungeon.vue'
-import UpdateDungeon from '@/views/UpdateDungeon.vue'
-import ForgotPassword from '@/views/ForgotPassword.vue'
-import ResetPassword from "../views/ResetPassword.vue";
-import IsekaiGame from '@/views/IsekaiGame.vue'
-import Bestiary from '@/views/Bestiary.vue'
-import MonsterDetailsUser from '@/views/MonsterDetailsUser.vue'
-import MonsterList from '@/views/MonsterList.vue'
-import MonsterDetailsAdmin from '@/views/MonsterDetailsAdmin.vue'
-import AddMonster from '@/views/AddMonster.vue'
-import UpdateMonster from '@/views/UpdateMonster.vue'
-import LootList from '@/views/LootList.vue'
-import LootDetailsAdmin from '@/views/LootDetailsAdmin.vue'
-import AddLoot from '@/views/AddLoot.vue'
-import UpdateLoot from '@/views/UpdateLoot.vue'
-import ManageDungeonMonsters from '@/views/ManageDungeonMonsters.vue'
-import ManageMonsterLoots from '@/views/ManageMonsterLoots.vue'
-import AddDungeonMonster from '@/views/AddDungeonMonster.vue'
-import AddMonsterLoot from '@/views/AddMonsterLoot.vue'
 
+// dossiers views/views-auth/
+import Login from '@/views/views-auth/Login.vue'
+import Register from '@/views/views-auth/Register.vue'
+
+// dossiers views/views-dashboard/
+import Dashboard from '@/views/views-dashboard/HomeDashboard.vue'
+import HomeDashboardAdmin from '@/views/views-dashboard/HomeDashboardAdmin.vue'
+
+// dossiers views/views-dungeons/
+import AddDungeon from '@/views/views-dungeons/AddDungeon.vue'
+import AddDungeonMonster from '@/views/views-dungeons/AddDungeonMonster.vue'
+import DungeonDetailsAdmin from '@/views/views-dungeons/DungeonDetailsAdmin.vue'
+import DungeonList from '@/views/views-dungeons/DungeonList.vue'
+import ManageDungeonMonsters from '@/views/views-dungeons/ManageDungeonMonsters.vue'
+import UpdateDungeon from '@/views/views-dungeons/UpdateDungeon.vue'
+
+// dossiers views/views-game/
+import Bestiary from '@/views/views-game/Bestiary.vue'
+import DungeonDetailsUser from '@/views/views-game/DungeonDetailsUser.vue'
+import IsekaiGame from '@/views/views-game/IsekaiGame.vue'
+import MonsterDetailsUser from '@/views/views-game/MonsterDetailsUser.vue'
+
+// dossiers views/views-loots/
+import AddLoot from '@/views/views-loots/AddLoot.vue'
+import LootDetailsAdmin from '@/views/views-loots/LootDetailsAdmin.vue'
+import LootList from '@/views/views-loots/LootList.vue'
+import UpdateLoot from '@/views/views-loots/UpdateLoot.vue'
+
+// dossiers views/views-monsters/
+import AddMonster from '@/views/views-monsters/AddMonster.vue'
+import AddMonsterLoot from '@/views/views-monsters/AddMonsterLoot.vue'
+import ManageMonsterLoots from '@/views/views-monsters/ManageMonsterLoots.vue'
+import MonsterDetailsAdmin from '@/views/views-monsters/MonsterDetailsAdmin.vue'
+import MonsterList from '@/views/views-monsters/MonsterList.vue'
+import UpdateMonster from '@/views/views-monsters/UpdateMonster.vue'
+
+// dossiers views/views-passwords/
+import ForgotPassword from '@/views/views-passwords/ForgotPassword.vue'
+import ResetPassword from "@/views/views-passwords/ResetPassword.vue";
+import UpdatePassword from '@/views/views-passwords/UpdatePassword.vue'
+
+// dossiers views/views-profile/
+import Profile from '@/views/views-profile/Profile.vue'
+import UpdateProfile from '@/views/views-profile/UpdateProfile.vue'
+
+// dossiers views/views-users/
+import UserList from '@/views/views-users/UserList.vue'
+import UserDetails from '@/views/views-users/UserDetails.vue'
+
+// Les différentes routes du frontend
 const routes = [
     {
         path: '/',
@@ -243,26 +265,29 @@ const routes = [
     }
 ]
 
+// Initialisation et configuration du routeur
 const router = createRouter({
     history: createWebHistory(), routes
 })
 
+// Définition d'un garde de navigation pour contrôler l'accès aux routes
 router.beforeEach((to, from) => {
 
     const token = getToken();
 
     if (to.matched.some((record) => record.meta.requiresAuth) && !token) {
-        return '/login';
+        return { name: 'login', replace: true };
     }
 
     if (to.matched.some((record) => record.meta.requiresAdmin)) {
 
-        if (getTokenRole(token) !== 'admin') {
-            return '/dashboard';
+        if (!token || getTokenRole(token) !== 'admin') {
+            return { name: 'dashboard', replace: true };
         }
     }
 
     return true;
 });
 
-export default router
+// Exportation du routeur configuré
+export default router;

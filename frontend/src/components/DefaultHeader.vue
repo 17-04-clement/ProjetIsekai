@@ -1,6 +1,7 @@
 <script setup>
 
-    const props = defineProps({
+    // Définition du/des propriété(s) reçue(s) par le composant
+    defineProps({
         title: {
             type: String,
             default: '',
@@ -15,7 +16,7 @@
 
 <template>
 
-    <!-- Header par défaut -->
+    <!-- En-tête par défaut avec le titre des pages et petite phrase d'intro -->
     <header>
 
         <h1>{{ title }}</h1>

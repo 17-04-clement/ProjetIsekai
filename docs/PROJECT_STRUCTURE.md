@@ -1,127 +1,148 @@
 ```
 ProjetIsekai/
 │
-├── backend/                                    # Dossier BACKEND
-│   │
-│   ├── uploads/images/dungeons/                # Images de donjons téléversées (ignorées par Git)
-│   ├── uploads/images/monsters/                # Images de monstres téléversées (ignorées par Git)
-│   ├── uploads/images/loots/                   # Images de loots téléversées (ignorées par Git)
-│   ├── src/                                    # Dossier src du backend
-│   │   │
-│   │   ├── config/                             # Dossier des fichiers JS de configuration (database, env)
-│   │   │   │
+├── .github/
+│   └── copilot-instructions.md
+├── .vscode/
+│   └── settings.json
+├── backend/ # Dossier backend
+│   ├── uploads/ # Images téléversées (non versionnées)
+│   │   └── images/
+│   │       ├── dungeons/
+│   │       ├── loots/
+│   │       └── monsters/
+│   ├── src/ # Code source du backend
+│   │   ├── app.js # Configuration de l'application Express
+│   │   ├── config/ # Configuration de l'application et de la base de données
 │   │   │   ├── db.js
 │   │   │   └── env.js
-│   │   │
-│   │   ├── controllers/                        # Dossier des controllers (.js)
-│   │   │   │
-│   │   │   ├── dungeonsControllers.js
-│   │   │   ├── gameProgressControllers.js
-│   │   │   ├── lootsControllers.js
-│   │   │   ├── monstersControllers.js
-│   │   │   ├── passwordControllers.js
-│   │   │   ├── profileControllers.js
-│   │   │   └── userControllers.js
-│   │   │
-│   │   ├── database/                           # Migrations et seeds Knex
+│   │   ├── controllers/ # Traitement des requêtes HTTP, classé par domaine
+│   │   │   ├── dungeons/
+│   │   │   │   └── dungeonsControllers.js
+│   │   │   ├── game/
+│   │   │   │   └── gameProgressControllers.js
+│   │   │   ├── loots/
+│   │   │   │   └── lootsControllers.js
+│   │   │   ├── monsters/
+│   │   │   │   └── monstersControllers.js
+│   │   │   ├── passwords/
+│   │   │   │   └── passwordControllers.js
+│   │   │   ├── profile/
+│   │   │   │   └── profileControllers.js
+│   │   │   └── users/
+│   │   │       └── userControllers.js
+│   │   ├── database/ # Migrations et seeds Knex
 │   │   │   ├── migrations/
 │   │   │   │   ├── 20260906110000_create_users.js
 │   │   │   │   ├── 20260927182000_create_password_reset_tokens.js
 │   │   │   │   ├── 20261007220000_create_user_game_progress.js
 │   │   │   │   ├── 20261011225500_create_dungeons.js
 │   │   │   │   ├── 20261011230000_create_user_dungeons.js
-│   │   │   │   ├── 20261024233000_add_image_url_to_dungeons.js
-│   │   │   │   ├── 20261031230000_add_gold_range_to_dungeons.js
 │   │   │   │   ├── 20261031231000_create_monsters.js
 │   │   │   │   ├── 20261031231500_create_loots.js
 │   │   │   │   ├── 20261031232000_create_monster_loots.js
 │   │   │   │   ├── 20261031233000_create_dungeon_monsters.js
-│   │   │   │   ├── 20261031233500_add_combat_stats_to_user_game_progress.js
-│   │   │   │   ├── 20261031234000_create_user_inventory.js
-│   │   │   │   ├── 20261110220000_default_dungeons_inactive.js
-│   │   │   │   └── 20261110221000_add_monster_availability.js
+│   │   │   │   └── 20261031234000_create_user_inventory.js
 │   │   │   └── seeds/
 │   │   │       ├── 001_dungeons.js
 │   │   │       ├── 001_loots.js
 │   │   │       ├── 001_monsters.js
 │   │   │       ├── 002_dungeon_monsters.js
 │   │   │       └── 003_monster_loots.js
-│   │   │
-│   │   ├── middleware/                         # Dossier des middleware (.js)
-│   │   │   │
+│   │   ├── middleware/ # Middleware partagés et uploads
 │   │   │   ├── admin.js
 │   │   │   ├── auth.js
+│   │   │   ├── dungeons/
+│   │   │   │   └── uploadDungeonImage.js
 │   │   │   ├── errorHandler.js
 │   │   │   ├── logger.js
-│   │   │   ├── uploadDungeonImage.js
-│   │   │   ├── uploadLootImage.js
-│   │   │   ├── uploadMonsterImage.js
+│   │   │   ├── loots/
+│   │   │   │   └── uploadLootImage.js
+│   │   │   ├── monsters/
+│   │   │   │   └── uploadMonsterImage.js
 │   │   │   └── validate.js
-│   │   │
-│   │   ├── repositories/                       # Dossier des repositories (.js)
-│   │   │   │
-│   │   │   ├── dungeonsRepository.js
-│   │   │   ├── dungeonAvailabilityRepository.js
-│   │   │   ├── gameProgressRepository.js
-│   │   │   ├── lootsRepository.js
-│   │   │   ├── monstersRepository.js
-│   │   │   ├── passwordRepository.js
-│   │   │   ├── profileRepository.js
-│   │   │   └── userRepository.js
-│   │   │
-│   │   ├── routes/                             # Dossier des routes (.js)
-│   │   │   │
-│   │   │   ├── dungeonsRoutes.js
-│   │   │   ├── gameProgressRoutes.js
-│   │   │   ├── lootsRoutes.js
-│   │   │   ├── monstersRoutes.js
-│   │   │   ├── passwordRoutes.js
-│   │   │   ├── profileRoutes.js
-│   │   │   └── userRoutes.js
-│   │   │
-│   │   ├── services/                           # Dossier des services (.js)
-│   │   │   │
-│   │   │   ├── dungeonsServices.js
-│   │   │   ├── gameProgressServices.js
-│   │   │   ├── lootsServices.js
+│   │   ├── repositories/ # Accès aux données, classés par domaine
+│   │   │   ├── dungeons/
+│   │   │   │   ├── dungeonAvailabilityRepository.js
+│   │   │   │   └── dungeonsRepository.js
+│   │   │   ├── game/
+│   │   │   │   └── gameProgressRepository.js
+│   │   │   ├── loots/
+│   │   │   │   └── lootsRepository.js
+│   │   │   ├── monsters/
+│   │   │   │   └── monstersRepository.js
+│   │   │   ├── passwords/
+│   │   │   │   └── passwordRepository.js
+│   │   │   ├── profile/
+│   │   │   │   └── profileRepository.js
+│   │   │   └── users/
+│   │   │       └── userRepository.js
+│   │   ├── routes/ # Routes HTTP, classées par domaine
+│   │   │   ├── dungeons/
+│   │   │   │   └── dungeonsRoutes.js
+│   │   │   ├── game/
+│   │   │   │   └── gameProgressRoutes.js
+│   │   │   ├── loots/
+│   │   │   │   └── lootsRoutes.js
+│   │   │   ├── monsters/
+│   │   │   │   └── monstersRoutes.js
+│   │   │   ├── passwords/
+│   │   │   │   └── passwordRoutes.js
+│   │   │   ├── profile/
+│   │   │   │   └── profileRoutes.js
+│   │   │   └── users/
+│   │   │       └── userRoutes.js
+│   │   ├── services/ # Logique métier, classée par domaine
+│   │   │   ├── dungeons/
+│   │   │   │   ├── dungeonsServices.js
+│   │   │   │   └── uploadDungeonImageServices.js
+│   │   │   ├── game/
+│   │   │   │   └── gameProgressServices.js
+│   │   │   ├── loots/
+│   │   │   │   ├── lootsServices.js
+│   │   │   │   └── uploadLootImageServices.js
 │   │   │   ├── mailService.js
-│   │   │   ├── monstersServices.js
-│   │   │   ├── passwordServices.js
-│   │   │   ├── profileServices.js
-│   │   │   ├── uploadDungeonImageServices.js
-│   │   │   ├── uploadLootImageServices.js
-│   │   │   ├── uploadMonsterImageServices.js
-│   │   │   └── userServices.js
-│   │   │
-│   │   │
-│   │   ├── utils/                              # Dossier des fichiers JS utilitaires
-│   │   │   │
+│   │   │   ├── monsters/
+│   │   │   │   ├── monstersServices.js
+│   │   │   │   └── uploadMonsterImageServices.js
+│   │   │   ├── passwords/
+│   │   │   │   └── passwordServices.js
+│   │   │   ├── profile/
+│   │   │   │   └── profileServices.js
+│   │   │   └── users/
+│   │   │       └── userServices.js
+│   │   ├── utils/ # Fonctions utilitaires partagées
 │   │   │   ├── apiResponse.js
-│   │   │   ├── characterStats.js               # Valeurs de base des stats selon la classe
+│   │   │   ├── characterStats.js
 │   │   │   └── errors.js
-│   │   │
-│   │   ├── validators/                         # Dossier des fichiers JS des Schème (avec ZOD (pour la vérification des données))
-│   │   │   │
-│   │   │   ├── dungeonsSchema.js
-│   │   │   ├── gameProgressSchema.js
-│   │   │   ├── lootsSchema.js
-│   │   │   ├── monstersSchema.js
-│   │   │   ├── passwordSchemas.js
-│   │   │   └── userSchemas.js
-│   │   │
-│   │   └── app.js                              # Fichier racine JS (l'app du backend)
-│   │
-│   ├── .env.example                            # Modèle des variables d'environnement backend
-│   ├── knexfile.js                             # Configuration Knex pour migrations et seeds
-│   ├── package-lock.json                       # Fichier de package(lock) (NodeJS/npm)
-│   ├── package.json                            # Fichier de package (NodeJS/npm)
-│   └── server.js                               # Fichier JS du point d'entrée du serveur backend
-│
-|
-├── frontend/                                   # Dossier FRONTEND
-│   │
-│   ├── public/                                 # Dossier public du site (icônes, images)
-│   │   │
+│   │   └── validators/ # Schémas de validation Zod, classés par domaine
+│   │       ├── dungeons/
+│   │       │   └── dungeonsSchema.js
+│   │       ├── game/
+│   │       │   └── gameProgressSchema.js
+│   │       ├── loots/
+│   │       │   └── lootsSchema.js
+│   │       ├── monsters/
+│   │       │   └── monstersSchema.js
+│   │       ├── passwords/
+│   │       │   └── passwordSchemas.js
+│   │       └── users/
+│   │           └── userSchemas.js
+│   ├── .env.example # Modèle des variables d'environnement backend
+│   ├── knexfile.js # Configuration Knex pour migrations et seeds
+│   ├── package-lock.json # Verrouillage des dépendances npm
+│   ├── package.json # Dépendances et commandes npm
+│   └── server.js # Point d'entrée du serveur backend
+├── frontend/
+│   ├── .env.example
+│   ├── .vscode/
+│   │   ├── extensions.json
+│   │   └── settings.json
+│   ├── index.html
+│   ├── jsconfig.json
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public/
 │   │   ├── icones/
 │   │   │   └── faviconTerreIsekai.ico
 │   │   └── images/
@@ -129,7 +150,7 @@ ProjetIsekai/
 │   │       ├── bois-fond-2.jpg
 │   │       ├── bois-fond.jpg
 │   │       ├── FeuilleIncriptionBackground.jpg
-│   │       ├── FeuilleIsekaiBackground.jpg
+│   │       ├── FeuilleIncriptionBackground2.jpg
 │   │       ├── PaysageIsekai_1.jpg
 │   │       ├── PaysageIsekai_2.jpg
 │   │       ├── PaysageIsekai_3.jpg
@@ -138,181 +159,186 @@ ProjetIsekai/
 │   │       ├── Portail Céleste Isekai.jpg
 │   │       ├── Portail Céleste Isekai.png
 │   │       └── UserDashboardBackground.jpg
-│   │
-│   ├── src/                                    # Dossier src du frontend
-│   │   │
-│   │   ├── assets/                             # Dossier du style global du site
-│   │   │   │
+│   ├── src/
+│   │   ├── App.vue
+│   │   ├── assets/
 │   │   │   └── main.css
-│   │   │
-│   │   ├── components/                         # Dossier des composants réutilisables du site
-│   │   │   │
+│   │   ├── components/
+│   │   │   ├── auth/
+│   │   │   │   └── RegisterModal.vue
 │   │   │   ├── BaseModal.vue
 │   │   │   ├── DefaultFooter.vue
 │   │   │   ├── DefaultHeader.vue
-│   │   │   ├── DeleteAccountModal.vue
-│   │   │   ├── DeleteDungeonModal.vue
-│   │   │   ├── DeleteDungeonMonsterModal.vue
-│   │   │   ├── DeleteLootModal.vue
-│   │   │   ├── DeleteMonsterModal.vue
-│   │   │   ├── DeleteMonsterLootModal.vue
-│   │   │   ├── DeleteUserModal.vue
-│   │   │   ├── HomeModal.vue
-│   │   │   ├── RegisterModal.vue
-│   │   │   ├── UpdateUserRoleModal.vue
-│   │   │   ├── UpdateMonsterLootModal.vue
-│   │   │   └── UpdateDungeonMonsterPositionModal.vue
-│   │   │
-│   │   ├── composables/                        # Dossier des logiques réutilisables utilisé dans les contenues des pages (page-contents)
-│   │   │   │
-│   │   │   ├── useAdminDungeonDetails.js
-│   │   │   ├── useAdminDungeons.js
-│   │   │   ├── useAdminDungeonMonsters.js
-│   │   │   ├── useAdminMonsterDetails.js
-│   │   │   ├── useAdminMonsterLoots.js
-│   │   │   ├── useAdminMonsters.js
-│   │   │   ├── useAdminLootDetails.js
-│   │   │   ├── useAdminUserDetails.js
-│   │   │   ├── useAllLoots.js
-│   │   │   ├── useAllMonsters.js
-│   │   │   ├── useAllUsers.js
-│   │   │   ├── useAuth.js
-│   │   │   ├── useCurrentUser.js
-│   │   │   ├── useCreateDungeon.js
-│   │   │   ├── useCreateDungeonMonster.js
-│   │   │   ├── useCreateLoot.js
-│   │   │   ├── useCreateMonster.js
-│   │   │   ├── useCreateMonsterLoots.js
-│   │   │   ├── useDeleteAccount.js
-│   │   │   ├── useDeleteDungeon.js
-│   │   │   ├── useDeleteDungeonMonster.js
-│   │   │   ├── useDeleteLoot.js
-│   │   │   ├── useDeleteMonster.js
-│   │   │   ├── useDeleteMonsterLoot.js
-│   │   │   ├── useDeleteUser.js
-│   │   │   ├── useDungeonListFilters.js
-│   │   │   ├── useDungeonMonsterListFilters.js
-│   │   │   ├── useLootListFilter.js
-│   │   │   ├── useMonsterDetails.js
-│   │   │   ├── useMonsterLootListFilters.js
-│   │   │   ├── useMonsterListFilters.js
-│   │   │   ├── useForgotPassword.js
-│   │   │   ├── useIsekaiGame.js
-│   │   │   ├── useLogin.js
-│   │   │   ├── useRegister.js
-│   │   │   ├── useResetPassword.js
-│   │   │   ├── useUpdateDungeon.js
-│   │   │   ├── useUpdateDungeonMonsterPosition.js
-│   │   │   ├── useUpdateLoot.js
-│   │   │   ├── useUpdateMonster.js
-│   │   │   ├── useUpdateMonsterLoot.js
-│   │   │   ├── useUpdateProfile.js
-│   │   │   ├── useUpdateUserRole.js
-│   │   │   ├── useUserDungeonDetails.js
-│   │   │   ├── useUserDungeonMonsters.js
-│   │   │   ├── useUserMonsterLoots.js
-│   │   │   └── useUserListFilters.js
-│   │   │
-│   │   ├── constants/                          # Dossier des données du jeu
-│   │   │   │
+│   │   │   ├── dungeons/
+│   │   │   │   ├── DeleteDungeonModal.vue
+│   │   │   │   ├── DeleteDungeonMonsterModal.vue
+│   │   │   │   └── UpdateDungeonMonsterPositionModal.vue
+│   │   │   ├── home/
+│   │   │   │   └── HomeModal.vue
+│   │   │   ├── loots/
+│   │   │   │   └── DeleteLootModal.vue
+│   │   │   ├── monsters/
+│   │   │   │   ├── DeleteMonsterLootModal.vue
+│   │   │   │   ├── DeleteMonsterModal.vue
+│   │   │   │   └── UpdateMonsterLootModal.vue
+│   │   │   └── users/
+│   │   │       ├── DeleteAccountModal.vue
+│   │   │       ├── DeleteUserModal.vue
+│   │   │       └── UpdateUserRoleModal.vue
+│   │   ├── composables/
+│   │   │   ├── auth/
+│   │   │   │   ├── useAuth.js
+│   │   │   │   ├── useLogin.js
+│   │   │   │   └── useRegister.js
+│   │   │   ├── dungeons/
+│   │   │   │   ├── useAdminDungeonDetails.js
+│   │   │   │   ├── useAdminDungeonMonsters.js
+│   │   │   │   ├── useAdminDungeons.js
+│   │   │   │   ├── useCreateDungeon.js
+│   │   │   │   ├── useCreateDungeonMonster.js
+│   │   │   │   ├── useDeleteDungeon.js
+│   │   │   │   ├── useDeleteDungeonMonster.js
+│   │   │   │   ├── useDungeonListFilters.js
+│   │   │   │   ├── useDungeonMonsterListFilters.js
+│   │   │   │   ├── useUpdateDungeon.js
+│   │   │   │   ├── useUpdateDungeonMonsterPosition.js
+│   │   │   │   └── useUserDungeonDetails.js
+│   │   │   ├── game/
+│   │   │   │   ├── useIsekaiGame.js
+│   │   │   │   └── useUserDungeonMonsters.js
+│   │   │   ├── loots/
+│   │   │   │   ├── useAdminLootDetails.js
+│   │   │   │   ├── useAllLoots.js
+│   │   │   │   ├── useCreateLoot.js
+│   │   │   │   ├── useDeleteLoot.js
+│   │   │   │   ├── useLootListFilter.js
+│   │   │   │   └── useUpdateLoot.js
+│   │   │   ├── monsters/
+│   │   │   │   ├── useAdminMonsterDetails.js
+│   │   │   │   ├── useAdminMonsterLoots.js
+│   │   │   │   ├── useAdminMonsters.js
+│   │   │   │   ├── useAllMonsters.js
+│   │   │   │   ├── useCreateMonster.js
+│   │   │   │   ├── useCreateMonsterLoots.js
+│   │   │   │   ├── useDeleteMonster.js
+│   │   │   │   ├── useDeleteMonsterLoot.js
+│   │   │   │   ├── useMonsterDetails.js
+│   │   │   │   ├── useMonsterListFilters.js
+│   │   │   │   ├── useMonsterLootListFilters.js
+│   │   │   │   ├── useUpdateMonster.js
+│   │   │   │   ├── useUpdateMonsterLoot.js
+│   │   │   │   └── useUserMonsterLoots.js
+│   │   │   ├── passwords/
+│   │   │   │   ├── useForgotPassword.js
+│   │   │   │   └── useResetPassword.js
+│   │   │   ├── profile/
+│   │   │   │   ├── useCurrentUser.js
+│   │   │   │   ├── useProfileGameProgress.js
+│   │   │   │   └── useUpdateProfile.js
+│   │   │   └── users/
+│   │   │       ├── useAdminUserDetails.js
+│   │   │       ├── useAllUsers.js
+│   │   │       ├── useDeleteAccount.js
+│   │   │       ├── useDeleteUser.js
+│   │   │       ├── useUpdateUserRole.js
+│   │   │       └── useUserListFilters.js
+│   │   ├── constants/
 │   │   │   └── isekaiGame.js
-│   │   │
-│   │   ├── router/                             # Dossier de configuration du routeur (les différentes routes du site)
-│   │   │   │
+│   │   ├── main.js
+│   │   ├── router/
 │   │   │   └── index.js
-│   │   │
-│   │   ├── services/                           # Configuration des appels HTTP et ajout automatique du token JWT
-│   │   │   │
+│   │   ├── services/
 │   │   │   └── api.js
-│   │   │
-│   │   ├── utils/                              # Dossier des fichiers JS utilitaires
-│   │   │   │
+│   │   ├── utils/
 │   │   │   └── helpers.js
-│   │   │
-│   │   ├── views/                              # Dossier des différentes pages du site (et leurs contenus)
-│   │   │   │
-│   │   │   ├── page-contents/                  # Contenus principaux des différentes views
-│   │   │   │   │
-│   │   │   │   ├── AddDungeonContent.vue
-│   │   │   │   ├── AddDungeonMonsterContent.vue
-│   │   │   │   ├── AddMonsterLootContent.vue
-│   │   │   │   ├── AddLootContent.vue
-│   │   │   │   ├── AddMonsterContent.vue
-│   │   │   │   ├── BestiaryContent.vue
-│   │   │   │   ├── DashboardAdminContent.vue
-│   │   │   │   ├── DashboardContent.vue
-│   │   │   │   ├── DungeonListContent.vue
-│   │   │   │   ├── DungeonDetailsAdminContent.vue
-│   │   │   │   ├── DungeonDetailsUserContent.vue
-│   │   │   │   ├── ForgotPasswordContent.vue
-│   │   │   │   ├── HomeContent.vue
-│   │   │   │   ├── IsekaiGameContent.vue
-│   │   │   │   ├── LoginContent.vue
-│   │   │   │   ├── LootDetailsAdminContent.vue
-│   │   │   │   ├── LootListContent.vue
-│   │   │   │   ├── ManageDungeonMonstersContent.vue
-│   │   │   │   ├── ManageMonsterLootsContent.vue
-│   │   │   │   ├── MonsterDetailsAdminContent.vue
-│   │   │   │   ├── MonsterDetailsUserContent.vue
-│   │   │   │   ├── MonsterListContent.vue
-│   │   │   │   ├── ProfileContent.vue
-│   │   │   │   ├── RegisterContent.vue
-│   │   │   │   ├── ResetPasswordContent.vue
-│   │   │   │   ├── UpdateDungeonContent.vue
-│   │   │   │   ├── UpdateLootContent.vue
-│   │   │   │   ├── UpdateMonsterContent.vue
-│   │   │   │   ├── UpdatePasswordContent.vue
-│   │   │   │   ├── UpdateProfileContent.vue
-│   │   │   │   ├── UrlNotFoundContent.vue
-│   │   │   │   ├── UserDetailsContent.vue
-│   │   │   │   └── UserListContent.vue
-│   │   │   │ 
-│   │   │   ├── About.vue
-│   │   │   ├── AddDungeon.vue
-│   │   │   ├── AddDungeonMonster.vue
-│   │   │   ├── AddMonsterLoot.vue
-│   │   │   ├── AddLoot.vue
-│   │   │   ├── AddMonster.vue
-│   │   │   ├── Bestiary.vue
-│   │   │   ├── DungeonList.vue
-│   │   │   ├── DungeonDetailsAdmin.vue
-│   │   │   ├── DungeonDetailsUser.vue
-│   │   │   ├── ForgotPassword.vue
-│   │   │   ├── Home.vue
-│   │   │   ├── HomeDashboard.vue
-│   │   │   ├── HomeDashboardAdmin.vue
-│   │   │   ├── IsekaiGame.vue
-│   │   │   ├── Login.vue
-│   │   │   ├── LootDetailsAdmin.vue
-│   │   │   ├── LootList.vue
-│   │   │   ├── ManageDungeonMonsters.vue
-│   │   │   ├── ManageMonsterLoots.vue
-│   │   │   ├── MonsterDetailsAdmin.vue
-│   │   │   ├── MonsterDetailsUser.vue
-│   │   │   ├── MonsterList.vue
-│   │   │   ├── Profile.vue
-│   │   │   ├── Register.vue
-│   │   │   ├── ResetPassword.vue
-│   │   │   ├── UpdateDungeon.vue
-│   │   │   ├── UpdateLoot.vue
-│   │   │   ├── UpdateMonster.vue
-│   │   │   ├── UpdatePassword.vue
-│   │   │   ├── UpdateProfile.vue
-│   │   │   ├── UrlNotFound.vue
-│   │   │   ├── UserDetails.vue
-│   │   │   └── UserList.vue
-│   │   │
-│   │   ├── App.vue                             # Fichier VueJS racine (l'app du frontend)
-│   │   └── main.js                             # Fichier JS du point d'entrée de l'application
-│   │
-|   ├── .env.example                            # Modèle Vite pour l'URL de l'API
-|   ├── index.html                              # Fichier d'entrée HTML du site
-│   ├── jsconfig.json                           # Fichier JS de configuration
-│   ├── package-lock.json                       # Fichier de package-lock (NodeJS/npm)
-│   ├── package.json                            # Fichier de package (NodeJS/npm)
-│   └── vite.config.js                          # Fichier Vite
-|
-│
+│   │   └── views/
+│   │       ├── page-contents/
+│   │       │   ├── auth/
+│   │       │   │   ├── LoginContent.vue
+│   │       │   │   └── RegisterContent.vue
+│   │       │   ├── dashboard/
+│   │       │   │   ├── DashboardAdminContent.vue
+│   │       │   │   └── DashboardContent.vue
+│   │       │   ├── dungeons/
+│   │       │   │   ├── AddDungeonContent.vue
+│   │       │   │   ├── AddDungeonMonsterContent.vue
+│   │       │   │   ├── DungeonDetailsAdminContent.vue
+│   │       │   │   ├── DungeonListContent.vue
+│   │       │   │   ├── ManageDungeonMonstersContent.vue
+│   │       │   │   └── UpdateDungeonContent.vue
+│   │       │   ├── game/
+│   │       │   │   ├── BestiaryContent.vue
+│   │       │   │   ├── DungeonDetailsUserContent.vue
+│   │       │   │   ├── IsekaiGameContent.vue
+│   │       │   │   └── MonsterDetailsUserContent.vue
+│   │       │   ├── loots/
+│   │       │   │   ├── AddLootContent.vue
+│   │       │   │   ├── LootDetailsAdminContent.vue
+│   │       │   │   ├── LootListContent.vue
+│   │       │   │   └── UpdateLootContent.vue
+│   │       │   ├── monsters/
+│   │       │   │   ├── AddMonsterContent.vue
+│   │       │   │   ├── AddMonsterLootContent.vue
+│   │       │   │   ├── ManageMonsterLootsContent.vue
+│   │       │   │   ├── MonsterDetailsAdminContent.vue
+│   │       │   │   ├── MonsterListContent.vue
+│   │       │   │   └── UpdateMonsterContent.vue
+│   │       │   ├── passwords/
+│   │       │   │   ├── ForgotPasswordContent.vue
+│   │       │   │   ├── ResetPasswordContent.vue
+│   │       │   │   └── UpdatePasswordContent.vue
+│   │       │   ├── profile/
+│   │       │   │   ├── ProfileContent.vue
+│   │       │   │   └── UpdateProfileContent.vue
+│   │       │   ├── users/
+│   │       │   │   ├── UserDetailsContent.vue
+│   │       │   │   └── UserListContent.vue
+│   │       │   ├── HomeContent.vue
+│   │       │   └── UrlNotFoundContent.vue
+│   │       ├── views-auth/
+│   │       │   ├── Login.vue
+│   │       │   └── Register.vue
+│   │       ├── views-dashboard/
+│   │       │   ├── HomeDashboard.vue
+│   │       │   └── HomeDashboardAdmin.vue
+│   │       ├── views-dungeons/
+│   │       │   ├── AddDungeon.vue
+│   │       │   ├── AddDungeonMonster.vue
+│   │       │   ├── DungeonDetailsAdmin.vue
+│   │       │   ├── DungeonList.vue
+│   │       │   ├── ManageDungeonMonsters.vue
+│   │       │   └── UpdateDungeon.vue
+│   │       ├── views-game/
+│   │       │   ├── Bestiary.vue
+│   │       │   ├── DungeonDetailsUser.vue
+│   │       │   ├── IsekaiGame.vue
+│   │       │   └── MonsterDetailsUser.vue
+│   │       ├── views-loots/
+│   │       │   ├── AddLoot.vue
+│   │       │   ├── LootDetailsAdmin.vue
+│   │       │   ├── LootList.vue
+│   │       │   └── UpdateLoot.vue
+│   │       ├── views-monsters/
+│   │       │   ├── AddMonster.vue
+│   │       │   ├── AddMonsterLoot.vue
+│   │       │   ├── ManageMonsterLoots.vue
+│   │       │   ├── MonsterDetailsAdmin.vue
+│   │       │   ├── MonsterList.vue
+│   │       │   └── UpdateMonster.vue
+│   │       ├── views-passwords/
+│   │       │   ├── ForgotPassword.vue
+│   │       │   ├── ResetPassword.vue
+│   │       │   └── UpdatePassword.vue
+│   │       ├── views-profile/
+│   │       │   ├── Profile.vue
+│   │       │   └── UpdateProfile.vue
+│   │       ├── views-users/
+│   │       │   ├── UserDetails.vue
+│   │       │   └── UserList.vue
+│   │       ├── About.vue
+│   │       ├── Home.vue
+│   │       └── UrlNotFound.vue
+│   └── vite.config.js
 ├── docs/                                       # Dossier documents du site (screens, fichier markdown, ...)
 │   │
 │   ├── screenshots/

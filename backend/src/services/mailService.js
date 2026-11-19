@@ -1,13 +1,10 @@
+// Importation de nodemailer pour l'envoi d'e-mails depuis l'application.
 import nodemailer from "nodemailer";
 
-import {
-    mailHost,
-    mailPort,
-    mailUser,
-    mailPassword,
-    mailFrom
-} from "../config/env.js";
+// Importation des paramètres de configuration du serveur mail.
+import { mailHost, mailPort, mailUser, mailPassword, mailFrom } from "../config/env.js";
 
+// Création du transporteur SMTP pour l'envoi des e-mails
 const transporter = nodemailer.createTransport({
     host: mailHost,
     port: mailPort,
@@ -18,6 +15,7 @@ const transporter = nodemailer.createTransport({
     }
 });
 
+// Vérification de la connexion au serveur SMTP
 transporter.verify((error) => {
     if (error) {
         console.error("Erreur connexion SMTP :", error);
@@ -26,11 +24,14 @@ transporter.verify((error) => {
     }
 });
 
+// Fonction d'envoi d'un e-mail de réinitialisation du mot de passe
 export const sendPasswordResetEmail = async (to, resetLink) => {
+    
     await transporter.sendMail({
         from: mailFrom,
         to,
         subject: "Réinitialisation de votre mot de passe",
+        // Contenu du mail avec le lien de réinitialisation
         text: [
             "Bonjour de votre Isekai !",
             "",

@@ -1,8 +1,4 @@
 export async function up(knex) {
-    await knex.schema.alterTable("user_game_progress", (table) => {
-        table.dropColumn("inventory");
-    });
-
     await knex.schema.createTable("user_inventory", (table) => {
         table.integer("user_id").unsigned().notNullable();
         table.integer("loot_id").unsigned().notNullable();
@@ -17,8 +13,4 @@ export async function up(knex) {
 
 export async function down(knex) {
     await knex.schema.dropTableIfExists("user_inventory");
-
-    await knex.schema.alterTable("user_game_progress", (table) => {
-        table.json("inventory").nullable();
-    });
 }

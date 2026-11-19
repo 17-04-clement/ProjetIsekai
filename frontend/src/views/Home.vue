@@ -1,9 +1,9 @@
 <script setup>
     
-    // Outil utilisé pour définir les informations de la page.
+    // Permet de définir et de gérer les métadonnées de la page (titre, description, balises, etc.).
     import { useHead } from '@vueuse/head';
 
-    // Composants qui composent la page d'accueil.
+    // Importe les composants qui constituent la structure et le contenu de la page d'acceuil.
     import DefaultHeader from '@/components/DefaultHeader.vue';
     import HomeContent from '@/views/page-contents/HomeContent.vue';
     import DefaultFooter from '@/components/DefaultFooter.vue';
@@ -32,7 +32,10 @@
         <!-- Le contenu de la page -->
 
         <!-- En-tête de la page -->
-        <DefaultHeader title="🌌 Portail de l'Isekai 🌌" intro="Entrez dans un nouveau monde... si vous osez."/>
+        <DefaultHeader
+            title="🌌 Portail de l'Isekai 🌌"
+            intro="Entrez dans un nouveau monde... si vous osez."
+        />
 
         <!-- Contenu principal -->
         <HomeContent/>
