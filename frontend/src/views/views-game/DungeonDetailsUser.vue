@@ -28,7 +28,7 @@
     <div>
 
         <!-- Contenu principal -->
-        <DungeonDetailsUserContent />
+        <DungeonDetailsUserContent/>
 
     </div>
 

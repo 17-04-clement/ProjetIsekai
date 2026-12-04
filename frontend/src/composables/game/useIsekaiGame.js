@@ -10,6 +10,7 @@ import { useCurrentUser } from '@/composables/profile/useCurrentUser.js';
 // Importation de la/des fonction(s) utilitaire(s)
 import { getLabel } from '@/utils/helpers.js';
 
+// Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
 export function useIsekaiGame() {
 
     const { user, loading, error: profileError, loadUser } = useCurrentUser();
@@ -34,12 +35,12 @@ export function useIsekaiGame() {
 
     const level = computed(() => Number(progress.value?.level) || 1);
     const gold = computed(() => Number(progress.value?.gold) || 0);
-    const inventory = computed(() => Array.isArray(progress.value?.inventory) ? progress.value.inventory : []);
     const weaponLabel = computed(() => getLabel('arme', user.value?.weapon, { classe: user.value?.class }));
     const classLabel = computed(() => getLabel('classe', user.value?.class));
     const dungeons = computed(() => dungeonCatalog.value.map((dungeon) => ({
         ...dungeon,
-        unlocked: level.value >= Number(dungeon.required_level)
+        unlocked: level.value >= Number(dungeon.required_level),
+        inProgress: dungeon.id === progress.value?.active_dungeon_id
     })));
     
     async function loadDungeons() {
@@ -170,6 +171,46 @@ export function useIsekaiGame() {
         };
     };
 
+    async function startDungeonCombat(dungeonId) {
+
+        gameError.value = '';
+
+        try {
+
+            const response = await api.post(`/game-progress/dungeons/${encodeURIComponent(dungeonId)}/combat`);
+
+            progress.value = response.data.data.progress;
+
+            return response.data.data;
+
+        } catch (requestError) {
+
+            gameError.value = 'Impossible de charger le combat. Vérifiez votre connexion et réessayez.';
+
+            throw requestError;
+        };
+    };
+
+    async function performDungeonCombatAction(dungeonId, action, turn) {
+
+        gameError.value = '';
+
+        try {
+
+            const response = await api.post(`/game-progress/dungeons/${encodeURIComponent(dungeonId)}/combat/actions`, { action, turn });
+
+            progress.value = response.data.data.progress;
+
+            return response.data.data;
+
+        } catch (requestError) {
+
+            gameError.value = 'Impossible d’enregistrer votre action. Vérifiez votre connexion et réessayez.';
+
+            throw requestError;
+        };
+    };
+
     async function retryProfileLoad() {
         await Promise.all([loadUser(), loadGameProgress(), loadDungeons()]);
     };
@@ -218,7 +259,6 @@ export function useIsekaiGame() {
         gameError,
         level,
         gold,
-        inventory,
         weaponLabel,
         classLabel,
         dungeons,
@@ -228,6 +268,8 @@ export function useIsekaiGame() {
         beginIntroduction,
         skipIntroduction,
         enterGameHub,
+        startDungeonCombat,
+        performDungeonCombatAction,
         retryProfileLoad,
         loadDungeons
     };

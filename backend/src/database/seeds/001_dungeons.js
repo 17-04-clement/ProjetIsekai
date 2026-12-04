@@ -1,4 +1,6 @@
+// Fonction qui ajoute une liste de donjons dans la base de données.
 export async function seed(knex) {
+
     await knex("dungeons").insert([
         {
             id: "forest",
@@ -12,7 +14,7 @@ export async function seed(knex) {
         {
             id: "ruins",
             name: "Ruines englouties",
-            required_level: 3,
+            required_level: 5,
             description: "Des galeries anciennes où sommeillent de nouveaux dangers.",
             is_active: false,
             gold_min: 15,
@@ -21,7 +23,7 @@ export async function seed(knex) {
         {
             id: "citadel",
             name: "Citadelle crépusculaire",
-            required_level: 5,
+            required_level: 10,
             description: "Un bastion oublié réservé aux aventuriers aguerris.",
             is_active: false,
             gold_min: 20,
@@ -30,7 +32,7 @@ export async function seed(knex) {
         {
             id: "abyss",
             name: "Abysses insondables",
-            required_level: 7,
+            required_level: 15,
             description: "Les profondeurs de l’inconnu, où seuls les plus braves osent s’aventurer.",
             is_active: false,
             gold_min: 30,
@@ -39,7 +41,7 @@ export async function seed(knex) {
         {
             id: "dragon_lair",
             name: "Antre du dragon",
-            required_level: 10,
+            required_level: 20,
             description: "Le repaire d’un dragon légendaire, ultime épreuve pour les héros les plus valeureux.",
             is_active: false,
             gold_min: 40,
@@ -48,7 +50,7 @@ export async function seed(knex) {
         {
             id: "void_realm",
             name: "Royaume du Vide",
-            required_level: 15,
+            required_level: 25,
             description: "Un drôle d’endroit où la gravité se comporte de façon aussi étrange que puissante.",
             is_active: false,
             gold_min: 50,
@@ -57,4 +59,4 @@ export async function seed(knex) {
     ])
     .onConflict("id")
     .merge();
-}
+};

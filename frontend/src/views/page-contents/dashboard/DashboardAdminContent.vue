@@ -1,13 +1,13 @@
 <script setup>
 
     // Importation du/des composable(s) pour le composant.
-    import { useCurrentUser } from '@/composables/profile/useCurrentUser.js'
+    import { useCurrentUser } from '@/composables/profile/useCurrentUser.js';
 
     // Importation du/des fonction(s) utilitaire(s)
-    import { formatKey } from '@/utils/helpers.js'
+    import { formatKey } from '@/utils/helpers.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user, loading } = useCurrentUser()
+    const { user, loading } = useCurrentUser();
 
 </script>
 
@@ -42,7 +42,7 @@
 
                         <router-link class="button-go-monsters-list" to="monsters">Voir et gérer les monstres</router-link>
 
-                        <router-link class="button-go-loots-list" to="loots">Voir et gérer les loots des monstres</router-link>
+                        <router-link class="button-go-loots-list" to="items">Voir et gérer les loots des monstres</router-link>
 
                     </div>
 

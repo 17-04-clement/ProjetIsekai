@@ -1,62 +1,64 @@
 // Importation des fonctionnalités nécessaires de Vue Router
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
 
 // Importation des composables utilisés pour la gestion de l'authentification et des rôles utilisateur
-import { getToken, getTokenRole } from '@/composables/auth/useAuth.js'
+import { getToken, getTokenRole } from '@/composables/auth/useAuth.js';
 
 // dossiers views/
-import About from '@/views/About.vue'
-import Home from '@/views/Home.vue'
-import UrlNotFound from '@/views/UrlNotFound.vue'
+import About from '@/views/About.vue';
+import Home from '@/views/Home.vue';
+import UrlNotFound from '@/views/UrlNotFound.vue';
 
 // dossiers views/views-auth/
-import Login from '@/views/views-auth/Login.vue'
-import Register from '@/views/views-auth/Register.vue'
+import Login from '@/views/views-auth/Login.vue';
+import Register from '@/views/views-auth/Register.vue';
 
 // dossiers views/views-dashboard/
-import Dashboard from '@/views/views-dashboard/HomeDashboard.vue'
-import HomeDashboardAdmin from '@/views/views-dashboard/HomeDashboardAdmin.vue'
+import Dashboard from '@/views/views-dashboard/HomeDashboard.vue';
+import HomeDashboardAdmin from '@/views/views-dashboard/HomeDashboardAdmin.vue';
 
 // dossiers views/views-dungeons/
-import AddDungeon from '@/views/views-dungeons/AddDungeon.vue'
-import AddDungeonMonster from '@/views/views-dungeons/AddDungeonMonster.vue'
-import DungeonDetailsAdmin from '@/views/views-dungeons/DungeonDetailsAdmin.vue'
-import DungeonList from '@/views/views-dungeons/DungeonList.vue'
-import ManageDungeonMonsters from '@/views/views-dungeons/ManageDungeonMonsters.vue'
-import UpdateDungeon from '@/views/views-dungeons/UpdateDungeon.vue'
+import AddDungeon from '@/views/views-dungeons/AddDungeon.vue';
+import AddDungeonMonster from '@/views/views-dungeons/AddDungeonMonster.vue';
+import DungeonDetailsAdmin from '@/views/views-dungeons/DungeonDetailsAdmin.vue';
+import DungeonList from '@/views/views-dungeons/DungeonList.vue';
+import ManageDungeonMonsters from '@/views/views-dungeons/ManageDungeonMonsters.vue';
+import UpdateDungeon from '@/views/views-dungeons/UpdateDungeon.vue';
 
 // dossiers views/views-game/
-import Bestiary from '@/views/views-game/Bestiary.vue'
-import DungeonDetailsUser from '@/views/views-game/DungeonDetailsUser.vue'
-import IsekaiGame from '@/views/views-game/IsekaiGame.vue'
-import MonsterDetailsUser from '@/views/views-game/MonsterDetailsUser.vue'
+import Bestiary from '@/views/views-game/Bestiary.vue';
+import DungeonDetailsUser from '@/views/views-game/DungeonDetailsUser.vue';
+import IsekaiGame from '@/views/views-game/IsekaiGame.vue';
+import MonsterDetailsUser from '@/views/views-game/MonsterDetailsUser.vue';
+import DungeonUserGame from '@/views/views-game/DungeonUserGame.vue';
+import UserInventory from '@/views/views-game/UserInventory.vue';
 
-// dossiers views/views-loots/
-import AddLoot from '@/views/views-loots/AddLoot.vue'
-import LootDetailsAdmin from '@/views/views-loots/LootDetailsAdmin.vue'
-import LootList from '@/views/views-loots/LootList.vue'
-import UpdateLoot from '@/views/views-loots/UpdateLoot.vue'
+// dossiers views/views-items/
+import AddItem from '@/views/views-items/AddItem.vue';
+import ItemDetailsAdmin from '@/views/views-items/ItemDetailsAdmin.vue';
+import ItemList from '@/views/views-items/ItemList.vue';
+import UpdateItem from '@/views/views-items/UpdateItem.vue';
 
 // dossiers views/views-monsters/
-import AddMonster from '@/views/views-monsters/AddMonster.vue'
-import AddMonsterLoot from '@/views/views-monsters/AddMonsterLoot.vue'
-import ManageMonsterLoots from '@/views/views-monsters/ManageMonsterLoots.vue'
-import MonsterDetailsAdmin from '@/views/views-monsters/MonsterDetailsAdmin.vue'
-import MonsterList from '@/views/views-monsters/MonsterList.vue'
-import UpdateMonster from '@/views/views-monsters/UpdateMonster.vue'
+import AddMonster from '@/views/views-monsters/AddMonster.vue';
+import AddMonsterLoot from '@/views/views-monsters/AddMonsterLoot.vue';
+import ManageMonsterLoots from '@/views/views-monsters/ManageMonsterLoots.vue';
+import MonsterDetailsAdmin from '@/views/views-monsters/MonsterDetailsAdmin.vue';
+import MonsterList from '@/views/views-monsters/MonsterList.vue';
+import UpdateMonster from '@/views/views-monsters/UpdateMonster.vue';
 
 // dossiers views/views-passwords/
-import ForgotPassword from '@/views/views-passwords/ForgotPassword.vue'
+import ForgotPassword from '@/views/views-passwords/ForgotPassword.vue';
 import ResetPassword from "@/views/views-passwords/ResetPassword.vue";
-import UpdatePassword from '@/views/views-passwords/UpdatePassword.vue'
+import UpdatePassword from '@/views/views-passwords/UpdatePassword.vue';
 
 // dossiers views/views-profile/
-import Profile from '@/views/views-profile/Profile.vue'
-import UpdateProfile from '@/views/views-profile/UpdateProfile.vue'
+import Profile from '@/views/views-profile/Profile.vue';
+import UpdateProfile from '@/views/views-profile/UpdateProfile.vue';
 
 // dossiers views/views-users/
-import UserList from '@/views/views-users/UserList.vue'
-import UserDetails from '@/views/views-users/UserDetails.vue'
+import UserList from '@/views/views-users/UserList.vue';
+import UserDetails from '@/views/views-users/UserDetails.vue';
 
 // Les différentes routes du frontend
 const routes = [
@@ -107,6 +109,12 @@ const routes = [
         name: 'user-bestiary',
         meta: { requiresAuth: true },
         component: Bestiary
+    },
+    {
+        path: '/dashboard/game/inventory',
+        name: 'user-inventory',
+        meta: { requiresAuth: true },
+        component: UserInventory
     },
     {
         path: '/dashboard/game/bestiary/:id',
@@ -163,6 +171,12 @@ const routes = [
         component: DungeonDetailsUser
     },
     {
+        path: '/dashboard/game/dungeons/:id/play',
+        name: 'user-dungeon-play-game',
+        meta: { requiresAuth: true },
+        component: DungeonUserGame
+    },
+    {
         path: '/dashboard/admin/dungeons/:id',
         name: 'admin-dungeon-details',
         meta: { requiresAuth: true, requiresAdmin: true },
@@ -205,34 +219,34 @@ const routes = [
         component : UpdateMonster
     },
     {
-        path: '/dashboard/admin/loots',
-        name: 'admin-loots',
+        path: '/dashboard/admin/items',
+        name: 'admin-items',
         meta: { requiresAuth: true, requiresAdmin: true },
-        component: LootList
+        component: ItemList
     },
     {
-        path: '/dashboard/admin/loots/:id',
-        name: 'admin-loot-details',
+        path: '/dashboard/admin/items/:id',
+        name: 'admin-item-details',
         meta: { requiresAuth: true, requiresAdmin: true },
-        component: LootDetailsAdmin
+        component: ItemDetailsAdmin
     },
     {
-        path: '/dashboard/admin/add_loot',
-        name: 'admin-add_loot',
+        path: '/dashboard/admin/add_item',
+        name: 'admin-add_item',
         meta: { requiresAuth: true, requiresAdmin: true},
-        component : AddLoot
+        component : AddItem
     },
     {
-        path: '/dashboard/admin/update_loot/:id',
-        name: 'admin-update_loot',
+        path: '/dashboard/admin/update_item/:id',
+        name: 'admin-update_item',
         meta: { requiresAuth: true, requiresAdmin: true},
-        component : UpdateLoot
+        component : UpdateItem
     },
     {
-        path: '/dashboard/admin/loot',
-        name: 'admin-loot',
+        path: '/dashboard/admin/item',
+        name: 'admin-item',
         meta: { requiresAuth: true, requiresAdmin: true },
-        component: LootList
+        component: ItemList
     },
     {
         path: '/dashboard/admin/dungeons/:id/manage',

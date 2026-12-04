@@ -32,20 +32,20 @@
     function openDeleteModal(monster) {
         selectedMonster.value = monster;
         showDeleteModal.value = true;
-    }
+    };
 
     function openUpdatePositionModal(monster) {
         selectedMonster.value = monster;
         showUpdatePositionModal.value = true;
-    }
+    };
 
     async function handleMonsterDeleted() {
         await loadMonsters(route.params.id);
-    }
+    };
 
     async function handleMonsterPositionUpdated() {
         await loadMonsters(route.params.id);
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(

@@ -111,3 +111,22 @@ export const changePasswordSchema = z.object({
 export const deleteProfileSchema = z.object({
     password: userFields.password
 }).strict();
+
+// Schéma de modification de la quantité d'un objet de l'inventaire utilisateur.
+export const removeQuantityInventorySchema = z.object({
+    removeQuantity: z.coerce.number()
+        .int("La quantité doit être un nombre entier")
+        .positive("La quantité doit être supérieure à zéro")
+}).strict();
+
+// Schéma de vente de toute la quantité d'un objet de l'inventaire utilisateur.
+export const sellInventoryItemParamsSchema = z.object({
+    itemId: positiveId
+}).strict();
+
+// Schéma de vente d'un objet de l'inventaire utilisateur.
+export const sellInventoryItemSchema = z.object({
+    quantity: z.coerce.number()
+        .int("La quantité doit être un nombre entier")
+        .positive("La quantité doit être supérieure à zéro")
+}).strict();

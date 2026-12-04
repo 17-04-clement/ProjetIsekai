@@ -97,6 +97,8 @@ const monsterFields = {
         .nullable()
         .optional(),
 
+    health: unsignedInteger("Les PV maximum", { min: 1 }),
+
     max_health: unsignedInteger("Les PV maximum", { min: 1 }),
 
     attack: unsignedInteger("L'attaque"),

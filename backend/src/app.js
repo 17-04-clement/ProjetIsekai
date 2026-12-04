@@ -44,15 +44,15 @@ const monstersFolder = path.resolve(
 );
 
 // Chemin vers le dossier contenant les images des butins.
-const lootsFolder = path.resolve(
+const itemsFolder = path.resolve(
     currentDir,
-    "../uploads/images/loots"
+    "../uploads/images/items"
 );
 
 // Mise à disposition des images via des routes publiques, express.static permet au frontend d'accéder directement aux fichiers images.
 app.use("/images/dungeons", express.static(dungeonsFolder)); // Exposition des images des donjons via l'URL /images/dungeons.
 app.use("/images/monsters", express.static(monstersFolder)); // Exposition des images des monstres via l'URL /images/monsters.
-app.use("/images/loots", express.static(lootsFolder)); // Exposition des images des butins via l'URL /images/loots.
+app.use("/images/items", express.static(itemsFolder)); // Exposition des images des butins via l'URL /images/items.
 
 // Configuration de CORS pour autoriser les requêtes provenant uniquement de l'URL du frontend.
 app.use(cors({ origin: frontendUrl }));
@@ -70,7 +70,7 @@ import passwordRoutes from "./routes/passwords/passwordRoutes.js"; // Routes per
 import gameProgressRoutes from "./routes/game/gameProgressRoutes.js"; // Routes permettant de gérer la progression du joueur dans le jeu.
 import dungeonsRoutes from "./routes/dungeons/dungeonsRoutes.js"; // Routes permettant de gérer les donjons.
 import monstersRoutes from "./routes/monsters/monstersRoutes.js"; // Routes permettant de gérer les monstres.
-import lootsRoutes from "./routes/loots/lootsRoutes.js"; // Routes permettant de gérer les butins (objets, récompenses, etc.).
+import itemsRoutes from "./routes/items/itemsRoutes.js"; // Routes permettant de gérer les objets (butin des monstres, armes, potions, etc.).
 
 // Enregistrement des différentes routes dans l'application Express.
 app.use("/users", userRoutes); // Toutes les routes commençant par /users seront gérées par userRoutes.
@@ -79,7 +79,7 @@ app.use("/password", passwordRoutes); // Toutes les routes commençant par /pass
 app.use("/game-progress", gameProgressRoutes); // Toutes les routes commençant par /game-progress seront gérées par gameProgressRoutes.
 app.use("/dungeons", dungeonsRoutes); // Toutes les routes commençant par /dungeons seront gérées par dungeonsRoutes
 app.use("/monsters", monstersRoutes); // Toutes les routes commençant par /monsters seront gérées par monstersRoutes.
-app.use("/loots", lootsRoutes); // Toutes les routes commençant par /loots seront gérées par lootsRoutes.
+app.use("/items", itemsRoutes); // Toutes les routes commençant par /items seront gérées par itemsRoutes.
 
 // Définition de la route d'accueil de l'API (Cette route est accessible via une requête HTTP GET sur la racine du serveur (/)).
 app.get("/", (req, res) => {

@@ -62,6 +62,13 @@ Toutes ces routes nécessitent un JWT valide et agissent sur le compte connecté
 | `PATCH`  | `/me/update`   | Modifier les informations de son profil |
 | `PATCH`  | `/me/password` | Modifier son mot de passe               |
 | `DELETE` | `/me/delete`   | Supprimer son compte                    |
+| `GET`    | `/me/inventory` | Récupérer son inventaire                 |
+| `GET`    | `/me/inventory/:itemId` | Récupérer un objet de son inventaire     |
+| `POST`   | `/me/inventory/:itemId/sell` | Vendre une quantité possédée (1 pièce d'or par unité) |
+| `PATCH`  | `/me/inventory/:itemId` | Retirer une quantité sans récompense     |
+| `DELETE` | `/me/inventory/:itemId` | Supprimer un objet de son inventaire      |
+
+L'ajout d'objets à l'inventaire n'est pas exposé par une route publique : les objets sont ajoutés par le backend lors de la résolution d'un combat. La vente vérifie et retire la quantité possédée, puis crédite l'or dans une même transaction.
 
 ### 🎮 Progression du jeu
 
@@ -69,10 +76,12 @@ Toutes ces routes nécessitent un JWT valide. La progression est propre à l'uti
 
 | Méthode | Route                       | Description                                                                             |
 |---------|-----------------------------|-----------------------------------------------------------------------------------------|
-| `GET`   | `/game-progress`            | Récupérer sa progression (niveau, expérience, or, statistiques, inventaire et état de l'introduction) |
+| `GET`   | `/game-progress`            | Récupérer sa progression, l'état de l'introduction et l'identifiant du donjon en cours (ou `null`) |
 | `PATCH` | `/game-progress/intro-seen` | Enregistrer que l'introduction de l'aventure a été vue                                  |
+| `POST`  | `/game-progress/dungeons/:id/combat` | Démarrer ou reprendre le combat actif d'un donjon       |
+| `POST`  | `/game-progress/dungeons/:id/combat/actions` | Envoyer une action (`attack`, `defend`, `potion` ou `skill`) pour le tour courant |
 
-Ces routes renvoient les données de progression de l'utilisateur, la seconde après mise à jour.
+Le serveur conserve l'état du combat et calcule les dégâts, l'expérience, les butins et l'or. Les actions acceptent uniquement le type d'action et le numéro de tour attendu; les valeurs de récompense ne sont jamais fournies par le client. Pour chaque monstre vaincu, un événement système récapitule l'expérience gagnée et les objets obtenus, ou l'absence de butin; il inclut `experience_reward` afin que l'interface mette à jour l'expérience au moment où la récompense est affichée. Les apparitions, les récompenses et les résultats de victoire ou de défaite sont des événements système distincts des actions du joueur et du monstre. Une potion soigne jusqu'à 50 % des PV maximum, ne peut être utilisée qu'une fois par combat et consomme le tour du joueur, après quoi le monstre joue. La compétence inflige deux fois la puissance d'attaque normale, peut être utilisée une seule fois par combat et consomme également le tour du joueur; le monstre ne riposte que s'il survit à l'attaque. Un combat actif est repris après rechargement; tenter d'ouvrir un autre donjon ou de changer de classe pendant le combat est refusé. Une nouvelle partie ne peut être récompensée qu'après la résolution côté serveur de tous les monstres du donjon.
 
 ### 🏰 Donjons
 
@@ -128,7 +137,7 @@ Toutes ces routes nécessitent un JWT valide. Les routes de création, modificat
 | `PATCH`  | `/monsters/:id`       | Administrateur | Modifier les informations et la disponibilité du monstre          |
 | `DELETE` | `/monsters/:id`       | Administrateur | Supprimer définitivement un monstre et désactiver les donjons devenus vides |
 
-La création attend `slug`, `name`, `description`, `max_health`, `attack`, `defense` et `experience_reward` (entier positif ou nul), ainsi que le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Le monstre est créé indisponible. Pour le rendre disponible dans le bestiaire et les rencontres de donjons, associez-lui au moins un butin puis envoyez `is_available: true` avec une mise à jour `PATCH`. Retirer son dernier butin le rend automatiquement indisponible; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés. Rendre un monstre indisponible via `PATCH` applique la même règle. La suppression d'un monstre supprime ses associations aux donjons; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés et les positions restantes sont compactées. Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
+La création attend `slug`, `name`, `description`, `health`, `max_health`, `attack`, `defense` et `experience_reward` (entier positif ou nul), ainsi que le fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Le monstre est créé indisponible. Pour le rendre disponible dans le bestiaire et les rencontres de donjons, associez-lui au moins un butin puis envoyez `is_available: true` avec une mise à jour `PATCH`. Retirer son dernier butin le rend automatiquement indisponible; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés. Rendre un monstre indisponible via `PATCH` applique la même règle. La suppression d'un monstre supprime ses associations aux donjons; les donjons qui n'ont alors plus aucun monstre disponible sont désactivés et les positions restantes sont compactées. Une mise à jour `PATCH` peut également recevoir le fichier `image` pour remplacer l'image actuelle. Les images téléversées sont stockées dans `backend/uploads/images/monsters/` et servies publiquement sous `/images/monsters/`.
 
 L'ajout de butins attend un corps JSON `loots` contenant un ou plusieurs objets avec `loot_id`, `drop_chance` (de 0 à 100), `quantity_min` et `quantity_max`. La quantité minimale ne peut pas dépasser la quantité maximale. Les monstres indisponibles ne sont pas retournés par les routes publiques; les donjons visibles dans le jeu doivent également contenir au moins un monstre disponible.
 
@@ -136,23 +145,23 @@ L'ajout de butins attend un corps JSON `loots` contenant un ou plusieurs objets 
 |---------|------------------------------|--------|--------------------------------------------------------|
 | `GET`   | `/images/monsters/:filename` | Public | Consulter une image de monstre téléversée par le backend |
 
-### 🎁 Loots
+### 🎁 Objets
 
 Toutes ces routes nécessitent un JWT valide. Les routes de création, modification et suppression nécessitent également le rôle `admin`.
 
 | Méthode  | Route        | Accès          | Description                                                        |
 |----------|--------------|----------------|--------------------------------------------------------------------|
-| `GET`    | `/loots`     | Connecté       | Récupérer tous les loots                                           |
-| `GET`    | `/loots/:id` | Connecté       | Récupérer un loot par son identifiant numérique                    |
-| `POST`   | `/loots`     | Administrateur | Créer un loot avec une image obligatoire                           |
-| `PATCH`  | `/loots/:id` | Administrateur | Modifier les informations d'un loot et éventuellement son image   |
-| `DELETE` | `/loots/:id` | Administrateur | Supprimer définitivement un loot et ses associations               |
+| `GET`    | `/items`     | Connecté       | Récupérer tous les objets                                          |
+| `GET`    | `/items/:id` | Connecté       | Récupérer un objet par son identifiant numérique                   |
+| `POST`   | `/items`     | Administrateur | Créer un objet avec une image obligatoire                         |
+| `PATCH`  | `/items/:id` | Administrateur | Modifier un objet et éventuellement son image                      |
+| `DELETE` | `/items/:id` | Administrateur | Supprimer définitivement un objet et ses associations             |
 
-La création accepte les champs `slug`, `name` et `description`, ainsi qu'un fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` accepte un ou plusieurs de ces champs, une URL `image_url` ou un fichier `image` facultatif pour remplacer l'image. Les images téléversées sont stockées dans `backend/uploads/images/loots/` et servies publiquement sous `/images/loots/`. La suppression d'un loot supprime également ses associations dans `monster_loots` et `user_inventory` via les clés étrangères en cascade. Les monstres qui n'ont alors plus aucun butin sont automatiquement rendus indisponibles, ainsi que les donjons qui n'ont plus de monstre disponible.
+La création accepte les champs `slug`, `name` et `description`, ainsi qu'un fichier `image` obligatoire en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum). Une mise à jour `PATCH` accepte un ou plusieurs de ces champs, une URL `image_url` ou un fichier `image` facultatif pour remplacer l'image. Les images téléversées sont stockées dans `backend/uploads/images/items/` et servies publiquement sous `/images/items/`. La suppression d'un objet supprime ses associations aux monstres et aux inventaires; les monstres qui n'ont alors plus aucun objet de butin sont automatiquement rendus indisponibles, ainsi que les donjons qui n'ont plus de monstre disponible.
 
 | Méthode | Route                     | Accès  | Description                                         |
 |---------|---------------------------|--------|-----------------------------------------------------|
-| `GET`   | `/images/loots/:filename` | Public | Consulter une image de loot téléversée par le backend |
+| `GET`   | `/images/items/:filename` | Public | Consulter une image d'objet téléversée par le backend |
 
 ## Routes frontend
 
@@ -169,8 +178,10 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard`                         | Connecté       | Tableau de bord                                |
 | `/dashboard/game`                    | Connecté       | Mini-aventure Isekai                           |
 | `/dashboard/game/bestiary`           | Connecté       | Bestiaire des monstres                         |
+| `/dashboard/game/inventory`          | Connecté       | Inventaire du joueur                           |
 | `/dashboard/game/bestiary/:id`       | Connecté       | Fiche d'un monstre                             |
 | `/dashboard/game/dungeons/:id`       | Connecté       | Détail d'un donjon                             |
+| `/dashboard/game/dungeons/:id/play` | Connecté       | Combat dans le donjon                          |
 | `/dashboard/profile`                 | Connecté       | Profil                                         |
 | `/dashboard/profile/update_profile`  | Connecté       | Modification du profil                         |
 | `/dashboard/profile/update_password` | Connecté       | Modification du mot de passe                   |
@@ -189,14 +200,18 @@ Le routeur Vue associe les URL ci-dessous aux pages de l'application. Les pages 
 | `/dashboard/admin/monsters/:id/add-loot` | Administrateur | Ajout des butins d'un monstre               |
 | `/dashboard/admin/add_monster`       | Administrateur | Création d'un monstre                          |
 | `/dashboard/admin/update_monster/:id` | Administrateur | Modification d'un monstre                    |
-| `/dashboard/admin/loots`             | Administrateur | Gestion des loots                              |
-| `/dashboard/admin/loots/:id`         | Administrateur | Détail d'un loot                               |
-| `/dashboard/admin/add_loot`          | Administrateur | Création d'un loot                             |
-| `/dashboard/admin/update_loot/:id`  | Administrateur | Modification d'un loot                         |
-| `/dashboard/admin/loot`              | Administrateur | Ancienne URL de la gestion des loots           |
+| `/dashboard/admin/items`             | Administrateur | Gestion des objets                             |
+| `/dashboard/admin/items/:id`         | Administrateur | Détail d'un objet                              |
+| `/dashboard/admin/add_item`          | Administrateur | Création d'un objet                            |
+| `/dashboard/admin/update_item/:id`   | Administrateur | Modification d'un objet                        |
+| `/dashboard/admin/item`              | Administrateur | Ancienne URL de la liste des objets            |
 | `/:pathMatch(.*)*` (autres URL)      | Public         | Page introuvable                               |
 
 Sans authentification, une navigation vers une page protégée redirige vers `/login`. Un utilisateur non administrateur redirigé depuis une page d'administration retourne vers `/dashboard`.
+
+Depuis la modale d'accueil, le choix « aventurier aguerri » vérifie la session avec `GET /me` : une session valide mène au tableau de bord, tandis qu'un token invalide est supprimé et l'utilisateur est dirigé vers la connexion. Une erreur réseau ou serveur est affichée sans effacer la session.
+
+Les listes d'administration des utilisateurs, donjons, monstres et objets restaurent leur position de défilement après un retour depuis une fiche, un écran de gestion associé ou une page de modification. Pendant un combat, la modale de victoire ou de défaite apparaît 1,5 seconde après l'animation des derniers événements.
 
 ## 🗄️ Base de données et migrations
 
@@ -240,22 +255,24 @@ Le hash du jeton et la date d'expiration servent à retrouver un jeton encore va
 
 Créée par la migration `20261007220000_create_user_game_progress.js`, cette table conserve la progression de jeu de chaque compte.
 
-| Colonne      | Définition                                                                                                |
-|--------------|-----------------------------------------------------------------------------------------------------------|
-| `user_id`    | Entier obligatoire, clé primaire et clé étrangère vers `users.id` ; suppression en cascade avec le compte |
-| `level`      | Niveau (entier non signé, obligatoire, valeur par défaut `1`)                                             |
-| `experience` | Expérience (entier non signé, obligatoire, valeur par défaut `0`)                                         |
-| `gold`       | Or (entier non signé, obligatoire, valeur par défaut `0`)                                                 |
-| `max_health` | Points de vie maximum permanents (entier non signé, définis selon la classe)                             |
-| `attack`     | Attaque (entier non signé, valeur par défaut `10`)                                                         |
-| `defense`    | Défense (entier non signé, valeur par défaut `5`)                                                          |
-| `intro_seen` | Introduction vue (booléen obligatoire, valeur par défaut `false`)                                         |
+| Colonne                  | Définition                                                                                                |
+|--------------------------|-----------------------------------------------------------------------------------------------------------|
+| `user_id`                | Entier obligatoire, clé primaire et clé étrangère vers `users.id` ; suppression en cascade avec le compte |
+| `level`                  | Niveau (entier non signé, obligatoire, valeur par défaut `1`)                                             |
+| `experience`             | Expérience (entier non signé, obligatoire, valeur par défaut `0`)                                         |
+| `experiences_next_level` | Expérience total pour passer le prochain niveau (entier non signé)                                        |
+| `gold`                   | Or (entier non signé, obligatoire, valeur par défaut `0`)                                                 |
+| `health`                 | Points de vie actuelle pendant le jeu (entier non signé)                                                  |
+| `max_health`             | Points de vie maximum permanents (entier non signé, définis selon la classe)                              |
+| `attack`                 | Attaque (entier non signé, valeur par défaut `10`)                                                        |
+| `defense`                | Défense (entier non signé, valeur par défaut `5`)                                                         |
+| `intro_seen`             | Introduction vue (booléen obligatoire, valeur par défaut `false`)                                         |
 
-La migration `20261007220000_create_user_game_progress.js` crée la progression et ses statistiques de combat, avec les PV initiaux calculés selon la classe des comptes déjà présents. La migration `20261031234000_create_user_inventory.js` crée la table d'inventaire dédiée. `max_health` représente les PV permanents du personnage : sa valeur initiale dépend de sa classe et peut ensuite augmenter avec des objets. Les valeurs de départ actuelles (Guerrier 120, Tank 140, Archer 90, Mage 80, Voleur 90, Invocateur 85, Soigneur 100, Nain 130, Fermier 110) sont des bases de jeu modifiables. Changer de classe ajuste les PV de base en conservant les bonus permanents déjà obtenus. Les PV actuels d'un combat de donjon seront temporaires et ne sont pas stockés dans cette progression. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress`.
+La migration `20261007220000_create_user_game_progress.js` crée la progression et ses statistiques de combat, avec les PV initiaux calculés selon la classe des comptes déjà présents. `health` contient les PV actuels et `max_health` les PV maximum. Les PV sont mis à jour par le backend à chaque action de combat; la guérison a lieu à la fin d'une victoire ou d'une défaite. Lors d'une nouvelle inscription, le compte et sa progression initiale sont créés dans une même transaction. Le profil récupère ces données via `GET /game-progress`.
 
-### 🎒 `user_inventory`
+### ⚔️ `user_dungeon_combat`
 
-Cette table relie les comptes aux objets définis dans `loots`. Sa clé primaire (`user_id`, `loot_id`) empêche de dupliquer une ligne pour le même objet ; `quantity` indique le nombre d'objets possédés. La suppression d'un compte ou d'un objet supprime les lignes d'inventaire correspondantes.
+Créée par `20261203170000_create_user_dungeon_combat.js`, cette table conserve l'unique combat actif d'un utilisateur, notamment les indicateurs d'utilisation de la potion et de la compétence. Elle garde aussi le donjon, les statistiques figées des monstres, les PV et défenses de combat, le tour courant ainsi que l'historique et les butins déjà obtenus. Les mises à jour de progression, d'inventaire et de combat sont effectuées ensemble dans une transaction afin qu'une répétition de requête ne crédite pas deux fois la même action.
 
 ### 🏰 `dungeons`
 
@@ -276,7 +293,7 @@ Créée avec son schéma complet par la migration `20261011225500_create_dungeon
 
 ### 🗺️ `user_dungeons`
 
-Créée par la migration `20261011230000_create_user_dungeons.js`, cette table associe les utilisateurs aux donjons et suit leur exploration.
+Créée par la migration `20261011230000_create_user_dungeons.js`, cette table est prévue pour associer les utilisateurs aux donjons et suivre leur exploration. Elle n'est actuellement ni lue ni mise à jour par les services applicatifs; le combat actif est, lui, conservé dans `user_dungeon_combat`.
 
 | Colonne           | Définition                                                  |
 |-------------------|-------------------------------------------------------------|
@@ -294,24 +311,25 @@ Créée par `20261031231000_create_monsters.js`, cette table contient les fiches
 
 | Colonne             | Définition                                                       |
 |---------------------|------------------------------------------------------------------|
-| `id`                | Identifiant numérique auto-incrémenté, clé primaire             |
+| `id`                | Identifiant numérique auto-incrémenté, clé primaire              |
 | `slug`              | Identifiant texte stable et unique, utilisé notamment dans seeds |
 | `name`              | Nom affiché du monstre                                           |
 | `description`       | Description du monstre                                           |
 | `image_url`         | URL de l'image, nullable                                         |
+| `health`            | Points de vie actuelle du modèle de monstre                      |
 | `max_health`        | Points de vie maximum du modèle de monstre                       |
 | `attack`            | Valeur d'attaque                                                 |
 | `defense`           | Valeur de défense                                                |
 | `experience_reward` | Expérience accordée si le monstre est vaincu                     |
 | `is_available`      | Disponibilité en jeu, booléen obligatoire, `false` par défaut    |
-| `created_at`        | Date de création, initialisée à l'heure courante                  |
-| `updated_at`        | Date de dernière modification                                     |
+| `created_at`        | Date de création, initialisée à l'heure courante                 |
+| `updated_at`        | Date de dernière modification                                    |
 
 Les PV actuels sont temporaires à un combat et ne sont pas stockés sur cette fiche. Un monstre est créé indisponible et doit avoir au moins un butin pour pouvoir être rendu disponible. La colonne de disponibilité est définie dans la migration de création `20261031231000_create_monsters.js` ; le seed `003_monster_loots.js` rend disponibles les monstres qui reçoivent des butins.
 
-### 🎁 `loots`
+### 🎁 `items`
 
-Créée par `20261031231500_create_loots.js`, cette table décrit les objets réutilisables du jeu. Le seed `001_loots.js` fournit les objets de départ.
+Créée par `20261031231500_create_items.js`, cette table décrit les objets réutilisables du jeu. Le seed `001_items.js` fournit les objets de départ.
 
 | Colonne       | Définition                                           |
 |---------------|------------------------------------------------------|
@@ -339,28 +357,28 @@ La clé primaire composée de `dungeon_id` et `position` garantit une position u
 
 Créée par `20261031232000_create_monster_loots.js`, cette table associe les monstres aux objets qu'ils peuvent laisser. Le seed `003_monster_loots.js` définit les butins de départ. Chaque association est un tirage indépendant : plusieurs objets peuvent donc tomber pour le même monstre.
 
-| Colonne        | Définition                                           |
-|----------------|------------------------------------------------------|
-| `monster_id`   | Clé étrangère vers `monsters.id`                     |
-| `loot_id`      | Clé étrangère vers `loots.id`                        |
+| Colonne        | Définition                                                                  |
+|----------------|-----------------------------------------------------------------------------|
+| `monster_id`   | Clé étrangère vers `monsters.id`                                            |
+| `loot_id`      | Clé étrangère vers `items.id`                                               |
 | `drop_chance`  | Chance de drop en pourcentage (convention de `0` à `100`), `100` par défaut |
-| `quantity_min` | Quantité minimale, `1` par défaut                    |
-| `quantity_max` | Quantité maximale, `1` par défaut                    |
+| `quantity_min` | Quantité minimale, `1` par défaut                                           |
+| `quantity_max` | Quantité maximale, `1` par défaut                                           |
 
-La clé primaire est composée de `monster_id` et `loot_id`. La suppression d'un monstre ou d'un loot supprime ses associations.
+La clé primaire est composée de `monster_id` et `loot_id`. La suppression d'un monstre ou d'un objet supprime ses associations.
 
 ### 📦 `user_inventory`
 
-Créée par `20261031234000_create_user_inventory.js`, cette table associe les comptes aux objets possédés. Sa clé primaire (`user_id`, `loot_id`) empêche plusieurs lignes pour un même objet et utilisateur ; `quantity` indique la quantité. La suppression du compte ou de l'objet supprime l'association.
+Créée par `20261031234000_create_user_inventory.js`, cette table associe les comptes aux objets possédés. La contrainte unique (`user_id`, `item_id`) empêche plusieurs lignes pour un même objet et utilisateur ; `quantity` indique la quantité. La suppression du compte supprime l'association en cascade. La clé étrangère vers `items` interdit la suppression directe d'un objet tant que des lignes d'inventaire existent ; la route de suppression d'objet retire ces lignes avant de supprimer l'objet.
 
 ### 🔗 Relations
 
 - Un compte `users` possède sa progression `user_game_progress`, identifiée par le même `user_id`.
 - Un compte peut être associé à des jetons `password_reset_tokens`.
-- Les comptes et les donjons sont associés via `user_dungeons`.
+- `user_dungeons` est prévue pour associer comptes et donjons, mais n'est actuellement pas utilisée par le code applicatif.
 - `dungeon_monsters` relie les donjons aux monstres et conserve leur ordre d'apparition.
-- `monster_loots` relie les monstres aux loots avec leurs chances et quantités de drop.
-- `user_inventory` relie les utilisateurs aux loots qu'ils possèdent.
+- `monster_loots` relie les monstres aux objets avec leurs chances et quantités de drop.
+- `user_inventory` relie les utilisateurs aux objets qu'ils possèdent.
 - La suppression d'un compte supprime en cascade ses lignes de progression, son inventaire, ses jetons de réinitialisation et ses associations de donjons.
 
-Les seeds Knex sont configurés dans `backend/knexfile.js` et se lancent avec `npm run seed` depuis `backend`, après les migrations. Ils utilisent des clés de conflit pour pouvoir être rejoués sans créer de doublons. Les routes CRUD des monstres et des loots sont disponibles pour les utilisateurs connectés (lecture) et les administrateurs (écriture). Les routes de combat et de récompenses restent à implémenter.
+Les seeds Knex sont configurés dans `backend/knexfile.js` et se lancent avec `npm run seed` depuis `backend`, après les migrations. Ils utilisent des clés de conflit pour pouvoir être rejoués sans créer de doublons. Les routes CRUD des monstres et des objets sont disponibles pour les utilisateurs connectés (lecture) et les administrateurs (écriture). Les combats et leurs récompenses sont calculés côté serveur et enregistrés avec la progression dans une transaction.

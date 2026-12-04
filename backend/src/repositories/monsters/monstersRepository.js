@@ -5,8 +5,9 @@ import db from "../../config/db.js";
 import { deactivateDungeonsWithoutAvailableMonsters } from "../dungeons/dungeonAvailabilityRepository.js";
 
 // Constante des champs d'un monstre.
-const publicFields = "id, slug, name, description, image_url, max_health, attack, defense, experience_reward, is_available, created_at, updated_at";
+const publicFields = "id, slug, name, description, image_url, health, max_health, attack, defense, experience_reward, is_available, created_at, updated_at";
 
+// Convertit la propriété is_available en booléen pour uniformiser les données du monstre
 const normalizeMonster = (monster) => ({ ...monster, is_available: Number(monster.is_available) === 1 });
 
 // GET /monsters
@@ -60,14 +61,14 @@ export const findMonsterLoots = async (monsterId) => {
 
     const [rows] = await db.query(
         `SELECT monsters.id AS monster_id, monsters.slug AS monster_slug,
-                monsters.name AS monster_name, loots.id, loots.slug, loots.name,
-                loots.description, loots.image_url,
+                monsters.name AS monster_name, items.id, items.slug, items.name,
+                items.description, items.image_url,
                 monster_loots.drop_chance, monster_loots.quantity_min, monster_loots.quantity_max
          FROM monster_loots
-         INNER JOIN loots ON loots.id = monster_loots.loot_id
+         INNER JOIN items ON items.id = monster_loots.loot_id
          INNER JOIN monsters ON monsters.id = monster_loots.monster_id
          WHERE monster_loots.monster_id = ?
-         ORDER BY loots.name, loots.id`,
+         ORDER BY items.name, items.id`,
         [monsterId]
     );
 
@@ -79,14 +80,14 @@ export const findAdminMonsterLoots = async (monsterId) => {
 
     const [rows] = await db.query(
         `SELECT monsters.id AS monster_id, monsters.slug AS monster_slug,
-                monsters.name AS monster_name, loots.id, loots.slug, loots.name,
-                loots.description, loots.image_url,
+                monsters.name AS monster_name, items.id, items.slug, items.name,
+                items.description, items.image_url,
                 monster_loots.drop_chance, monster_loots.quantity_min, monster_loots.quantity_max
          FROM monster_loots
-         INNER JOIN loots ON loots.id = monster_loots.loot_id
+         INNER JOIN items ON items.id = monster_loots.loot_id
          INNER JOIN monsters ON monsters.id = monster_loots.monster_id
          WHERE monster_loots.monster_id = ?
-         ORDER BY loots.name, loots.id`,
+         ORDER BY items.name, items.id`,
         [monsterId]
     );
 
@@ -287,13 +288,13 @@ export const deleteMonsterLoot = async (monsterId, lootId) => {
 // POST /monsters
 export const createMonster = async (monsterData) => {
 
-    const { slug, name, description, image_url, max_health, attack, defense, experience_reward } = monsterData;
+    const { slug, name, description, image_url, health, max_health, attack, defense, experience_reward } = monsterData;
 
     const [result] = await db.query(
         `INSERT INTO monsters
-            (slug, name, description, image_url, max_health, attack, defense, experience_reward, is_available)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE)`,
-        [slug, name, description, image_url ?? null, max_health, attack, defense, experience_reward ?? 0]
+            (slug, name, description, image_url, health, max_health, attack, defense, experience_reward, is_available)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, FALSE)`,
+        [slug, name, description, image_url ?? null, health, max_health, attack, defense, experience_reward ?? 0]
     );
 
     return result;
@@ -302,7 +303,7 @@ export const createMonster = async (monsterData) => {
 // PATCH /monsters/:id
 export const updateMonster = async (monsterId, monsterData) => {
 
-    const allowedFields = ["slug", "name", "description", "image_url", "max_health", "attack", "defense", "experience_reward", "is_available"];
+    const allowedFields = ["slug", "name", "description", "image_url", "health", "max_health", "attack", "defense", "experience_reward", "is_available"];
 
     const updates = Object.entries(monsterData).filter(([field]) => allowedFields.includes(field));
 

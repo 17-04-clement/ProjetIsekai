@@ -60,8 +60,8 @@
                 :src="monster.image_url"
                 :alt="`Image de ${monster.name}`"
                 @error="failedImageUrl = monster.image_url"
-                width="360"
-                height="240"
+                width="180"
+                height="180"
             >
 
             <h1>{{ monster.name }}</h1>
@@ -130,8 +130,8 @@
                             :alt="`Image de ${loot.name}`"
                             loading="lazy"
                             @error="failedLootImages.push(loot.id)"
-                            width="100"
-                            height="100"
+                            width="80"
+                            height="80"
                         >
 
                         <span class="loot-info">
@@ -214,7 +214,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        padding: 14px;
+        padding: 10px;
         border: 1px solid rgb(255 255 255 / 20%);
         border-radius: 10px;
         background: rgb(255 255 255 / 8%);
@@ -250,19 +250,17 @@
 
     .loot-card {
         display: flex;
-        min-width: 0;
+        flex-direction: column;
         align-items: center;
-        gap: 12px;
-        padding: 12px;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 8px;
         border: 1px solid rgb(255 255 255 / 20%);
         border-radius: 10px;
         background: rgb(255 255 255 / 8%);
     }
 
     .loot-card img {
-        width: 100px;
-        height: 100px;
-        flex: 0 0 64px;
         border-radius: 8px;
         background: rgb(0 0 0 / 25%);
         object-fit: contain;
@@ -277,6 +275,7 @@
     }
 
     .loot-info strong {
+        align-self: center;
         color: #ffe5a3;
     }
 

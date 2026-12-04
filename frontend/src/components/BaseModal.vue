@@ -7,6 +7,14 @@
         closeLabel: {
             type: String,
             default: 'Fermer'
+        },
+        showButton: {
+            type: Boolean,
+            default: true
+        },
+        maxWidth: {
+            type: String,
+            default: '500px'
         }
     });
 
@@ -17,26 +25,55 @@
 
 <template>
 
-    <!-- Base principale d'une modale du site Isekai -->
-    <div v-if="visible" class="modal-overlay" @click="$emit('close')">
+    <Transition name="modal">
 
-        <div class="modal-content" @click.stop>
+        <!-- Base principale d'une modale du site Isekai -->
+        <div v-if="visible" class="modal-overlay" @click="$emit('close')">
 
-            <button title="Annuler" class="modal-close" :aria-label="closeLabel" @click="$emit('close')">
-                &times;
-            </button>
+            <div class="modal-content" @click.stop>
 
-            <h2 v-if="title" class="modal-title">{{ title }}</h2>
+                <button v-if="showButton" title="Annuler" class="modal-close" :aria-label="closeLabel" @click="$emit('close')">
+                    &times;
+                </button>
 
-            <slot />
+                <h2 v-if="title" class="modal-title">{{ title }}</h2>
+
+                <slot />
+
+            </div>
 
         </div>
 
-    </div>
+    </Transition>
 
 </template>
 
 <style scoped>
+
+    /* Transition du fond de la modale */
+    .modal-enter-active, .modal-leave-active {
+        transition: opacity 0.7s ease;
+    }
+
+    .modal-enter-from, .modal-leave-to {
+        opacity: 0;
+    }
+
+    /* Transition de la fenêtre */
+    .modal-enter-active .modal-content,
+    .modal-leave-active .modal-content {
+        transition: transform 0.7s ease, opacity 0.7s ease;
+    }
+
+    .modal-enter-from .modal-content, .modal-leave-to .modal-content {
+        transform: translateY(25px) scale(0.90);
+        opacity: 0;
+    }
+
+    /* Fond flouté */
+    .modal-overlay {
+        backdrop-filter: blur(4px);
+    }
 
     .modal-overlay {
         display: flex;
@@ -49,7 +86,6 @@
         height: 100%;
         background-color: rgba(0, 0, 0, 0.7);
         z-index: 1000;
-        animation: fadeIn 0.5s ease;
     }
 
     .modal-content {
@@ -59,7 +95,7 @@
         border: 3px solid #ffffff;
         border-radius: 15px;
         padding: 15px;
-        max-width: 500px;
+        max-width: v-bind(maxWidth);
         text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         font-family: 'Segoe UI', sans-serif;
@@ -92,15 +128,6 @@
         background: linear-gradient(90deg, #8e44ad, #3498db);
         transform: scale(1.05);
         box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
     }
 
     @media (max-width: 640px) {

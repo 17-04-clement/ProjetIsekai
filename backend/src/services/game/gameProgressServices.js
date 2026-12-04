@@ -7,13 +7,13 @@ import * as gameProgressRepository from "../../repositories/game/gameProgressRep
 // GET /game-progress
 export const getGameProgress = async (userId) => {
 
-    const progress = await gameProgressRepository.findByUserId(userId);
+    const userProgress = await gameProgressRepository.findByUserId(userId);
 
-    if (!progress) { 
+    if (!userProgress) {
         throw createHttpError(404, "Progression de jeu introuvable");
     }
 
-    return progress;
+    return userProgress;
 };
 
 // PATCH /game-progress/intro-seen
@@ -28,7 +28,6 @@ export const markIntroductionSeen = async (userId) => {
         if (!progress) {
             throw createHttpError(404, "Progression de jeu introuvable");
         }
-
     }
 
     return getGameProgress(userId);

@@ -19,6 +19,7 @@ Le projet repose sur :
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil, avec une carte de guilde retournable affichant les informations du personnage et sa progression
 - Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à explorer
+- Combats de donjon au tour par tour, résolus et sauvegardés par le serveur, avec une potion et une compétence utilisables une fois par combat
 - Consultation du bestiaire, des fiches de monstres et de leurs butins possibles
 - Consultation des donjons actifs et de leurs monstres disponibles, avec leur image personnalisée en arrière-plan
 
@@ -27,7 +28,8 @@ Le projet repose sur :
 - Gestion des comptes et des rôles utilisateur
 - Création, consultation, modification (y compris de l'image), activation/désactivation et suppression des donjons
 - Gestion des monstres et de leurs associations aux donjons, avec ordre d'apparition et disponibilité
-- Gestion des loots et de leurs associations aux monstres, avec chances de drop et quantités
+- Gestion des objets de l'Isekai (jeu) et de leurs associations aux monstres (appellé butins), avec chances de drop et quantités
+- Conservation de la position de défilement des listes d'administration lorsqu'on revient d'une fiche, d'une modification ou d'un écran de gestion associé
 - Les monstres sans butin sont indisponibles; les donjons sans monstre disponible sont désactivés
 
 ---
@@ -58,6 +60,10 @@ Le projet repose sur :
 
 <img src="docs/screenshots/dungeon-detail-game.png" alt="Game detail-dungeon utilisateur" width="800">
 
+### Game Player Inventory (Utilisateur connecté)
+
+<img src="docs/screenshots/player_inventory.png" alt="Game user inventory" width="800">
+
 ---
 
 ## 🛠️ Technologies
@@ -81,7 +87,7 @@ Le projet repose sur :
 
 ### Dépendances principales du backend
 - mysql2
-- multer pour le téléversement des images de donjons, monstres et loots
+- multer pour le téléversement des images de donjons, monstres et objets (butins)
 - jsonwebtoken
 - bcrypt
 - cors
@@ -121,9 +127,9 @@ Le backend suit une séparation en plusieurs couches :
     - Repositories — gèrent l'accès aux données.
     - Middleware
     - Validators — valident les données entrantes avec Zod.
-    - MySQL
     - Nodemailer (pour le mot de passe oublié et envoi d'un e-mail de réinitialisation)
     - Migrations Knex pour l'évolution du schéma MySQL.
+    - MySQL
 
 Cette séparation permet de limiter les responsabilités de chaque couche et de rendre le code plus facile à maintenir et à faire évoluer.
 
@@ -155,6 +161,10 @@ Cette séparation permet de limiter les responsabilités de chaque couche et de 
   │         │ │    SMTP    │
   └─────────┘ └────────────┘
 ```
+
+### Screenshoot des schémas de mes tables de la BDD de mon projet :
+
+<img src="docs/screenshots/schémas_tables_BDD_projet.png" alt="Schema BDD table project" width="800">
 
 ---
 
@@ -258,7 +268,7 @@ npm run seed
 npm run start-dev
 ```
 
-`npm run migrate` crée les tables de l'application et applique les migrations en attente. `npm run seed` ajoute ou met à jour les données de départ (donjons, monstres, loots et associations) ; cette commande est réexécutable. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
+`npm run migrate` crée les tables de l'application et applique les migrations en attente. `npm run seed` ajoute ou met à jour les données de départ (donjons, monstres, objets du jeu et associations des 'butins' (objets du jeu) aux monstres) ; cette commande est réexécutable. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
 
 #### 3. Frontend
 
@@ -309,7 +319,7 @@ Configurez notamment :
 Après toute modification de `frontend/.env`, redémarrez le serveur Vite pour qu'il prenne en compte la nouvelle valeur.
 
 `API_PUBLIC_URL` est l'adresse publique du backend utilisée pour construire les liens des images téléversées. En local, utilisez `http://localhost:3000`; en production, configurez l'adresse HTTPS publique de l'API. Cette URL est fournie par le backend et ne dépend pas des en-têtes de la requête d'upload.
-Les images de donjon, de monstre et de loot sont enregistrées dans `backend/uploads/images/dungeons/`, `backend/uploads/images/monsters/` et `backend/uploads/images/loots/`. En production, assurez-vous que ces dossiers utilisent un stockage persistant ; certains hébergeurs effacent les fichiers locaux lors d'un redémarrage ou d'un redéploiement.
+Les images de donjon, de monstre et d'objet sont enregistrées dans `backend/uploads/images/dungeons/`, `backend/uploads/images/monsters/` et `backend/uploads/images/items/`. En production, assurez-vous que ces dossiers utilisent un stockage persistant ; certains hébergeurs effacent les fichiers locaux lors d'un redémarrage ou d'un redéploiement.
 
 #### Configuration : Envoi des e-mails avec Gmail
 
@@ -372,7 +382,9 @@ La structure détaillée du projet est disponible dans la documentation dédiée
 
 Chaque classe possède des armes spécifiques.
 
-Les PV maximum permanents de départ dépendent également de la classe. Les données de départ des donjons, monstres, loots et associations sont gérées par des seeds Knex dans `backend/src/database/seeds/`. Les PV actuels des monstres et du joueur seront gérés par la logique des combats de donjon ; ils ne sont pas conservés dans les fiches permanentes.
+Les classes et les armes sont actuellement définies dans le code (`frontend/src/constants/isekaiGame.js`), tout comme les statistiques de base et la progression des classes (`backend/src/utils/characterStats.js`) ; elles ne sont pas encore administrables en base de données. Les PV maximum de départ dépendent de la classe. Les données de départ des donjons, monstres, objets et associations sont gérées par des seeds Knex dans `backend/src/database/seeds/`.
+
+Les combats de donjon sont calculés côté serveur. La progression et les PV du joueur sont conservés en base de données ; l'état d'un combat en cours (monstres, PV, tour, historique, butins, et utilisation de la potion et de la compétence) est sauvegardé afin de pouvoir le reprendre après un rechargement. Une victoire ou une défaite restaure les PV du joueur. Dans l'historique, les apparitions, récompenses et résultats de fin sont affichés comme des événements distincts des actions du joueur et des monstres; l'expérience et le résultat du butin sont regroupés dans un seul événement par monstre. La modale de résultat apparaît 1,5 seconde après l'animation de fin du combat.
 
 ---
 

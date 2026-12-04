@@ -5,7 +5,7 @@ import db from "../../config/db.js";
 import * as userRepository from "../users/userRepository.js";
 
 // Importation de la fonction utilitaire des statistiques d'un utilisateur.
-import { getBaseHealthForClass } from "../../utils/characterStats.js";
+import { getStatsNextLevelForClass } from "../../utils/characterStats.js";
 
 // Appelle les fonctions du userRepository
 export const findById = userRepository.findById;
@@ -36,10 +36,9 @@ export const updateByIdWithClassChange = async (userId, updates) => {
         await connection.beginTransaction();
 
         const [rows] = await connection.query(
-            `SELECT users.class, user_game_progress.max_health
-             FROM users
-             INNER JOIN user_game_progress ON user_game_progress.user_id = users.id
-             WHERE users.id = ?
+            `SELECT level
+             FROM user_game_progress
+             WHERE user_id = ?
              FOR UPDATE`,
             [userId]
         );
@@ -48,17 +47,30 @@ export const updateByIdWithClassChange = async (userId, updates) => {
             throw new Error("La progression du compte est introuvable pendant le changement de classe.");
         }
 
-        const previousBaseHealth = getBaseHealthForClass(rows[0].class);
-        const nextBaseHealth = getBaseHealthForClass(updates.class);
-        const maxHealth = Math.max(0, Number(rows[0].max_health) + nextBaseHealth - previousBaseHealth);
+        const [activeCombats] = await connection.query(
+            "SELECT user_id FROM user_dungeon_combat WHERE user_id = ? FOR UPDATE",
+            [userId]
+        );
+
+        if (activeCombats.length > 0) {
+            await connection.rollback();
+            return "active_combat";
+        }
+
+        const stats = getStatsNextLevelForClass(updates.class, Number(rows[0].level));
+
         const entries = Object.entries(updates);
         const assignments = entries.map(([field]) => `${field} = ?`);
         const values = entries.map(([, value]) => value);
+
         values.push(userId);
 
         const [result] = await connection.query(`UPDATE users SET ${assignments.join(", ")} WHERE id = ?`,values);
 
-        await connection.query("UPDATE user_game_progress SET max_health = ? WHERE user_id = ?", [maxHealth, userId]);
+        await connection.query(
+            "UPDATE user_game_progress SET health = ?, max_health = ?, attack = ?, defense = ? WHERE user_id = ?",
+            [stats.max_health, stats.max_health, stats.attack, stats.defense, userId]
+        );
 
         await connection.commit();
 
@@ -79,4 +91,201 @@ export const updateByIdWithClassChange = async (userId, updates) => {
     } finally {
         connection.release();
     };
+};
+
+// GET ALL /me/inventory
+export const getAllUserInventory = async (userId) => {
+
+    const [rows] = await db.query(
+        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.image_url
+         FROM user_inventory
+         INNER JOIN items ON items.id = user_inventory.item_id
+         WHERE user_inventory.user_id = ?
+         ORDER BY items.name`,
+        [userId]
+    );
+
+    return rows;
+};
+
+// GET by id /me/inventory/:itemId
+export const getUserInventoryItem = async (userId, itemId) => {
+
+    const [rows] = await db.query(
+        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.image_url
+         FROM user_inventory
+         INNER JOIN items ON items.id = user_inventory.item_id
+         WHERE user_inventory.user_id = ? AND user_inventory.item_id = ?`,
+        [userId, itemId]
+    );
+
+    return rows[0] || null;
+};
+
+export const findItemUserInventory = async (userId, itemId) => {
+
+    const [rows] = await db.query(
+        `SELECT id, user_id, item_id, quantity
+         FROM user_inventory
+         WHERE user_id = ? AND item_id = ?`,
+        [userId, itemId]
+    );
+
+    return rows[0] || null;
+};
+
+// POST /me/inventory/:itemId/sell
+export const sellItemFromInventory = async (userId, itemId, quantity) => {
+
+    const connection = await db.getConnection();
+
+    try {
+
+        await connection.beginTransaction();
+
+        const [progressRows] = await connection.query(
+            "SELECT user_id FROM user_game_progress WHERE user_id = ? FOR UPDATE",
+            [userId]
+        );
+
+        if (progressRows.length === 0) {
+            throw new Error("La progression de jeu est introuvable pendant la vente d'un objet.");
+        }
+
+        const [rows] = await connection.query(
+            `SELECT quantity
+             FROM user_inventory
+             WHERE user_id = ? AND item_id = ?
+             FOR UPDATE`,
+            [userId, itemId]
+        );
+
+        const ownedQuantity = Number(rows[0]?.quantity ?? 0);
+
+        if (ownedQuantity === 0) {
+            await connection.rollback();
+            return "not_found";
+        }
+
+        if (quantity > ownedQuantity) {
+            await connection.rollback();
+            return "insufficient";
+        }
+
+        if (quantity === ownedQuantity) {
+            await connection.query(
+                "DELETE FROM user_inventory WHERE user_id = ? AND item_id = ?",
+                [userId, itemId]
+            );
+        } else {
+            await connection.query(
+                `UPDATE user_inventory
+                 SET quantity = quantity - ?
+                 WHERE user_id = ? AND item_id = ?`,
+                [quantity, userId, itemId]
+            );
+        }
+
+        await connection.query(
+            "UPDATE user_game_progress SET gold = gold + ? WHERE user_id = ?",
+            [quantity, userId]
+        );
+
+        const [inventoryRows] = await connection.query(
+            `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity,
+                    items.name, items.description, items.image_url
+             FROM user_inventory
+             INNER JOIN items ON items.id = user_inventory.item_id
+             WHERE user_inventory.user_id = ?
+             ORDER BY items.name`,
+            [userId]
+        );
+
+        await connection.commit();
+        return inventoryRows;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    };
+};
+
+// PATCH /me/inventory/:itemId
+export const updateItemQuantityFromInventory = async (userId, itemId, removeQuantity) => {
+
+    const connection = await db.getConnection();
+
+    try {
+
+        await connection.beginTransaction();
+
+        // Récupérer et verrouiller la ligne de l'inventaire
+        const [rows] = await connection.query(
+            `SELECT id, user_id, item_id, quantity
+             FROM user_inventory
+             WHERE user_id = ? AND item_id = ?
+             FOR UPDATE`,
+            [userId, itemId]
+        );
+
+        const existingItem = rows[0];
+
+        if (!existingItem) {
+            await connection.rollback();
+            return "not_found";
+        }
+
+        // Vérifier que le joueur possède suffisamment d'exemplaires
+        if (removeQuantity > existingItem.quantity) {
+            await connection.rollback();
+            return "insufficient";
+        }
+
+        // Si toute la pile est retirée
+        if (removeQuantity === existingItem.quantity) {
+
+            await connection.query(
+                `DELETE FROM user_inventory
+                 WHERE user_id = ? AND item_id = ?`,
+                [userId, itemId]
+            );
+
+        } else {
+
+            // Sinon, diminuer la quantité
+            await connection.query(
+                `UPDATE user_inventory
+                 SET quantity = quantity - ?
+                 WHERE user_id = ? AND item_id = ?`,
+                [removeQuantity, userId, itemId]
+            );
+        }
+
+        await connection.commit();
+
+        return "success";
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    };
+};
+
+
+// DELETE /me/inventory/:itemId
+export const deleteItemToInventory = async (userId, itemId) => {
+
+    const [result] = await db.query(
+        `DELETE FROM user_inventory
+         WHERE user_id = ? AND item_id = ?`,
+        [userId, itemId]
+    );
+
+    return result.affectedRows > 0;
 };

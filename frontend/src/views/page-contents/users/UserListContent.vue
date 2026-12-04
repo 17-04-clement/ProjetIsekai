@@ -9,9 +9,10 @@
     // Importation du/des composable(s) pour le composant.
     import { useAllUsers } from '@/composables/users/useAllUsers.js';
     import { useUserListFilters } from '@/composables/users/useUserListFilters.js';
+    import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
     // Importation du/des fonction(s) utilitaire(s)
-    import { formatDate, getLabel } from '@/utils/helpers.js'
+    import { formatDate, getLabel } from '@/utils/helpers.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import DeleteUserModal from '@/components/users/DeleteUserModal.vue';
@@ -24,6 +25,9 @@
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
     const { users, loading, error, loadUsers } = useAllUsers()
     const { recherche, filtreGenre, filtreRole, triPar, ordreTri, filteredUsers, toggleSort, resetFilters, sortIndicator } = useUserListFilters(users, route, router);
+
+    const collectionContainer = ref(null);
+    useAdminTableScroll(collectionContainer, loading, ['admin-user-details']);
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showDeleteModal = ref(false);
@@ -44,14 +48,14 @@
             params: { id: userId },
             query: route.query
         });
-    }
+    };
 
     function openDeleteModal(userId, userFirstName, userLastName) {
         showDeleteModal.value = true;
         userSelected.value = userId;
         userSelectedFirstName.value = userFirstName;
         userSelectedLastName.value = userLastName;
-    }
+    };
 
     function openRoleModal(userId, role, userFirstName, userLastName) {
         showRoleModal.value = true;
@@ -59,16 +63,16 @@
         userCurrentRole.value = role;
         userSelectedFirstName.value = userFirstName;
         userSelectedLastName.value = userLastName;
-    }
+    };
 
     async function handleUserDeleted() {
         await loadUsers();
-    }
+    };
 
     async function handleUserRoleUpdated() {
         showRoleModal.value = false;
         await loadUsers();
-    }
+    };
 
 </script>
 
@@ -141,7 +145,7 @@
 
         </div>
 
-        <div class="users-collection-container">
+        <div ref="collectionContainer" class="users-collection-container">
 
             <table class="users-table">
 

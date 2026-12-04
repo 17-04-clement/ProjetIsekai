@@ -56,7 +56,7 @@ export const findDungeonMonsters = async (dungeonId, { includeInactive = false }
     const [rows] = await db.query(
         `SELECT dungeons.id AS dungeon_id, dungeons.name AS dungeon_name,
                 monsters.id, monsters.slug, monsters.name, monsters.description,
-                monsters.image_url, monsters.max_health, monsters.attack,
+                monsters.image_url, monsters.health, monsters.max_health, monsters.attack,
                 monsters.defense, monsters.experience_reward, monsters.is_available,
                 dungeon_monsters.position
          FROM dungeon_monsters

@@ -13,7 +13,7 @@
     import BaseModal from '@/components/BaseModal.vue';
 
     // Récupération de la route actuelle et/ou du routeur pour gérer la navigation.
-    const route = useRoute()
+    const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
     const { form, error, success, isLoading, isLoaded, isSubmitting, imagePreviewUrl, setImageFile, loadMonster, updateMonster, clearMessages } = useUpdateMonster();
@@ -26,7 +26,7 @@
         isSuccessModalVisible.value = false;
         const updated = await updateMonster(route.params.id);
         isSuccessModalVisible.value = updated;
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(() => route.params.id,

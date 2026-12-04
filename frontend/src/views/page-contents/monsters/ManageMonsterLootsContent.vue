@@ -32,16 +32,16 @@
     function openDeleteModal(loot) {
         selectedLoot.value = loot;
         showDeleteModal.value = true;
-    }
+    };
 
     function openUpdateModal(loot) {
         selectedLoot.value = loot;
         showUpdateModal.value = true;
-    }
+    };
 
     async function refreshLoots() {
         await loadLoots(route.params.id);
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
@@ -369,7 +369,7 @@
         max-height: 700px;
         max-width: 100%;
         margin: 5px;
-        padding: 20px;
+        padding: 10px;
         flex: 1;
         flex-direction: column;
         align-items: stretch;

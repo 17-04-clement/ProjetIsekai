@@ -29,6 +29,7 @@
     }
 
     function goToMonsterLoots() {
+
         if (!createdMonsterId.value) {
             return;
         }
@@ -37,7 +38,7 @@
             name: 'admin-manage-monster-loots',
             params: { id: createdMonsterId.value }
         });
-    }
+    };
 
 </script>
 

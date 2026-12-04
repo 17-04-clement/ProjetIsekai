@@ -23,7 +23,6 @@
         gameError,
         level,
         gold,
-        inventory,
         weaponLabel,
         classLabel,
         dungeons,
@@ -38,6 +37,7 @@
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function openDungeonDetails(event, dungeonId) {
+
         if (event.target.closest('a, button')) {
             return;
         }
@@ -46,13 +46,13 @@
             name: 'user-dungeon-details',
             params: { id: dungeonId },
         });
-    }
+    };
 
 </script>
 
 <template>
 
-    <!-- Contenu principal de la page de jeu -->
+    <!-- Contenu principal de la page home de jeu -->
     <main class="isekai-game" :class="{ 'is-revealed': isRevealed }">
 
         <div class="darkness" aria-hidden="true"></div>
@@ -116,7 +116,7 @@
 
                         <p>
                             <strong>Votre experience</strong>
-                            <span>{{ progress?.experience ?? '—' }}</span>
+                            <span>{{ progress?.experience ?? '—' }}/{{ progress?.experiences_next_level ?? '—' }}</span>
                         </p>
 
                         <p>
@@ -136,25 +136,16 @@
 
                     </div>
 
-                    <section class="inventory">
+                    <h2>Votre Inventaire</h2>
 
-                        <h2>Votre inventaire</h2>
-
-                        <p v-if="inventory.length === 0">Votre sac est vide pour le moment.</p>
-
-                        <ul v-else>
-
-                            <li v-for="(item, index) in inventory" :key="item.id ?? index">
-
-                                {{ typeof item === 'string' ? item : item.name ?? item.label ?? 'Objet mystérieux' }}
-                                
-                                <span v-if="item.quantity && item.quantity > 1"> x {{ item.quantity }}</span>
-
-                            </li>
-
-                        </ul>
-
-                    </section>
+                    <router-link
+                        class="inventory-button"
+                        :to="{ name: 'user-inventory' }"
+                        aria-label="Ouvrir son inventaire"
+                        title="Ouvrir son inventaire"
+                    >
+                        📦 Inventaire
+                    </router-link>
 
                     <section class="dungeons">
 
@@ -167,13 +158,15 @@
 
                         <div class="dungeon-list">
                             
-                            <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked }" @click="dungeon.unlocked && openDungeonDetails($event, dungeon.id)">
+                            <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked, 'dungeon-in-progress': dungeon.inProgress }" @click="dungeon.unlocked && openDungeonDetails($event, dungeon.id)">
 
                                 <h3>{{ dungeon.name }}</h3>
 
                                 <p>{{ dungeon.description }}</p>
 
-                                <p v-if="dungeon.unlocked" class="dungeon-status">Disponible</p>
+                                <p v-if="dungeon.inProgress" class="dungeon-status in-progress">⚔️ En cours</p>
+
+                                <p v-else-if="dungeon.unlocked" class="dungeon-status">Disponible</p>
 
                                 <p v-else class="dungeon-status">Verrouillé — niveau {{ dungeon.required_level }} requis</p>
 
@@ -290,7 +283,7 @@
     .eyebrow {
         margin: 10px 0px;
         color: #ffb700;
-        font-size: 1rem;
+        font-size: 0.8rem;
         letter-spacing: 0.12em;
         text-transform: uppercase;
     }
@@ -373,18 +366,48 @@
         background: rgb(255 255 255 / 18%);
     }
 
+    .inventory-button {
+        display: flex;
+        width: 200px;
+        height: 50px;
+        margin: auto;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(255 255 255 / 65%);
+        border-radius: 10px;
+        background: rgb(0 0 0 / 55%);
+        color: white;
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .inventory-button:hover, .inventory-button:focus-visible {
+        transform: translateY(-2px);
+        background: rgb(255 255 255 / 18%);
+    }
+
     .character-stats p, .dungeon-card {
-        padding: 10px;
+        display: flex;
+        padding: 5px;
         border: 1px solid rgb(255 255 255 / 22%);
         border-radius: 10px;
         background: rgb(0 0 0 / 38%);
         transform: scale(1);
         transition: transform 0.5s ease;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
     }
 
     .dungeon-card:not(.locked):hover {
         transform: scale(1.05);
         cursor: pointer;
+    }
+
+    .dungeon-card.dungeon-in-progress {
+        border-color: #ffd484;
+        box-shadow: 0 0 14px rgb(255 212 132 / 32%);
     }
 
     .character-stats p {
@@ -399,35 +422,22 @@
         transform: scale(1.05);
     }
 
-    .inventory ul {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        list-style: none;
-    }
-
-    .inventory li {
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: rgb(255 255 255 / 12%);
-    }
-
     .dungeon-list {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 12px;
         text-align: center;
+        justify-content: center;
     }
 
     .dungeon-card h3 {
-        margin-bottom: 8px;
+        margin-bottom: 5px;
         color: #ffe5a3;
     }
 
     .dungeon-card p {
         margin: 8px 0;
-        line-height: 1.5;
+        line-height: 1.2;
     }
 
     .dungeon-card.locked {
@@ -437,6 +447,10 @@
     .dungeon-status {
         color: #a8e6a1;
         font-weight: bold;
+    }
+
+    .dungeon-status.in-progress {
+        color: #ffd484;
     }
 
     .dungeon-refresh-error {

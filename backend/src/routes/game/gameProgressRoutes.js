@@ -6,6 +6,7 @@ const router = express.Router();
 
 // Importation des contrôleurs liés à la gestion du jeu.
 import * as gameProgressController from "../../controllers/game/gameProgressControllers.js";
+import dungeonCombatRoutes from "./dungeonCombatRoutes.js";
 
 // Importation du middleware d'authentification.
 import authMiddleware from "../../middleware/auth.js";
@@ -14,7 +15,9 @@ import authMiddleware from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
 
 // Importation du schéma de validation de l'introduction du jeu.
-import { markIntroductionSeenSchema } from "../../validators/game/gameProgressSchema.js";
+import {
+    markIntroductionSeenSchema
+} from "../../validators/game/gameProgressSchema.js";
 
 // Protection des routes suivantes : authentification obligatoire.
 router.use(authMiddleware);
@@ -31,6 +34,9 @@ router.patch(
     validate(markIntroductionSeenSchema),
     gameProgressController.markIntroductionSeen
 );
+
+// Routes du combat imbriquées sous /game-progress et protégées par authMiddleware.
+router.use("/dungeons/:id/combat", dungeonCombatRoutes);
 
 // Exportation du routeur de gestion de la progression du jeu.
 export default router;

@@ -34,7 +34,7 @@
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function flipGuildCard() {
         isGuildCardFlipped.value = !isGuildCardFlipped.value;
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(user, (currentUser) => {
@@ -124,7 +124,7 @@
 
                             <p><strong class="title-resume">Niveau :</strong> {{ gameProgress?.level ?? '—' }}</p>
 
-                            <p><strong class="title-resume">Expérience :</strong> {{ gameProgress?.experience ?? '—' }} XP</p>
+                            <p><strong class="title-resume">Expérience :</strong>XP : {{ gameProgress?.experience ?? '—' }}/{{ gameProgress?.experiences_next_level ?? '—' }}</p>
 
                             <p><strong class="title-resume">PV maximum :</strong> {{ gameProgress?.max_health ?? '—' }}</p>
 

@@ -7,7 +7,7 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAllLoots } from '@/composables/loots/useAllLoots.js';
+    import { useAllItems } from '@/composables/items/useAllItems.js';
     import { useAdminMonsterLoots } from '@/composables/monsters/useAdminMonsterLoots.js';
     import { useCreateMonsterLoots } from '@/composables/monsters/useCreateMonsterLoots.js';
     import { useAdminMonsterDetails } from '@/composables/monsters/useAdminMonsterDetails.js';
@@ -20,7 +20,7 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { loots, loading: lootsLoading, error: lootsLoadError } = useAllLoots();
+    const { items, loading: itemsLoading, error: itemsLoadError } = useAllItems();
     const { loots: associatedLoots, loading: associationsLoading, error: associationsError, loadLoots: loadAssociatedLoots } = useAdminMonsterLoots();
     const { error, isSubmitting, addLoots } = useCreateMonsterLoots();
     const { monster, loading: monsterLoading, error: monsterError, loadMonster } = useAdminMonsterDetails();
@@ -30,21 +30,20 @@
     const lootSettings = reactive({});
 
     // Déclaration de la/des propriété(s) calculée(s)
-    const availableLoots = computed(() => {
+    const availableItems = computed(() => {
         const associatedIds = new Set(associatedLoots.value.map((loot) => Number(loot.id)));
-        return loots.value.filter((loot) => !associatedIds.has(Number(loot.id)));
+        return items.value.filter((loot) => !associatedIds.has(Number(loot.id)));
     });
 
     const loadErrorMessage = computed(() => {
-        const loadError = lootsLoadError.value || associationsError.value;
-        return loadError?.response?.data?.message
-            || loadError?.message
-            || 'Une erreur est survenue lors du chargement des butins.';
+        const loadError = itemsLoadError.value || associationsError.value;
+        return loadError?.response?.data?.message || loadError?.message || 'Une erreur est survenue lors du chargement des objets.';
     });
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
-    function handleLootSelection(lootId, selected) {
-        const key = String(lootId);
+    function handleItemSelection(itemId, selected) {
+
+        const key = String(itemId);
         error.value = '';
 
         if (selected) {
@@ -64,14 +63,15 @@
 
         selectedLootIds.value = selectedLootIds.value.filter((id) => id !== key);
         delete lootSettings[key];
-    }
+    };
 
     async function submitAssociations() {
+        
         const added = await addLoots(
             route.params.id,
-            selectedLootIds.value.map((lootId) => ({
-                loot_id: lootId,
-                ...lootSettings[lootId]
+            selectedLootIds.value.map((itemId) => ({
+                loot_id: itemId,
+                ...lootSettings[itemId]
             }))
         );
 
@@ -82,7 +82,7 @@
                 query: route.query
             });
         }
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
@@ -110,63 +110,63 @@
 
     </section>
 
-    <!-- Contenu principal de la page d'ajout de butins à un monstre -->
-    <main v-else-if="monster" class="add-monster-loot-page">
+    <!-- Contenu principal de la page d'ajout d'objets à un monstre -->
+    <main v-else-if="monster" class="add-monster-item-page">
 
         <section class="association-form-section">
 
-            <p v-if="lootsLoading || associationsLoading" class="form-message" role="status">Chargement des butins…</p>
+            <p v-if="itemsLoading || associationsLoading" class="form-message" role="status">Chargement des objets…</p>
 
-            <p v-else-if="lootsLoadError || associationsError" class="form-error" role="alert">{{ loadErrorMessage }}</p>
+            <p v-else-if="itemsLoadError || associationsError" class="form-error" role="alert">{{ loadErrorMessage }}</p>
 
-            <p v-else-if="availableLoots.length === 0" class="form-message">Tous les butins disponibles sont déjà associés à ce monstre, ou aucun butin n’a encore été créé.</p>
+            <p v-else-if="availableItems.length === 0" class="form-message">Tous les objets disponibles sont déjà associés à ce monstre, ou aucun objet n’a encore été créé.</p>
 
             <form v-else class="association-form" @submit.prevent="submitAssociations">
 
-                <fieldset class="loot-selection">
+                <fieldset class="item-selection">
 
-                    <legend>Sélectionnez un ou plusieurs butins :</legend>
+                    <legend>Sélectionnez un ou plusieurs objets :</legend>
 
-                    <div class="loot-grid scroll-loot">
+                    <div class="item-grid scroll-item">
 
-                        <article v-for="loot in availableLoots"
-                            :key="loot.id"
-                            class="loot-card"
-                            :class="{ 'loot-card-selected': selectedLootIds.includes(String(loot.id)) }"
+                        <article v-for="item in availableItems"
+                            :key="item.id"
+                            class="item-card"
+                            :class="{ 'item-card-selected': selectedLootIds.includes(String(item.id)) }"
                         >
 
-                            <label class="loot-choice">
+                            <label class="item-choice">
 
                                 <input
                                     type="checkbox"
-                                    :checked="selectedLootIds.includes(String(loot.id))"
-                                    @change="handleLootSelection(loot.id, $event.target.checked)"
+                                    :checked="selectedLootIds.includes(String(item.id))"
+                                    @change="handleItemSelection(item.id, $event.target.checked)"
                                 >
 
-                                <span class="loot-name">{{ loot.name }}</span>
+                                <span class="item-name">{{ item.name }}</span>
 
                             </label>
 
                             <img
-                                v-if="loot.image_url"
-                                :src="loot.image_url"
-                                :alt="`Image de ${loot.name}`"
+                                v-if="item.image_url"
+                                :src="item.image_url"
+                                :alt="`Image de ${item.name}`"
                                 loading="lazy"
                                 width="300"
                                 height="100"
                             >
 
-                            <span v-else class="loot-placeholder" aria-hidden="true">🎁</span>
+                            <span v-else class="item-placeholder" aria-hidden="true">🎁</span>
 
-                            <span class="loot-slug">{{ loot.slug }}</span>
+                            <span class="item-slug">{{ item.slug }}</span>
 
-                            <div v-if="selectedLootIds.includes(String(loot.id))" class="loot-settings">
+                            <div v-if="selectedLootIds.includes(String(item.id))" class="item-settings">
 
-                                <label :for="`drop-chance-${loot.id}`">Chance de drop (%)</label>
+                                <label :for="`drop-chance-${item.id}`">Chance de drop (%)</label>
 
                                 <input
-                                    :id="`drop-chance-${loot.id}`"
-                                    v-model.number="lootSettings[String(loot.id)].drop_chance"
+                                    :id="`drop-chance-${item.id}`"
+                                    v-model.number="lootSettings[String(item.id)].drop_chance"
                                     type="number"
                                     min="0"
                                     max="100"
@@ -174,11 +174,11 @@
                                     required
                                 >
 
-                                <label :for="`quantity-min-${loot.id}`">Quantité minimale</label>
+                                <label :for="`quantity-min-${item.id}`">Quantité minimale</label>
 
                                 <input
-                                    :id="`quantity-min-${loot.id}`"
-                                    v-model.number="lootSettings[String(loot.id)].quantity_min"
+                                    :id="`quantity-min-${item.id}`"
+                                    v-model.number="lootSettings[String(item.id)].quantity_min"
                                     type="number"
                                     min="1"
                                     max="4294967295"
@@ -186,11 +186,11 @@
                                     required
                                 >
 
-                                <label :for="`quantity-max-${loot.id}`">Quantité maximale</label>
+                                <label :for="`quantity-max-${item.id}`">Quantité maximale</label>
 
                                 <input
-                                    :id="`quantity-max-${loot.id}`"
-                                    v-model.number="lootSettings[String(loot.id)].quantity_max"
+                                    :id="`quantity-max-${item.id}`"
+                                    v-model.number="lootSettings[String(item.id)].quantity_max"
                                     type="number"
                                     min="1"
                                     max="4294967295"
@@ -207,10 +207,10 @@
                 </fieldset>
 
                 <p class="selection-count" aria-live="polite">
-                    {{ selectedLootIds.length }} butin{{ selectedLootIds.length > 1 ? 's' : '' }} sélectionné{{ selectedLootIds.length > 1 ? 's' : '' }}
+                    {{ selectedLootIds.length }} objet{{ selectedLootIds.length > 1 ? 's' : '' }} sélectionné{{ selectedLootIds.length > 1 ? 's' : '' }}
                 </p>
 
-                <p class="form-hint">Associez au moins un butin pour pouvoir ensuite rendre ce monstre disponible.</p>
+                <p class="form-hint">Associez au moins un objet au monstre pour pouvoir ensuite rendre ce monstre disponible.</p>
 
                 <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
@@ -219,7 +219,7 @@
                     class="submit-association-button"
                     :disabled="isSubmitting || selectedLootIds.length === 0"
                 >
-                    {{ isSubmitting ? 'Ajout en cours…' : 'Ajouter les butins au monstre' }}
+                    {{ isSubmitting ? 'Ajout en cours…' : 'Ajouter les objets au monstre' }}
                 </button>
                 
             </form>
@@ -250,7 +250,7 @@
         cursor: pointer;
     }
 
-    .add-monster-loot-page {
+    .add-monster-item-page {
         width: min(100%, 900px);
         margin: 5px auto;
     }
@@ -269,39 +269,39 @@
         gap: 14px;
     }
 
-    .loot-selection {
+    .item-selection {
         min-width: 0;
         margin: 0;
         padding: 0;
         border: 0;
     }
 
-    .loot-selection legend {
+    .item-selection legend {
         margin-bottom: 14px;
         font-weight: 700;
     }
 
-    .scroll-loot {
+    .scroll-item {
         overflow-x: auto; 
         white-space: nowrap;
     }
 
-    .scroll-loot::-webkit-scrollbar {
+    .scroll-item::-webkit-scrollbar {
         width: 6px; /* Largeur pour la scrollbar verticale */
         height: 6%; /* Hauteur pour la scrollbar horizontale */
     }
 
-    .scroll-loot::-webkit-scrollbar-track {
+    .scroll-item::-webkit-scrollbar-track {
         border-radius: 10px;
         background-color: rgba(0, 0, 0, 0);
     }
 
-    .loot-grid.scroll-loot::-webkit-scrollbar-thumb {
+    .item-grid.scroll-item::-webkit-scrollbar-thumb {
         border-radius: 10px;
         background-color: #888;
     }
 
-    .loot-grid {
+    .item-grid {
         max-height: 500px;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -310,7 +310,7 @@
         padding: 15px;
     }
 
-    .loot-card {
+    .item-card {
         display: flex;
         padding: 14px;
         flex-direction: column;
@@ -321,31 +321,31 @@
         transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .loot-card-selected {
+    .item-card-selected {
         border-color: #ffe5a3;
         background: rgb(255 229 163 / 12%);
         box-shadow: 0 0 12px rgb(255 229 163 / 25%);
     }
 
-    .loot-choice {
+    .item-choice {
         display: flex;
         align-items: center;
         gap: 8px;
         cursor: pointer;
     }
 
-    .loot-choice input {
+    .item-choice input {
         width: 18px;
         height: 18px;
         accent-color: #ffe5a3;
     }
 
-    .loot-name {
+    .item-name {
         color: #ffe5a3;
         font-weight: 700;
     }
 
-    .loot-card img, .loot-placeholder {
+    .item-card img, .item-placeholder {
         display: grid;
         width: 100%;
         height: 80px;
@@ -355,17 +355,17 @@
         object-fit: contain;
     }
 
-    .loot-placeholder {
+    .item-placeholder {
         font-size: 2rem;
     }
 
-    .loot-slug {
+    .item-slug {
         color: #d7e5f5;
         font-size: 0.85rem;
         overflow-wrap: anywhere;
     }
 
-    .loot-settings {
+    .item-settings {
         display: grid;
         grid-template-columns: 1fr 100px;
         align-items: center;
@@ -373,7 +373,7 @@
         font-size: 0.9rem;
     }
 
-    .loot-settings input {
+    .item-settings input {
         width: 100%;
         box-sizing: border-box;
         padding: 6px;

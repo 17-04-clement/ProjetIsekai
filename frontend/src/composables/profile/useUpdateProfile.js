@@ -103,7 +103,7 @@ export function useUpdateProfile() {
             }
 
             if (err.response && err.response.status === 409) {
-                error_message.value = "Cette adresse email est déjà utilisée par un autre aventurier, veuillez en choisir une autre valide.";
+                error_message.value = err.response.data?.message || "Cette adresse email est déjà utilisée par un autre aventurier, veuillez en choisir une autre valide.";
                 return;
             }
 

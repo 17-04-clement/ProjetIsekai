@@ -4,14 +4,18 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des fonctionnalité(s) de Vue Router pour consulter la route actuelle et/ou gérer la navigation.
-    import { useRoute } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
     import { useUserDungeonDetails } from '@/composables/dungeons/useUserDungeonDetails.js';
     import { useUserDungeonMonsters } from '@/composables/game/useUserDungeonMonsters.js';
 
+    // Importation du/des composant(s) utilisé(s) dans le composant.
+    import BaseModal from '@/components/BaseModal.vue';
+
     // Récupération de la route actuelle et/ou du routeur pour gérer la navigation.
     const route = useRoute();
+    const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
     const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
@@ -19,11 +23,40 @@
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');
+    const isStartingCombat = ref(false);
+    const showEntryErrorModal = ref(false);
+    const entryErrorMessage = ref('');
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function handleDungeonImageError() {
         failedImageUrl.value = dungeon.value?.image_url || '';
-    }
+    };
+
+    async function enterDungeon() {
+
+        const dungeonId = route.params.id;
+
+        if (!dungeonId || isStartingCombat.value) {
+            return;
+        }
+
+        isStartingCombat.value = true;
+        entryErrorMessage.value = '';
+
+        try {
+
+            await router.push(`/dashboard/game/dungeons/${encodeURIComponent(dungeonId)}/play`);
+
+        } catch (requestError) {
+
+            entryErrorMessage.value = requestError.response?.data?.message || 'Impossible de commencer ce combat. Vérifiez votre connexion et réessayez.';
+
+            showEntryErrorModal.value = true;
+
+        } finally {
+            isStartingCombat.value = false;
+        }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
@@ -40,6 +73,7 @@
 
 <template>
 
+    <!-- Contenu principal de la page d'un détail d'un donjon -->
     <main class="isekai-game">
 
         <img v-if="dungeon?.image_url && failedImageUrl !== dungeon.image_url"
@@ -51,8 +85,11 @@
             width="1920"
             height="1080"
         >
-        <div v-if="dungeon?.image_url && failedImageUrl !== dungeon.image_url" class="dungeon-background-overlay" aria-hidden="true">
-            
+        <div
+            v-if="dungeon?.image_url && failedImageUrl !== dungeon.image_url"
+            class="dungeon-background-overlay"
+            aria-hidden="true"
+        >
         </div>
 
         <p v-if="loading" class="details-message" role="status">Chargement du donjon…</p>
@@ -129,8 +166,14 @@
 
                     <div class="dungeon-actions">
 
-                        <button type="button" class="enter-dungeon-button">
-                            ⚔️ Rentrer et jouer dans le donjon
+                        <button
+                            type="button"
+                            class="enter-dungeon-button"
+                            :disabled="isStartingCombat"
+                            :aria-busy="isStartingCombat"
+                            @click="enterDungeon"
+                        >
+                            {{ isStartingCombat ? 'Ouverture du donjon…' : '⚔️ Rentrer et jouer dans le donjon !!!' }}
                         </button>
 
                     </div>
@@ -142,6 +185,18 @@
         </div>
 
         <router-link class="return-button" to="/dashboard/game">Retour à la liste des donjons</router-link>
+
+        <BaseModal
+            :visible="showEntryErrorModal"
+            title="Impossible d'entrer dans le donjon"
+            close-label="Fermer"
+            @close="showEntryErrorModal = false"
+        >
+            <p class="entry-error-message" role="alert">{{ entryErrorMessage }}</p>
+            <button type="button" class="entry-error-confirm" @click="showEntryErrorModal = false">
+                Compris
+            </button>
+        </BaseModal>
 
     </main>
 
@@ -232,10 +287,10 @@
     .dungeon-monster-list {
         display: grid;
         gap: 10px;
-        margin: 12px 0 0;
         padding: 0;
         list-style: none;
-        grid-auto-flow: column;
+        grid-auto-flow: row;
+        width: 100%;
     }
 
     .dungeon-monster-list a {
@@ -272,7 +327,7 @@
     .text-stats {
         display: flex;
         margin: 0;
-        padding: 16px 8px;
+        padding: 10px 8px;
         background: linear-gradient(110deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%));
         line-height: 1.6;
         background-color: rgba(255, 255, 255, 0.05);
@@ -283,6 +338,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-around;
+        overflow-y: overlay;
+        max-height: 130px;
     }
 
     .dungeon-monsters {
@@ -290,7 +347,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 10px 5px;
+        padding: 5px 0px;
     }
 
     .text-stats:hover {
@@ -343,6 +400,7 @@
         font-weight: 700;
         text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
         cursor: pointer;
+        text-decoration: none;
         transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -351,6 +409,27 @@
         border-color: #417d3f;
         background: linear-gradient(135deg, #4b8544, #285b35);
         box-shadow: 0 11px 28px rgb(0 0 0 / 45%), 0 0 18px rgb(255 212 132 / 18%);
+    }
+
+    .enter-dungeon-button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+        transform: none;
+    }
+
+    .entry-error-message {
+        margin: 0 0 18px;
+        line-height: 1.6;
+    }
+
+    .entry-error-confirm {
+        padding: 9px 18px;
+        border: 1px solid #ffe7b0;
+        border-radius: 8px;
+        background: #315b35;
+        color: #fff4d6;
+        font: inherit;
+        cursor: pointer;
     }
 
     .enter-dungeon-button:focus-visible {

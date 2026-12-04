@@ -1,5 +1,4 @@
 // Configuration et données du jeu Isekai
-
 export const classesArmes = {
 
     guerrier: [

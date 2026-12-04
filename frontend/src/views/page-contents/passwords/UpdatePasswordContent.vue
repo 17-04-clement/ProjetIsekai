@@ -7,7 +7,7 @@
     import { useUpdateProfile } from '@/composables/profile/useUpdateProfile.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { passwordForm, error_message, passwordSuccessMessage, isChangingPassword,handleChangePassword } = useUpdateProfile();
+    const { passwordForm, error_message, passwordSuccessMessage, isChangingPassword, handleChangePassword } = useUpdateProfile();
     
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showCurrentPassword = ref(false);
@@ -18,7 +18,7 @@
     function resetErrorMessage() {
         error_message.value = '';
         passwordSuccessMessage.value = '';
-    }
+    };
 
 </script>
 

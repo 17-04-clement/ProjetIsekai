@@ -26,7 +26,7 @@
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function handleImageError() {
         failedImageUrl.value = monster.value?.image_url || '';
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
@@ -272,6 +272,7 @@
     }
 
     .details-eyebrow {
+        text-align: start;
         margin: 0 0 8px;
         color: #a8d8ff;
         font-size: 0.85rem;
@@ -283,7 +284,8 @@
     .details-heading h2 {
         margin: 0;
         color: #ffe7a3;
-        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        font-size: xx-large;
+        font-weight: 700;
     }
 
     .details-id {
@@ -306,7 +308,7 @@
     }
 
     .details-fact {
-        padding: 14px;
+        padding: 10px;
         border: 1px solid rgb(168 216 255 / 25%);
         border-radius: 12px;
         background: rgb(255 255 255 / 6%);

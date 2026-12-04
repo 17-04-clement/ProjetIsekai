@@ -26,7 +26,7 @@
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function handleDungeonImageError() {
         failedImageUrl.value = dungeon.value?.image_url || '';
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
@@ -128,8 +128,8 @@
                             :src="dungeon.image_url"
                             :alt="`Image de fond du donjon ${dungeon.name}`"
                             @error="handleDungeonImageError"
-                            width="300"
-                            height="200"
+                            width="150"
+                            height="150"
                         >
                         
                         <p v-else class="dungeon-image-fallback">
@@ -212,6 +212,7 @@
     }
 
     .dungeon-eyebrow {
+        text-align: left;
         margin: 0 0 8px;
         color: #a8d8ff;
         font-size: 0.85rem;
@@ -223,7 +224,8 @@
     .dungeon-details-heading h2 {
         margin: 0;
         color: #ffe7a3;
-        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        font-size: xx-large;
+        font-weight: 700;
     }
 
     .details-message {
@@ -319,7 +321,7 @@
     }
 
     .dungeon-fact {
-        padding: 16px;
+        padding: 8px;
         border: 1px solid rgb(255 255 255 / 20%);
         border-radius: 12px;
         background: rgb(0 0 0 / 20%);

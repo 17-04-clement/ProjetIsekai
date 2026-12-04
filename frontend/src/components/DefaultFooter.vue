@@ -45,7 +45,7 @@
             type: Boolean,
             default: false,
         },
-        showBackDashboardLootList: {
+        showBackDashboardItemList: {
             type: Boolean,
             default: false,
         },
@@ -57,7 +57,7 @@
             type: Object,
             default: () => ({}),
         },
-        showBackDashboardLootListQuery: {
+        showBackDashboardItemListQuery: {
             type: Object,
             default: () => ({}),
         },
@@ -194,13 +194,13 @@
 
         </div>
 
-        <div v-if="showBackDashboardLootList">
+        <div v-if="showBackDashboardItemList">
 
             <router-link
-                :to="{ path: '/dashboard/admin/loots', query: showBackDashboardLootListQuery }"
+                :to="{ path: '/dashboard/admin/items', query: showBackDashboardItemListQuery }"
                 class="btn-retour"
             >
-                🔙 Retour à la liste des butins
+                🔙 Retour à la liste des objets
             </router-link>
 
         </div>

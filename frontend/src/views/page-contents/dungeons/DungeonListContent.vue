@@ -9,9 +9,10 @@
     // Importation du/des composable(s) pour le composant.
     import { useAdminDungeons } from '@/composables/dungeons/useAdminDungeons.js';
     import { useDungeonListFilters } from '@/composables/dungeons/useDungeonListFilters.js';
+    import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
     // Importation du/des fonction(s) utilitaire(s)
-    import { formatDate } from '@/utils/helpers.js'
+    import { formatDate } from '@/utils/helpers.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import DeleteDungeonModal from '@/components/dungeons/DeleteDungeonModal.vue';
@@ -24,6 +25,9 @@
     const { dungeons, loading, error, loadDungeons } = useAdminDungeons();
     const { recherche, filtreActive, triPar, ordreTri, filteredDungeons, toggleSort, resetFilters, sortIndicator } = useDungeonListFilters(dungeons, route, router);
 
+    const collectionContainer = ref(null);
+    useAdminTableScroll(collectionContainer, loading, ['admin-dungeon-details', 'admin-manage-dungeon-monsters', 'admin-update_dungeon']);
+
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showDeleteModal = ref(false);
     const dungeonSelected = ref(null);
@@ -34,7 +38,7 @@
         showDeleteModal.value = true;
         dungeonSelected.value = dungeonId;
         dungeonSelectedName.value = dungeonName;
-    }
+    };
 
     function openDungeonDetails(event, dungeonId) {
         if (event.target.closest('a, button')) {
@@ -46,11 +50,11 @@
             params: { id: dungeonId },
             query: route.query
         });
-    }
+    };
 
     async function handleDungeonDeleted() {
         await loadDungeons();
-    }
+    };
 
 </script>
 
@@ -105,7 +109,7 @@
             
         </div>
 
-        <div class="dungeons-collection-container">
+        <div ref="collectionContainer" class="dungeons-collection-container">
 
             <div class="add-dungeons-container">
 

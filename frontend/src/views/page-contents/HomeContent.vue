@@ -12,7 +12,7 @@
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function openModal() {
         showModalAccueil.value = true;
-    }
+    };
 
 </script>
 

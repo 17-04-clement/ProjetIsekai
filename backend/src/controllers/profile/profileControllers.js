@@ -35,3 +35,43 @@ export const deleteProfile = async (req, res) => {
 
     return successResponse(res, "Utilisateur supprimé !");
 };
+
+// GET ALL /me/inventory
+export const getUserInventory = async (req, res) => {
+
+    const inventoryProfile = await profileService.getUserInventory(req.user.userId);
+
+    return successResponse(res, "Récupération de votre inventaire de jeu récupéré avec succès", inventoryProfile);
+};
+
+// GET by id /me/inventory
+export const getUserInventoryItem = async (req, res) => {
+
+    const inventoryProfileItem = await profileService.getUserInventoryItem(req.user.userId, req.params.itemId);
+
+    return successResponse(res, "Récupération de votre objet selectionné dans l'inventaire avec succès", inventoryProfileItem);
+};
+
+// PATCH /me/inventory/:itemId
+export const removeItemQuantityFromInventory = async (req, res) => {
+
+    await profileService.removeItemQuantityFromInventory(req.user.userId, req.params.itemId, req.body.removeQuantity);
+
+    return successResponse(res, "La quantité de l'objet du jeu a bien été modifier (ou supprimer) avec succès");
+};
+
+// POST /me/inventory/:itemId/sell
+export const sellItemFromInventory = async (req, res) => {
+
+    const inventory = await profileService.sellItemFromInventory(req.user.userId, req.params.itemId, req.body.quantity);
+
+    return successResponse(res, "Objet vendu contre une pièce d'or par unité", inventory);
+};
+
+// DELETE /me/inventory/:itemId
+export const deleteItemToInventory = async (req, res) => {
+
+    await profileService.deleteItemToInventory(req.user.userId, req.params.itemId);
+
+    return successResponse(res, "L'objet du jeu a été supprimé entièrement de l'inventaire du joueur avec succès");
+};

@@ -9,7 +9,7 @@ ProjetIsekai/
 │   ├── uploads/ # Images téléversées (non versionnées)
 │   │   └── images/
 │   │       ├── dungeons/
-│   │       ├── loots/
+│   │       ├── items/
 │   │       └── monsters/
 │   ├── src/ # Code source du backend
 │   │   ├── app.js # Configuration de l'application Express
@@ -20,9 +20,10 @@ ProjetIsekai/
 │   │   │   ├── dungeons/
 │   │   │   │   └── dungeonsControllers.js
 │   │   │   ├── game/
-│   │   │   │   └── gameProgressControllers.js
-│   │   │   ├── loots/
-│   │   │   │   └── lootsControllers.js
+│   │   │   │   ├── gameProgressControllers.js
+│   │   │   │   └── dungeonCombatControllers.js
+│   │   │   ├── items/
+│   │   │   │   └── itemsControllers.js
 │   │   │   ├── monsters/
 │   │   │   │   └── monstersControllers.js
 │   │   │   ├── passwords/
@@ -39,13 +40,14 @@ ProjetIsekai/
 │   │   │   │   ├── 20261011225500_create_dungeons.js
 │   │   │   │   ├── 20261011230000_create_user_dungeons.js
 │   │   │   │   ├── 20261031231000_create_monsters.js
-│   │   │   │   ├── 20261031231500_create_loots.js
+│   │   │   │   ├── 20261031231500_create_items.js
 │   │   │   │   ├── 20261031232000_create_monster_loots.js
 │   │   │   │   ├── 20261031233000_create_dungeon_monsters.js
-│   │   │   │   └── 20261031234000_create_user_inventory.js
+│   │   │   │   ├── 20261031234000_create_user_inventory.js
+│   │   │   │   └── 20261203170000_create_user_dungeon_combat.js
 │   │   │   └── seeds/
 │   │   │       ├── 001_dungeons.js
-│   │   │       ├── 001_loots.js
+│   │   │       ├── 001_items.js
 │   │   │       ├── 001_monsters.js
 │   │   │       ├── 002_dungeon_monsters.js
 │   │   │       └── 003_monster_loots.js
@@ -56,8 +58,8 @@ ProjetIsekai/
 │   │   │   │   └── uploadDungeonImage.js
 │   │   │   ├── errorHandler.js
 │   │   │   ├── logger.js
-│   │   │   ├── loots/
-│   │   │   │   └── uploadLootImage.js
+│   │   │   ├── items/
+│   │   │   │   └── uploadItemImage.js
 │   │   │   ├── monsters/
 │   │   │   │   └── uploadMonsterImage.js
 │   │   │   └── validate.js
@@ -66,9 +68,10 @@ ProjetIsekai/
 │   │   │   │   ├── dungeonAvailabilityRepository.js
 │   │   │   │   └── dungeonsRepository.js
 │   │   │   ├── game/
+│   │   │   │   ├── dungeonCombatRepository.js
 │   │   │   │   └── gameProgressRepository.js
-│   │   │   ├── loots/
-│   │   │   │   └── lootsRepository.js
+│   │   │   ├── items/
+│   │   │   │   └── itemsRepository.js
 │   │   │   ├── monsters/
 │   │   │   │   └── monstersRepository.js
 │   │   │   ├── passwords/
@@ -81,9 +84,10 @@ ProjetIsekai/
 │   │   │   ├── dungeons/
 │   │   │   │   └── dungeonsRoutes.js
 │   │   │   ├── game/
-│   │   │   │   └── gameProgressRoutes.js
-│   │   │   ├── loots/
-│   │   │   │   └── lootsRoutes.js
+│   │   │   │   ├── gameProgressRoutes.js
+│   │   │   │   └── dungeonCombatRoutes.js
+│   │   │   ├── items/
+│   │   │   │   └── itemsRoutes.js
 │   │   │   ├── monsters/
 │   │   │   │   └── monstersRoutes.js
 │   │   │   ├── passwords/
@@ -97,10 +101,11 @@ ProjetIsekai/
 │   │   │   │   ├── dungeonsServices.js
 │   │   │   │   └── uploadDungeonImageServices.js
 │   │   │   ├── game/
+│   │   │   │   ├── dungeonCombatServices.js
 │   │   │   │   └── gameProgressServices.js
-│   │   │   ├── loots/
-│   │   │   │   ├── lootsServices.js
-│   │   │   │   └── uploadLootImageServices.js
+│   │   │   ├── items/
+│   │   │   │   ├── itemsServices.js
+│   │   │   │   └── uploadItemImageServices.js
 │   │   │   ├── mailService.js
 │   │   │   ├── monsters/
 │   │   │   │   ├── monstersServices.js
@@ -114,14 +119,15 @@ ProjetIsekai/
 │   │   ├── utils/ # Fonctions utilitaires partagées
 │   │   │   ├── apiResponse.js
 │   │   │   ├── characterStats.js
-│   │   │   └── errors.js
+│   │   │   ├── errors.js
+│   │   │   └── monsterLootUtils.js
 │   │   └── validators/ # Schémas de validation Zod, classés par domaine
 │   │       ├── dungeons/
 │   │       │   └── dungeonsSchema.js
 │   │       ├── game/
 │   │       │   └── gameProgressSchema.js
-│   │       ├── loots/
-│   │       │   └── lootsSchema.js
+│   │       ├── items/
+│   │       │   └── itemsSchema.js
 │   │       ├── monsters/
 │   │       │   └── monstersSchema.js
 │   │       ├── passwords/
@@ -158,6 +164,10 @@ ProjetIsekai/
 │   │       ├── PaysageIsekai_5.jpg
 │   │       ├── Portail Céleste Isekai.jpg
 │   │       ├── Portail Céleste Isekai.png
+│   │       ├── logo-game-attack.png
+│   │       ├── logo-game-defense.png
+│   │       ├── logo-game-potions.png
+│   │       ├── logo-game-skill.png
 │   │       └── UserDashboardBackground.jpg
 │   ├── src/
 │   │   ├── App.vue
@@ -173,10 +183,13 @@ ProjetIsekai/
 │   │   │   │   ├── DeleteDungeonModal.vue
 │   │   │   │   ├── DeleteDungeonMonsterModal.vue
 │   │   │   │   └── UpdateDungeonMonsterPositionModal.vue
+│   │   │   ├── game/
+│   │   │   │   ├── FinalDungeonModale.vue
+│   │   │   │   └── InventoryWrapper.vue
 │   │   │   ├── home/
 │   │   │   │   └── HomeModal.vue
-│   │   │   ├── loots/
-│   │   │   │   └── DeleteLootModal.vue
+│   │   │   ├── items/
+│   │   │   │   └── DeleteItemModal.vue
 │   │   │   ├── monsters/
 │   │   │   │   ├── DeleteMonsterLootModal.vue
 │   │   │   │   ├── DeleteMonsterModal.vue
@@ -186,6 +199,8 @@ ProjetIsekai/
 │   │   │       ├── DeleteUserModal.vue
 │   │   │       └── UpdateUserRoleModal.vue
 │   │   ├── composables/
+│   │   │   ├── admin/
+│   │   │   │   └── useAdminTableScroll.js
 │   │   │   ├── auth/
 │   │   │   │   ├── useAuth.js
 │   │   │   │   ├── useLogin.js
@@ -206,13 +221,13 @@ ProjetIsekai/
 │   │   │   ├── game/
 │   │   │   │   ├── useIsekaiGame.js
 │   │   │   │   └── useUserDungeonMonsters.js
-│   │   │   ├── loots/
-│   │   │   │   ├── useAdminLootDetails.js
-│   │   │   │   ├── useAllLoots.js
-│   │   │   │   ├── useCreateLoot.js
-│   │   │   │   ├── useDeleteLoot.js
-│   │   │   │   ├── useLootListFilter.js
-│   │   │   │   └── useUpdateLoot.js
+│   │   │   ├── items/
+│   │   │   │   ├── useAdminItemDetails.js
+│   │   │   │   ├── useAllItems.js
+│   │   │   │   ├── useCreateItem.js
+│   │   │   │   ├── useDeleteItem.js
+│   │   │   │   ├── useItemListFilter.js
+│   │   │   │   └── useUpdateItem.js
 │   │   │   ├── monsters/
 │   │   │   │   ├── useAdminMonsterDetails.js
 │   │   │   │   ├── useAdminMonsterLoots.js
@@ -234,6 +249,7 @@ ProjetIsekai/
 │   │   │   ├── profile/
 │   │   │   │   ├── useCurrentUser.js
 │   │   │   │   ├── useProfileGameProgress.js
+│   │   │   │   ├── useUserInventory.js
 │   │   │   │   └── useUpdateProfile.js
 │   │   │   └── users/
 │   │   │       ├── useAdminUserDetails.js
@@ -269,13 +285,15 @@ ProjetIsekai/
 │   │       │   ├── game/
 │   │       │   │   ├── BestiaryContent.vue
 │   │       │   │   ├── DungeonDetailsUserContent.vue
+│   │       │   │   ├── DungeonUserGameContent.vue
 │   │       │   │   ├── IsekaiGameContent.vue
-│   │       │   │   └── MonsterDetailsUserContent.vue
-│   │       │   ├── loots/
-│   │       │   │   ├── AddLootContent.vue
-│   │       │   │   ├── LootDetailsAdminContent.vue
-│   │       │   │   ├── LootListContent.vue
-│   │       │   │   └── UpdateLootContent.vue
+│   │       │   │   ├── MonsterDetailsUserContent.vue
+│   │       │   │   └── UserInventoryContent.vue
+│   │       │   ├── items/
+│   │       │   │   ├── AddItemContent.vue
+│   │       │   │   ├── ItemDetailsAdminContent.vue
+│   │       │   │   ├── ItemListContent.vue
+│   │       │   │   └── UpdateItemContent.vue
 │   │       │   ├── monsters/
 │   │       │   │   ├── AddMonsterContent.vue
 │   │       │   │   ├── AddMonsterLootContent.vue
@@ -311,13 +329,15 @@ ProjetIsekai/
 │   │       ├── views-game/
 │   │       │   ├── Bestiary.vue
 │   │       │   ├── DungeonDetailsUser.vue
+│   │       │   ├── DungeonUserGame.vue
 │   │       │   ├── IsekaiGame.vue
-│   │       │   └── MonsterDetailsUser.vue
-│   │       ├── views-loots/
-│   │       │   ├── AddLoot.vue
-│   │       │   ├── LootDetailsAdmin.vue
-│   │       │   ├── LootList.vue
-│   │       │   └── UpdateLoot.vue
+│   │       │   ├── MonsterDetailsUser.vue
+│   │       │   └── UserInventory.vue
+│   │       ├── views-items/
+│   │       │   ├── AddItem.vue
+│   │       │   ├── ItemDetailsAdmin.vue
+│   │       │   ├── ItemList.vue
+│   │       │   └── UpdateItem.vue
 │   │       ├── views-monsters/
 │   │       │   ├── AddMonster.vue
 │   │       │   ├── AddMonsterLoot.vue

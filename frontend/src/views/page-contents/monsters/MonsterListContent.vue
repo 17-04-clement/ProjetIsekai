@@ -9,6 +9,7 @@
     // Importation du/des composable(s) pour le composant.
     import { useAdminMonsters } from '@/composables/monsters/useAdminMonsters.js';
     import { useMonsterListFilters } from '@/composables/monsters/useMonsterListFilters.js';
+    import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
     // Importation du/des fonction(s) utilitaire(s)
     import { formatDate } from '@/utils/helpers.js';
@@ -24,6 +25,9 @@
     const { monsters, loading, error, loadMonsters } = useAdminMonsters();
     const { recherche, triPar, ordreTri, filteredMonsters, toggleSort, resetFilters, sortIndicator } = useMonsterListFilters(monsters, route, router);
 
+    const collectionContainer = ref(null);
+    useAdminTableScroll(collectionContainer, loading, ['admin-monster-details', 'admin-manage-monster-loots', 'admin-update_monster']);
+
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showDeleteModal = ref(false);
     const monsterSelected = ref(null);
@@ -34,11 +38,11 @@
         showDeleteModal.value = true;
         monsterSelected.value = monsterId;
         monsterSelectedName.value = monsterName;
-    }
+    };
 
     async function handleMonsterDeleted() {
         await loadMonsters();
-    }
+    };
 
     function openMonsterDetails(event, monsterId) {
         if (event.target?.closest('a, button')) {
@@ -50,7 +54,7 @@
             params: { id: monsterId },
             query: route.query
         });
-    }
+    };
 
 </script>
 
@@ -85,7 +89,7 @@
 
         </div>
 
-        <div class="monsters-collection-container">
+        <div ref="collectionContainer" class="monsters-collection-container">
 
             <div class="add-monsters-container">
 

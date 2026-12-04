@@ -7,7 +7,7 @@ import { createHttpError } from "../../utils/errors.js";
 // Importation du repository liés à la gestion des monstres.
 import * as monstersRepository from '../../repositories/monsters/monstersRepository.js';
 // Importation du repository liés à la gestion des butins.
-import * as lootsRepository from '../../repositories/loots/lootsRepository.js';
+import * as itemsRepository from '../../repositories/items/itemsRepository.js';
 // Importation du services liés à l'upload des images des monstres.
 import * as uploadMonsterImageServices from './uploadMonsterImageServices.js';
 
@@ -72,10 +72,10 @@ export const addMonsterLoots = async (monsterId, lootAssociations) => {
 
     const lootIds = lootAssociations.map(({ loot_id }) => loot_id);
 
-    const existingLoots = await Promise.all(lootIds.map((lootId) => lootsRepository.findLootById(lootId)));
+    const existingItems = await Promise.all(lootIds.map((lootId) => itemsRepository.findItemById(lootId)));
 
-    if (existingLoots.some((loot) => !loot)) {
-        throw createHttpError(404, "Un ou plusieurs butins sélectionnés sont introuvables");
+    if (existingItems.some((loot) => !loot)) {
+        throw createHttpError(404, "Un ou plusieurs objets sélectionnés sont introuvables");
     }
 
     const existingAssociationIds = await monstersRepository.findExistingMonsterLootIds(monsterId, lootIds);
@@ -128,7 +128,7 @@ export const deleteMonsterLoot = async (monsterId, lootId) => {
     const result = await monstersRepository.deleteMonsterLoot(monsterId, lootId);
 
     if (!result) {
-        throw createHttpError(404, "Cette association entre le monstre et le butin est introuvable");
+        throw createHttpError(404, "Cette association entre le monstre et l'objet du jeu est introuvable");
     }
 
     return result;
@@ -228,7 +228,7 @@ export const updateMonster = async (monsterId, monsterData, image) => {
         }
 
         if (error.code === "MONSTER_WITHOUT_LOOTS") {
-            throw createHttpError(400, "Associez au moins un butin avant de rendre ce monstre disponible.");
+            throw createHttpError(400, "Associez au moins un objet du jeu avant de rendre ce monstre disponible.");
         }
 
         if (error.code === "ER_DUP_ENTRY") {

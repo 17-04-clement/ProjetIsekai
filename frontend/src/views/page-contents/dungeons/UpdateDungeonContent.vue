@@ -26,7 +26,7 @@
         isSuccessModalVisible.value = false;
         const updated = await updateDungeon(route.params.id);
         isSuccessModalVisible.value = updated;
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(() => route.params.id,

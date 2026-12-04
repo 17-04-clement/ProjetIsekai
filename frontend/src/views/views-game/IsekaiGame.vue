@@ -10,12 +10,12 @@
     useHead({
         title: 'Portail Isekai - Home Game',
         meta: [
-            // Metadonnées de la page home du jeu de l'Isekai..
-            { name: 'description', content: 'Commencez l\'Introduction du jeu et arriver sur la page home du jeu avec la liste des donjons cliquable pour ces détails et également le bestiare des monstres !.' },
+            // Metadonnées de la page home du jeu de l'Isekai.
+            { name: 'description', content: 'Commencez l\'Introduction du jeu et arriver sur la page home du jeu avec la liste des donjons cliquable pour ces détails et également le bestiare des monstres !' },
             { name: 'keywords', content: 'Isekai, aventure, fantastique, univers parallèle, portail, monde inconnu' },
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Home Game - Isekai' },
-            { property: 'og:description', content: 'Commencez l\'Introduction du jeu et arriver sur la page home du jeu avec la liste des donjons cliquable pour ces détails et également le bestiare des monstres !.' },
+            { property: 'og:description', content: 'Commencez l\'Introduction du jeu et arriver sur la page home du jeu avec la liste des donjons cliquable pour ces détails et également le bestiare des monstres !' },
             { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
         ]
     });

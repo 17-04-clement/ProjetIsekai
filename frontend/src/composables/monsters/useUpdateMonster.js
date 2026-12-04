@@ -27,6 +27,7 @@ export function useUpdateMonster() {
         slug: '',
         name: '',
         description: '',
+        health: null,
         max_health: null,
         attack: null,
         defense: null,
@@ -89,6 +90,7 @@ export function useUpdateMonster() {
             form.slug = monster.slug || '';
             form.name = monster.name || '';
             form.description = monster.description || '';
+            form.health = monster.max_health ?? null;
             form.max_health = monster.max_health ?? null;
             form.attack = monster.attack ?? null;
             form.defense = monster.defense ?? null;
@@ -220,6 +222,7 @@ export function useUpdateMonster() {
             const monsterData = {
                 name: form.name.trim(),
                 slug: form.slug.trim(),
+                health: form.max_health,
                 max_health: form.max_health,
                 attack: form.attack,
                 defense: form.defense,

@@ -17,7 +17,10 @@ import { validate } from "../../middleware/validate.js";
 import {
     changePasswordSchema,
     deleteProfileSchema,
-    updateProfileSchema
+    updateProfileSchema,
+    removeQuantityInventorySchema,
+    sellInventoryItemParamsSchema,
+    sellInventoryItemSchema
 } from "../../validators/users/userSchemas.js";
 
 // Protection des route suivantes : authentification obligatoire.
@@ -48,6 +51,39 @@ router.delete(
     "/delete", // Route de suppression du profil de l'utilisateur.
     validate(deleteProfileSchema),
     profileController.deleteProfile
+);
+
+// GET ALL /me/inventory
+router.get(
+    "/inventory", // Route de récupération de l'inventaire de l'utilisateur.
+    profileController.getUserInventory
+);
+
+// GET by id /me/inventory
+router.get(
+    "/inventory/:itemId", // Route de récupération de l'objet sélectionné dans l'inventaire de l'utilisateur.
+    profileController.getUserInventoryItem
+);
+
+// PATCH /me/inventory/:itemId
+router.patch(
+    "/inventory/:itemId", // Route de modification de la quantité de l'objet sélectionné dans l'inventaire de l'utilisateur (ou suppression de l'objet si la quantité est la même que dans la table).
+    validate(removeQuantityInventorySchema),
+    profileController.removeItemQuantityFromInventory
+);
+
+// POST /me/inventory/:itemId/sell
+router.post(
+    "/inventory/:itemId/sell",
+    validate(sellInventoryItemParamsSchema, "params"),
+    validate(sellInventoryItemSchema),
+    profileController.sellItemFromInventory
+);
+
+// DELETE /me/inventory/:itemId
+router.delete(
+    "/inventory/:itemId", // Route de suppression de l'objet sélectionné dans l'inventaire de l'utilisateur.
+    profileController.deleteItemToInventory
 );
 
 // Exportation du routeur du profil utilisateur.

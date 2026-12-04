@@ -12,7 +12,7 @@
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function resetErrorMessage() {
         error_message.value = null;
-    }
+    };
 
     // Déclaration de la gestion du cycle de vie du composant.
     onMounted(loadProfile);

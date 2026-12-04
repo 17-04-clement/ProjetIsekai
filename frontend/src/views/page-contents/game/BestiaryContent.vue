@@ -18,7 +18,7 @@
             name: 'user-monster-details',
             params: { id: monsterId }
         });
-    }
+    };
 
 </script>
 

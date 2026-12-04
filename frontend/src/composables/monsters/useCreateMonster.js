@@ -26,6 +26,7 @@ export function useCreateMonster() {
         slug: '',
         name: '',
         description: '',
+        health: null,
         max_health: null,
         attack: null,
         defense: null,
@@ -44,6 +45,7 @@ export function useCreateMonster() {
         form.slug = '';
         form.name = '';
         form.description = '';
+        form.health = null;
         form.max_health = null;
         form.attack = null;
         form.defense = null;
@@ -167,6 +169,7 @@ export function useCreateMonster() {
 
             monsterData.append('slug', form.slug.trim());
             monsterData.append('name', form.name.trim());
+            monsterData.append('health', String(form.max_health));
             monsterData.append('max_health', String(form.max_health));
             monsterData.append('attack', String(form.attack));
             monsterData.append('defense', String(form.defense));

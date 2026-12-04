@@ -42,7 +42,7 @@
                 query: route.query
             });
         }
-    }
+    };
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(
