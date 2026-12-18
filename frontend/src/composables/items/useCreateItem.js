@@ -9,7 +9,10 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de constante.
 const itemSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+const UINT32_MAX = 4294967295;
+const itemEffectTypes = new Set(['grant_experience', 'combat_potion_hp', 'combat_potion_mana']);
 
+// Déclaration de la/des variable(s) réactives utilisée(s) dans le composable.
 export function useCreateItem() {
 
     const { logout } = useAuth();
@@ -23,6 +26,10 @@ export function useCreateItem() {
     const form = reactive({
         slug: '',
         name: '',
+        type: '',
+        effect_type: '',
+        effect_value: 0,
+        sell_price: 0,
         description: '',
     });
 
@@ -37,6 +44,10 @@ export function useCreateItem() {
 
         form.slug = '';
         form.name = '';
+        form.type = '';
+        form.effect_type = '';
+        form.effect_value = 0;
+        form.sell_price = 0;
         form.description = '';
         imageFile.value = null;
 
@@ -71,6 +82,8 @@ export function useCreateItem() {
 
         const slug = form.slug.trim();
         const name = form.name.trim();
+        const type = form.type.trim();
+        const sell_price = form.sell_price;
         const description = form.description.trim();
 
         if (!slug) {
@@ -95,6 +108,47 @@ export function useCreateItem() {
 
         if (name.length > 100) {
             error.value = 'Le nom de l\'objet ne peut pas dépasser 100 caractères.';
+            return false;
+        }
+
+        if (!type) {
+            error.value = 'Le type de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (type.length > 100) {
+            error.value = 'Le type de l\'objet ne peut pas dépasser 100 caractères.';
+            return false;
+        }
+
+        if (type === 'Potion') {
+
+            const effectType = form.effect_type.trim();
+            const effectValue = Number(form.effect_value);
+
+            if (!itemEffectTypes.has(effectType)) {
+                error.value = 'Sélectionnez un effet valide pour la potion.';
+                return false;
+            }
+
+            if (!Number.isInteger(effectValue) || effectValue < 1 || effectValue > UINT32_MAX) {
+                error.value = 'La valeur de l\'effet doit être un entier supérieur à zéro.';
+                return false;
+            }
+        }
+
+        if (sell_price === null || sell_price === undefined || sell_price === '') {
+            error.value = 'Le prix de vente de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (!Number.isFinite(Number(sell_price))) {
+            error.value = 'Le prix de vente doit être un nombre valide.';
+            return false;
+        }
+
+        if (Number(sell_price) < 0) {
+            error.value = 'Le prix de vente doit être positif ou égal à zéro.';
             return false;
         }
 
@@ -146,6 +200,14 @@ export function useCreateItem() {
 
             itemData.append('slug', form.slug.trim());
             itemData.append('name', form.name.trim());
+            itemData.append('type', form.type.trim());
+
+            if (form.type === 'Potion') {
+                itemData.append('effect_type', form.effect_type.trim());
+                itemData.append('effect_value', String(form.effect_value));
+            }
+
+            itemData.append('sell_price', Number(form.sell_price));
             itemData.append('description', form.description.trim());
             itemData.append('image', imageFile.value);
 

@@ -9,6 +9,7 @@
     // Importation du/des composable(s) pour le composant.
     import { useUserDungeonDetails } from '@/composables/dungeons/useUserDungeonDetails.js';
     import { useUserDungeonMonsters } from '@/composables/game/useUserDungeonMonsters.js';
+    import { useProfileGameProgress } from '@/composables/profile/useProfileGameProgress';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -20,6 +21,7 @@
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
     const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
     const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useUserDungeonMonsters();
+    const { userDungeon, userDungeonStatsLoading, userDungeonStatsError, loadUserDungeonStats } = useProfileGameProgress();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');
@@ -65,6 +67,7 @@
             failedImageUrl.value = '';
             loadDungeon(dungeonId);
             loadMonsters(dungeonId);
+            loadUserDungeonStats(dungeonId);
         },
         { immediate: true }
     );
@@ -85,6 +88,7 @@
             width="1920"
             height="1080"
         >
+
         <div
             v-if="dungeon?.image_url && failedImageUrl !== dungeon.image_url"
             class="dungeon-background-overlay"
@@ -117,18 +121,27 @@
                         <div class="dungeons-stats">
 
                             <p class="text-stats">
+
                                 <strong>Niveau requis : </strong>
+
                                 <span>Niveau {{ dungeon.required_level }}</span>
+
                             </p>
                             
                             <p class="text-stats">
+
                                 <strong>Récompense en or : </strong>
+
                                 <span>🪙 Entre {{ dungeon.gold_min }} et {{ dungeon.gold_max }} pièces d’or</span>
+
                             </p>
 
                             <p class="text-stats">
+
                                 <strong>Description : </strong>
+
                                 <span>{{ dungeon.description }}</span>
+
                             </p>
 
                             <div class="text-stats">
@@ -157,6 +170,40 @@
                                     </li>
 
                                 </ul>
+
+                            </div>
+
+                            <div class="text-stats user-stats">
+
+                                <strong>Vos statistiques dans ce donjon :</strong>
+
+                                <p v-if="userDungeonStatsLoading" role="status">Chargement de vos statistiques…</p>
+
+                                <div v-else-if="userDungeonStatsError" role="alert">
+
+                                    <p>{{ userDungeonStatsError }}</p>
+
+                                    <button
+                                        type="button"
+                                        class="details-button"
+                                        @click="loadUserDungeonStats(route.params.id)"
+                                    >
+                                        Réessayer
+                                    </button>
+
+                                </div>
+
+                                <template v-else>
+
+                                    <span>Victoires : {{ userDungeon?.victory_count ?? 0 }}</span>
+
+                                    <span>Défaites : {{ userDungeon?.defeat_count ?? 0 }}</span>
+
+                                    <span>Nombres d'exploration total : {{ userDungeon?.total_runs_count ?? 0 }}</span>
+
+                                    <span>{{ userDungeon?.explored ? 'Déjà exploré' : 'Pas encore exploré' }}</span>
+
+                                </template>
 
                             </div>
 
@@ -192,10 +239,13 @@
             close-label="Fermer"
             @close="showEntryErrorModal = false"
         >
+
             <p class="entry-error-message" role="alert">{{ entryErrorMessage }}</p>
+
             <button type="button" class="entry-error-confirm" @click="showEntryErrorModal = false">
                 Compris
             </button>
+
         </BaseModal>
 
     </main>
@@ -339,7 +389,11 @@
         align-items: center;
         justify-content: space-around;
         overflow-y: overlay;
-        max-height: 130px;
+        max-height: 150px;
+    }
+
+    .user-stats {
+        grid-column: -1 / 1;
     }
 
     .dungeon-monsters {
@@ -489,6 +543,11 @@
             padding-bottom: 16px;
         }
 
+        .dungeons-stats {
+            grid-template-columns: 1fr;
+            width: 100%;
+        }
+
         .dungeons-details p {
             grid-template-columns: 1fr;
             gap: 5px;
@@ -500,8 +559,8 @@
         *,
         *::before,
         *::after {
-            animation-duration: 0.01ms !important;
-            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms;
+            transition-duration: 0.01ms;
         }
     }
 

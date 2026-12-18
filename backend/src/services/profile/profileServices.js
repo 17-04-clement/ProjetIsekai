@@ -7,6 +7,10 @@ import { createHttpError } from "../../utils/errors.js";
 // Importation du repository liés à la gestion du profil utilisateur.
 import * as profileRepository from "../../repositories/profile/profileRepository.js";
 import * as itemsRepository from "../../repositories/items/itemsRepository.js"
+import * as dungeonCombatRepository from "../../repositories/game/dungeonCombatRepository.js";
+
+// Importation de la logique d'expérience / montée de niveau déjà utilisée par le combat (une seule source de vérité).
+import { applyExperience, normalizeProgress } from "../game/dungeonCombatServices.js";
 
 // GET /me
 export const getProfileById = async (UserId) => {
@@ -50,16 +54,26 @@ export const updateProfile = async (UserId, UserData) => {
         }
     }
 
-    if (updates.class !== undefined) {
+    try {
 
-        const result = await profileRepository.updateByIdWithClassChange(UserId, updates);
+        if (updates.class !== undefined) {
 
-        if (result === "active_combat") {
-            throw createHttpError(409, "Vous ne pouvez pas changer de classe pendant un combat. Terminez le donjon en cours d'abord.");
+            const result = await profileRepository.updateByIdWithClassChange(UserId, updates);
+
+            if (result === "active_combat") {
+                throw createHttpError(409, "Vous ne pouvez pas changer de classe pendant un combat. Terminez le donjon en cours d'abord.");
+            }
+
+        } else {
+            await profileRepository.updateById(UserId, updates);
         }
 
-    } else {
-        await profileRepository.updateById(UserId, updates);
+    } catch (error) {
+        // Cas rare : email déjà pris entre la vérification et la mise à jour.
+        if (error.code === "ER_DUP_ENTRY") {
+            throw createHttpError(409, "Cette adresse email est déjà utilisée");
+        }
+        throw error;
     }
 
     return profileRepository.findById(UserId);
@@ -162,6 +176,7 @@ export const removeItemQuantityFromInventory = async (userId, itemId, removeQuan
 
 // POST /me/inventory/:itemId/sell
 export const sellItemFromInventory = async (userId, itemId, quantity) => {
+
     const item = await itemsRepository.findItemById(itemId);
 
     if (!item) {
@@ -179,6 +194,67 @@ export const sellItemFromInventory = async (userId, itemId, quantity) => {
     }
 
     return inventory;
+};
+
+// POST /me/inventory/:itemId/use
+export const useItemFromInventory = async (userId, itemId, quantity = 1) => {
+
+    const parsedQuantity = Number(quantity);
+
+    if (!Number.isSafeInteger(parsedQuantity) || parsedQuantity < 1) {
+        throw createHttpError(400, "La quantité à utiliser doit être un entier positif");
+    }
+
+    return dungeonCombatRepository.withTransaction(async (connection) => {
+
+        const inventoryItem = await profileRepository.findInventoryItemForUpdate(connection, userId, itemId);
+
+        if (!inventoryItem) {
+            throw createHttpError(404, "Objet introuvable dans l'inventaire du joueur");
+        }
+
+        if (parsedQuantity > Number(inventoryItem.quantity)) {
+            throw createHttpError(400, "La quantité demandée dépasse votre stock");
+        }
+
+        if (inventoryItem.effect_type !== "grant_experience") {
+            throw createHttpError(400, "Cet objet ne peut pas être utilisé");
+        }
+
+        const unitExperience = Number(inventoryItem.effect_value);
+
+        if (!Number.isFinite(unitExperience) || unitExperience <= 0) {
+            throw createHttpError(400, "L'effet de cet objet est invalide");
+        }
+
+        const experienceGained = unitExperience * parsedQuantity;
+
+        // Évite de modifier le niveau / les stats du joueur au milieu d'un combat.
+        const activeRun = await dungeonCombatRepository.findActiveRun(connection, userId);
+
+        if (activeRun) {
+            throw createHttpError(409, "Vous ne pouvez pas utiliser cet objet pendant un combat. Terminez le donjon en cours d'abord.");
+        }
+
+        const rawProgress = await dungeonCombatRepository.findProgress(connection, userId, { forUpdate: true });
+
+        if (!rawProgress) {
+            throw createHttpError(404, "Progression de jeu introuvable");
+        }
+
+        const progress = normalizeProgress(rawProgress);
+        const previousLevel = progress.level;
+
+        await applyExperience(connection, userId, progress, experienceGained);
+        await dungeonCombatRepository.updateProgress(connection, userId, progress);
+        await profileRepository.removeQuantityFromInventory(connection, userId, itemId, inventoryItem.quantity, parsedQuantity);
+
+        return {
+            experience_gained: experienceGained,
+            levels_gained: progress.level - previousLevel,
+            progress
+        };
+    });
 };
 
 // DELETE /me/inventory/:itemId

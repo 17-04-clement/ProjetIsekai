@@ -16,7 +16,19 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, error, success, isLoading, isLoaded, isSubmitting, imagePreviewUrl, setImageFile, loadItem, updateItem, clearMessages } = useUpdateItem();
+    const {
+        form,
+        error,
+        success,
+        isLoading,
+        isLoaded,
+        isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
+        loadItem,
+        updateItem,
+        clearMessages
+    } = useUpdateItem();
     
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);
@@ -56,6 +68,7 @@
                 close-label="Fermer la confirmation"
                 @close="isSuccessModalVisible = false"
             >
+
                 <p class="success-modal-message" role="status" aria-live="polite">{{ success }}</p>
 
                 <button class="success-modal-button" type="button" @click="isSuccessModalVisible = false">Fermer</button>
@@ -103,6 +116,50 @@
                                 name="item_name"
                                 maxlength="100"
                                 placeholder="Ex. : Éclat de Golem de Glace"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="type">
+
+                            <label class="required" for="item_type">Type d'objet : </label>
+
+                            <select
+                                v-model="form.type"
+                                class="input-form"
+                                @change="clearMessages"
+                                id="item_type"
+                                name="item_type"
+                                required
+                            >
+
+                                <option value="">-- Sélectionnez un type --</option>
+
+                                <option value="Ressource">Ressources</option>
+
+                                <option value="Arme">Arme</option>
+
+                                <option value="Potion">Potion</option>
+
+                                <option value="Nourriture">Nourriture</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="prix-de-vente">
+
+                            <label for="shop-item-new-sell-price">Prix de vente (pièces d’or 🪙)</label>
+
+                            <input
+                                id="shop-item-new-sell-price"
+                                v-model.number="form.sell_price"
+                                class="input-form"
+                                type="number"
+                                min="0"
+                                max="4294967295"
+                                step="1"
                                 required
                             >
 

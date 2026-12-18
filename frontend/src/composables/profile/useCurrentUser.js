@@ -8,7 +8,7 @@ import api from '@/services/api';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useCurrentUser() {
+export function useCurrentUser({ autoLoad = true } = {}) {
 
     const { logout } = useAuth();
 
@@ -45,9 +45,11 @@ export function useCurrentUser() {
         };
     };
 
-    onMounted(() => {
-        loadUser();
-    });
+    if (autoLoad) {
+        onMounted(() => {
+            loadUser();
+        });
+    }
 
     return {
         user,

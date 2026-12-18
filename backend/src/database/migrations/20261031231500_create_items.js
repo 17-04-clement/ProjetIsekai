@@ -7,6 +7,10 @@ export async function up(knex) {
 
         table.string("slug", 64).notNullable().unique();
         table.string("name", 100).notNullable();
+        table.string("type", 100).notNullable();
+        table.integer("sell_price").unsigned().notNullable();
+        table.string("effect_type", 100).nullable();
+        table.integer("effect_value").unsigned().nullable();
         table.string("description", 1000).notNullable();
         table.text("image_url").nullable();
 

@@ -103,17 +103,22 @@ main {
 }
 
 .btn-update-profile {
-    margin: 20px;
-    background: linear-gradient(90deg, #2de045, #0a72e9);
-    color: white;
-    border: none;
-    padding: 10px 20px;
+    font-family: Cinzel, serif;
+    font-weight: bold;
+    font-size: 15px;
+    text-transform: uppercase;
+    color: rgb(224, 247, 250);
+    padding: 12px 24px;
     border-radius: 8px;
+    border: 2px solid rgb(176, 190, 197);
+    background: linear-gradient(135deg, rgb(13, 71, 161), rgb(0, 33, 113));
+    box-shadow: rgba(0, 188, 212, 0.5) 0px 0px 12px, rgba(0, 0, 0, 0.5) 0px 0px 10px inset;
+    text-shadow: rgba(0, 188, 212, 0.8) 0px 0px 5px, rgb(0, 0, 0) 2px 2px 4px;
     cursor: pointer;
     text-decoration: none;
-    font-size: 16px;
-    font-weight: bold;
-    transition: all 0.3s ease;
+    display: inline-block;
+    margin: 8px;
+    transition: 0.3s;
 }
 
 .btn-update-profile:hover {

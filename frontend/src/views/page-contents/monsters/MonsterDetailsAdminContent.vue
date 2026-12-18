@@ -297,6 +297,13 @@
     }
 
     .details-description {
+        padding: 10px;
+        border: 1px solid rgb(168 216 255 / 25%);
+        border-radius: 12px;
+        background: rgb(255 255 255 / 6%);
+        font-weight: bolder;
+        max-height: 90px;
+        overflow-y: overlay;
         white-space: pre-wrap;
     }
 
@@ -337,7 +344,6 @@
     }
 
     .monster-details-actions {
-        margin-top: 20px;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;

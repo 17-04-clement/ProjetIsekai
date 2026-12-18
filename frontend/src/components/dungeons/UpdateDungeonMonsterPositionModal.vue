@@ -92,11 +92,11 @@
 
             <div class="modal-actions">
 
-                <button type="submit" class="modal-button confirm-button":disabled="isLoading || newPosition === currentPosition">
+                <button type="submit" class="modal-button confirm-button" :disabled="isLoading || newPosition === currentPosition">
                     {{ isLoading ? 'Mise à jour…' : 'Enregistrer la position' }}
                 </button>
 
-                <button type="button" class="modal-button cancel-button":disabled="isLoading" @click="$emit('close')">
+                <button type="button" class="modal-button cancel-button" :disabled="isLoading" @click="$emit('close')">
                     Annuler
                 </button>
 

@@ -5,7 +5,7 @@ import db from "../../config/db.js";
 import { deactivateDungeonsWithoutAvailableMonsters } from "../dungeons/dungeonAvailabilityRepository.js";
 
 // Constante des champs d'un butin.
-const publicFields = "id, slug, name, description, image_url, created_at, updated_at";
+const publicFields = "id, slug, name, type, sell_price, effect_type, effect_value, description, image_url, created_at, updated_at";
 
 // GET /items
 export const findAllItems = async () => {
@@ -31,10 +31,13 @@ export const findItemById = async (itemId) => {
 // POST /items
 export const createItem = async (itemData) => {
 
-    const { slug, name, description, image_url } = itemData;
+    const { slug, name, type, sell_price, effect_type, effect_value, description, image_url } = itemData;
 
     const [result] = await db.query(
-        `INSERT INTO items (slug, name, description, image_url) VALUES (?, ?, ?, ?)`, [slug, name, description, image_url ?? null]
+        `INSERT INTO items (
+            slug, name, type, sell_price, effect_type, effect_value, description, image_url
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [slug, name, type, sell_price, effect_type ?? null, effect_value ?? null, description, image_url ?? null]
     );
 
     return result;
@@ -43,7 +46,7 @@ export const createItem = async (itemData) => {
 // PATCH /items/:id
 export const updateItem = async (itemId, itemData) => {
 
-    const allowedFields = ["slug", "name", "description", "image_url"];
+    const allowedFields = ["slug", "name", "type", "sell_price", "effect_type", "effect_value", "description", "image_url"];
 
     const updates = Object.entries(itemData).filter(([field]) => allowedFields.includes(field));
 

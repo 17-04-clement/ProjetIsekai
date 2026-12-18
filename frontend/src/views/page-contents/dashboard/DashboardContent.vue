@@ -129,33 +129,47 @@
     }
 
     .button-go-profile {
-        padding: 10px 20px;
+        font-family: Cinzel, serif;
+        font-weight: bold;
         font-size: 15px;
-        background: linear-gradient(90deg, #2de045, #0a72e9);
-        color: white;
-        border: 1px solid aliceblue;
-        border-radius: 5px;
+        text-transform: uppercase;
+        color: rgb(224, 247, 250);
+        padding: 12px 24px;
+        border-radius: 8px;
+        border: 2px solid rgb(176, 190, 197);
+        background: linear-gradient(135deg, rgb(13, 71, 161), rgb(0, 33, 113));
+        box-shadow: rgba(0, 188, 212, 0.5) 0px 0px 12px, rgba(0, 0, 0, 0.5) 0px 0px 10px inset;
+        text-shadow: rgba(0, 188, 212, 0.8) 0px 0px 5px, rgb(0, 0, 0) 2px 2px 4px;
         cursor: pointer;
         text-decoration: none;
-        transition: all 0.3s ease;
+        display: inline-block;
+        margin: 8px;
+        transition: 0.3s;
     }
 
     .button-go-profile:hover {
-        background: linear-gradient(90deg, #0a72e9, #2de045);
+        background: linear-gradient(90deg, #0a72e9, #1096e4);
         transform: scale(1.05);
         box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }
 
     .button-go-admin {
-        padding: 10px 20px;
+        font-family: Cinzel, serif;
+        font-weight: bold;
         font-size: 15px;
-        background: linear-gradient(90deg, #f85509, #ee1818);
-        color: white;
-        border: 1px solid aliceblue;
-        border-radius: 5px;
+        text-transform: uppercase;
+        color: rgb(255, 243, 224);
+        padding: 12px 24px;
+        border-radius: 8px;
+        border: 2px solid rgb(255, 171, 0);
+        background: linear-gradient(rgb(211, 47, 47) 0%, rgb(123, 26, 26) 100%);
+        box-shadow: rgba(255, 87, 34, 0.6) 0px 0px 15px, rgba(0, 0, 0, 0.4) 0px 0px 10px inset;
+        text-shadow: rgba(255, 152, 0, 0.6) 0px 0px 8px, rgb(0, 0, 0) 2px 2px 4px;
         cursor: pointer;
         text-decoration: none;
-        transition: all 0.3s ease;
+        display: inline-block;
+        margin: 8px;
+        transition: 0.3s;
     }
 
     .button-go-admin:hover {
@@ -168,45 +182,53 @@
         align-content: center;
         height: 150px;
         width: auto;
-        padding: 10px;
         font-size: 20px;
-        background: linear-gradient(90deg, #fcf7bf, #f89f10);
-        color: #0a72e9;
-        border: 2px solid #585857;
-        border-radius: 10px;
+        color: #fff;
         cursor: pointer;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 4px #000;
         text-decoration: none;
+        display: inline-block;
+        padding: 12px 25px;
+        background: linear-gradient(180deg, #443322 0%, #221100 100%);
+        border: 3px double #d4af37; /* Or */
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.4), inset 0 0 5px rgba(255, 255, 255, 0.2);
         transition: all 0.3s ease;
     }
 
     .button-go-game:hover {
-        background: linear-gradient(90deg, #f5a623, #fcf7bf);
+        background: linear-gradient(90deg, #f5a623, #eccc12);
         transform: scale(1.05);
-        color:#054c9c;
+        color:#fff;
         font-weight: bold;
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }
 
     .btn-container-actions {
         flex: 1;
         display: flex;
-        gap: 20px;
+        gap: 15px;
         align-items: center;
         flex-direction: column;
         justify-content: space-around;
     }
 
     .btn-deconnexion {
-        margin: 15px 10px 30px 10px;
-        background: linear-gradient(90deg, #f73434, #7b3af5);
-        color: white;
-        border: 1px solid aliceblue;
-        padding: 10px 20px;
+        background: linear-gradient(135deg, rgb(139, 0, 0), rgb(51, 0, 0));
+        border: 3px double rgb(255, 215, 0);
         border-radius: 8px;
-        cursor: pointer;
-        font-size: 16px;
+        color: rgb(255, 255, 255);
+        font-family: Cinzel, serif;
         font-weight: bold;
-        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        box-shadow: rgba(255, 0, 0, 0.4) 0px 0px 15px, rgb(255, 215, 0) 0px 0px 5px inset;
+        text-shadow: rgb(0, 0, 0) 2px 2px 4px;
+        transition: 0.3s;
+        display: inline-block;
+        text-decoration: none;
     }
 
     .btn-deconnexion:hover {
@@ -248,14 +270,14 @@
         }
 
         .button-go-game {
-            height: 120px;
+            height: 100px;
             font-size: small;
         }
 
         .button-go-profile, .button-go-admin {
-            margin: 10px;
-            padding: 10px;
-            font-size: 12px;
+            margin: 8px;
+            padding: 8px;
+            font-size: 10px;
         }
 
         .btn-deconnexion {

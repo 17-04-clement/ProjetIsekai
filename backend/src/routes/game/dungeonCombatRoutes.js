@@ -31,4 +31,5 @@ router.post(
     dungeonCombatController.performDungeonCombatAction
 );
 
+// Exportation du routeur de gestion du combat en cours du joueur.
 export default router;

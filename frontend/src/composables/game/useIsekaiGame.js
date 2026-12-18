@@ -11,9 +11,9 @@ import { useCurrentUser } from '@/composables/profile/useCurrentUser.js';
 import { getLabel } from '@/utils/helpers.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useIsekaiGame() {
+export function useIsekaiGame({ autoLoad = true } = {}) {
 
-    const { user, loading, error: profileError, loadUser } = useCurrentUser();
+    const { user, loading, error: profileError, loadUser } = useCurrentUser({ autoLoad });
 
     const progress = ref(null);
     const progressLoading = ref(true);
@@ -28,7 +28,7 @@ export function useIsekaiGame() {
     const dungeonsRefreshError = ref(null);
 
     const timers = [];
-    const dungeonRefreshInterval = 30000;
+    const dungeonRefreshInterval = 60000;
     let dungeonRefreshTimer = null;
     let dungeonRequestInProgress = false;
     let dungeonsLoaded = false;
@@ -221,17 +221,21 @@ export function useIsekaiGame() {
         }
     });
 
-    onMounted(loadGameProgress);
-    onMounted(() => {
+    if (autoLoad) {
 
-        loadDungeons();
+        onMounted(loadGameProgress);
 
-        dungeonRefreshTimer = window.setInterval(loadDungeons, dungeonRefreshInterval);
+        onMounted(() => {
 
-        document.addEventListener('visibilitychange', refreshDungeonsWhenVisible);
+            loadDungeons();
 
-        window.addEventListener('focus', refreshDungeonsWhenVisible);
-    });
+            dungeonRefreshTimer = window.setInterval(loadDungeons, dungeonRefreshInterval);
+
+            document.addEventListener('visibilitychange', refreshDungeonsWhenVisible);
+
+            window.addEventListener('focus', refreshDungeonsWhenVisible);
+        });
+    }
 
     onUnmounted(() => {
 
@@ -265,6 +269,7 @@ export function useIsekaiGame() {
         dungeonsLoading,
         dungeonsError,
         dungeonsRefreshError,
+        loadGameProgress,
         beginIntroduction,
         skipIntroduction,
         enterGameHub,

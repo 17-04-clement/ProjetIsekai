@@ -10,7 +10,7 @@ const monsterLootDrops = [
     { monster_slug: "simple_gobelin", loot_slug: "goblin_loincloth", drop_chance: 30, quantity_min: 1, quantity_max: 1 },
     { monster_slug: "tough_gobelin", loot_slug: "goblin_tooth", drop_chance: 35, quantity_min: 1, quantity_max: 1 },
     { monster_slug: "tough_gobelin", loot_slug: "goblin_loincloth", drop_chance: 30, quantity_min: 1, quantity_max: 1 },
-    { monster_slug: "tough_gobelin", loot_slug: "goblin_uncut_gemstone", drop_chance: 25, quantity_min: 1, quantity_max: 1 },
+    { monster_slug: "tough_gobelin", loot_slug: "goblin_frontal_gemstone", drop_chance: 25, quantity_min: 1, quantity_max: 1 },
     { monster_slug: "mummy_ruins", loot_slug: "ancient_bandage", drop_chance: 25, quantity_min: 1, quantity_max: 2 },
     { monster_slug: "corrupt_knight", loot_slug: "cursed_armor_fragment", drop_chance: 25, quantity_min: 1, quantity_max: 1 },
     { monster_slug: "electric_jellyfish_abyss", loot_slug: "abyssal_essence", drop_chance: 25, quantity_min: 1, quantity_max: 1 },

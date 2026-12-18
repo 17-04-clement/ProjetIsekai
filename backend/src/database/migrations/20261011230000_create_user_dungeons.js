@@ -5,7 +5,8 @@ export async function up(knex) {
 
         table.integer("user_id").unsigned().notNullable();
         table.string("dungeon_id").notNullable();
-        table.integer("runs_count").unsigned().notNullable().defaultTo(0);
+        table.integer("victory_count").unsigned().notNullable().defaultTo(0);
+        table.integer("defeat_count").unsigned().notNullable().defaultTo(0);
         table.boolean("explored").notNullable().defaultTo(false);
         table.timestamp("last_entered_at").nullable();
 
@@ -14,6 +15,13 @@ export async function up(knex) {
         table.foreign("user_id").references("users.id").onDelete("CASCADE");
         table.foreign("dungeon_id").references("dungeons.id").onDelete("CASCADE");
     });
+
+    // Colonne calculée automatiquement par MySQL.
+    await knex.raw(`
+        ALTER TABLE user_dungeons
+        ADD COLUMN total_runs_count INT UNSIGNED
+        GENERATED ALWAYS AS (victory_count + defeat_count) STORED
+    `);
 };
 
 // Annule les modifications effectuées par la fonction up afin de revenir à l'état précédent de la base de données.

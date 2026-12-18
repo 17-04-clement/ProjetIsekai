@@ -9,7 +9,7 @@ import { getExperienceNextLevel, getStatsNextLevelForClass } from "../../utils/c
 import { generateMonsterLoots } from "../../utils/monsterLootUtils.js";
 
 // Constante qui convertit (normalise) les différentes propriétés en nombre pour uniformiser les données du combat.
-const normalizeProgress = (progress) => ({
+export const normalizeProgress = (progress) => ({
     ...progress,
     level: Number(progress.level),
     experience: Number(progress.experience),
@@ -54,7 +54,7 @@ const addHistory = (run, message, attacker = "user", metadata = {}) => {
 };
 
 // Attribue l'expérience gagnée au joueur et applique les évolutions de statistiques en cas de montée de niveau.
-const applyExperience = async (connection, userId, progress, experienceGained) => {
+export const applyExperience = async (connection, userId, progress, experienceGained) => {
 
     let remainingExperience = progress.experience + experienceGained;
     let userClass = null;
@@ -62,6 +62,7 @@ const applyExperience = async (connection, userId, progress, experienceGained) =
     while (remainingExperience >= progress.experiences_next_level) {
 
         remainingExperience -= progress.experiences_next_level;
+
         progress.level += 1;
         progress.experiences_next_level = getExperienceNextLevel(progress.level);
 
@@ -134,6 +135,8 @@ export const startDungeonCombat = async (userId, dungeonId) => {
                 throw createHttpError(409, "Un donjon est déjà en cours. Terminez-le avant d'en commencer un autre.");
             }
 
+            await dungeonCombatRepository.ensureUserDungeonStats(connection, userId, dungeonId);
+
             return createCombatResponse(activeRun, progress);
         }
 
@@ -156,6 +159,8 @@ export const startDungeonCombat = async (userId, dungeonId) => {
         if (progress.health <= 0) {
             throw createHttpError(409, "Votre aventurier n'a plus de points de vie");
         }
+
+        await dungeonCombatRepository.ensureUserDungeonStats(connection, userId, dungeonId);
 
         activeRun = {
             dungeon_id: dungeonId,
@@ -196,6 +201,7 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
         }
 
         const progress = normalizeProgress(progressRow);
+
         const run = await dungeonCombatRepository.findActiveRun(connection, userId, { forUpdate: true });
 
         if (!run || run.dungeon_id !== dungeonId) {
@@ -216,7 +222,9 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
             throw createHttpError(409, "État de combat invalide");
         }
 
+        // 1. TOUR DU JOUEUR
         if (action === "attack" || action === "skill") {
+
             const isSkill = action === "skill";
 
             if (isSkill && run.skill_used) {
@@ -227,6 +235,7 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
             const damage = Math.max(0, attackPower - run.monster_defense);
 
             run.monster_health = Math.max(0, run.monster_health - damage);
+            // Le monstre a reçu une attaque : son bouclier est consommé
             run.monster_defense = 0;
 
             if (isSkill) {
@@ -241,7 +250,7 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
                 await grantMonsterRewards(connection, userId, run, progress, monster);
 
                 run.monster_index += 1;
-                run.player_defense = 0;
+                // run.player_defense = 0;
 
                 if (run.monster_index === run.monsters.length) {
 
@@ -255,6 +264,7 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
                     addHistory(run, `Victoire ! Vous recevez ${gold} pièces d'or et récupérez tous vos PV.`, "system");
 
                     await updateProgress(connection, userId, progress);
+                    await dungeonCombatRepository.recordUserDungeonResult(connection, userId, dungeonId, "victory");
                     await dungeonCombatRepository.deleteActiveRun(connection, userId);
 
                     return createCombatResponse(run, progress, "victory", gold);
@@ -263,6 +273,7 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
                 const nextMonster = run.monsters[run.monster_index];
 
                 run.monster_health = nextMonster.max_health;
+                run.monster_defense = 0; // Le nouveau monstre arrive sans défense
                 run.turn += 1;
 
                 addHistory(run, `Le monstre ${nextMonster.name} apparaît !`, "system");
@@ -275,8 +286,11 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
 
         } else if (action === "defend") {
 
+            if (run.player_defense > 0) {
+                throw createHttpError(409, "Vous avez déjà une protection active.");
+            }
+
             run.player_defense = progress.defense;
-            run.monster_defense = 0;
 
             addHistory(run, `Vous vous protégez et obtenez ${run.player_defense} points de défense !`);
 
@@ -306,21 +320,33 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
 
         run.turn += 1;
 
-        if (Math.random() < 0.6) {
+        // 2. TOUR DU MONSTRE
+        const wasDefending = run.monster_defense > 0;
+
+        if (wasDefending) {
+            run.monster_defense = 0;
+            addHistory(run, `La protection de ${monster.name} se dissipe.`, "system");
+        }
+
+        if (run.monster_defense > 0 || Math.random() < 0.65) {
 
             const damage = Math.max(0, monster.attack - run.player_defense);
 
             run.player_health = Math.max(0, run.player_health - damage);
-            run.player_defense = 0;
+            run.player_defense = 0; // Le joueur a reçu une attaque : son bouclier est consommé
 
             addHistory(run, `Le monstre vous attaque et vous inflige ${damage} dégâts !`, "monster");
 
             if (run.player_health === 0) {
+
                 progress.health = progress.max_health;
                 progress.gold += 1;
                 run.turn += 1;
+
                 addHistory(run, `Vous avez été vaincu par ${monster.name}. Vous recevez 1 pièce d'or et récupérez tous vos PV.`, "system");
+
                 await updateProgress(connection, userId, progress);
+                await dungeonCombatRepository.recordUserDungeonResult(connection, userId, dungeonId, "defeat");
                 await dungeonCombatRepository.deleteActiveRun(connection, userId);
 
                 return createCombatResponse(run, progress, "defeat", 1);
@@ -329,7 +355,6 @@ export const performDungeonCombatAction = async (userId, dungeonId, action, expe
         } else {
 
             run.monster_defense = monster.defense;
-            run.player_defense = 0;
 
             addHistory(run, `Le monstre se protège et obtient ${run.monster_defense} points de défense.`, "monster");
         }

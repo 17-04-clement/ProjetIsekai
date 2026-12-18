@@ -22,11 +22,11 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user, loading: userLoading, error: userError, loadUser } = useCurrentUser();
-    const { gameProgress, loading: profileGameProgressLoading, error: profileGameProgressError, loadGameProgress } = useProfileGameProgress();
+    const { user, loading: userLoading, error: userError, loadUser } = useCurrentUser({ autoLoad: false });
+    const { gameProgress, loading: profileGameProgressLoading, error: profileGameProgressError, loadGameProgress } = useProfileGameProgress({ autoLoad: false });
     const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
-    const { monsters, loading: monstersLoading, loadMonsters } = useUserDungeonMonsters();
-    const { startDungeonCombat, performDungeonCombatAction } = useIsekaiGame();
+    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useUserDungeonMonsters();
+    const { startDungeonCombat, performDungeonCombatAction } = useIsekaiGame({ autoLoad: false });
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');
@@ -127,6 +127,7 @@
     };
 
     function applyCombatResponse(response) {
+
         const combat = response.combat;
 
         combatReady.value = true;
@@ -153,9 +154,11 @@
         if (combat.status === 'victory') {
             currentAction.value = 'Félicitations ! Vous avez vaincu tous les monstres du donjon ! Bravo !';
             messageTurn.value = 'Victoire ! Vous avez réussi à combattre les monstres du donjon !';
+
         } else if (combat.status === 'defeat') {
             currentAction.value = 'Dommage ! Les monstres vous ont vaincu...';
             messageTurn.value = 'Fin du combat ! Vous avez perdu le combat contre les monstres du donjon...';
+
         } else {
             currentAction.value = combat.combat_history[0]?.message ?? 'Le combat continue.';
             messageTurn.value = "C'est votre tour ! Que souhaitez-vous faire, aventurier !?";
@@ -167,6 +170,7 @@
     }
 
     async function performAction(action) {
+
         if (!canUserPlay()) return;
 
         isPlayerActionPending.value = true;
@@ -181,35 +185,42 @@
         messageTurn.value = 'Le tour se déroule…';
 
         try {
+
             const response = await performDungeonCombatAction(route.params.id, action, turn.value);
 
             const newEventCount = Math.max(0, response.combat.combat_history.length - combatHistory.value.length);
             const newEvents = response.combat.combat_history.slice(0, newEventCount).reverse();
 
             for (const event of newEvents) {
+
                 currentAction.value = event.message;
-                messageTurn.value = event.attacker === 'monster'
-                    ? 'Le monstre vient de jouer…'
-                    : event.attacker === 'system'
-                        ? 'Événement du donjon'
-                        : 'Votre action…';
+
+                messageTurn.value = event.attacker === 'monster' ? 'Le monstre vient de jouer…' : event.attacker === 'system' ? 'Événement du donjon' : 'Votre action…';
 
                 if (event.attacker === 'user' && (action === 'attack' || action === 'skill')) {
-                    currentHpMonster.value = response.combat.monster_index === currentMonsterIndex.value
-                        ? response.combat.monster_health
-                        : 0;
+
+                    currentHpMonster.value = response.combat.monster_index === currentMonsterIndex.value ? response.combat.monster_health : 0;
+                    // Le monstre a subi une attaque, sa défense tombe à 0
                     currentDefenseMonster.value = 0;
+
                 } else if (event.attacker === 'user' && action === 'defend') {
-                    currentDefenseAdventurer.value = response.combat.player_defense;
+
+                    // On affiche immédiatement le gain de défense pendant l'animation
+                    currentDefenseAdventurer.value = gameProgress.value?.defense ?? 0;
+
                 } else if (event.attacker === 'user' && action === 'potion') {
-                    currentHpAdventurer.value = Math.min(
-                        maxHpAdventurer.value,
-                        currentHpAdventurer.value + Math.ceil(maxHpAdventurer.value / 2)
-                    );
+
+                    currentHpAdventurer.value = Math.min(maxHpAdventurer.value, currentHpAdventurer.value + Math.ceil(maxHpAdventurer.value / 2));
+                }
+
+                if (event.attacker === 'system' && event.message.includes('protection')) {
+                    currentDefenseMonster.value = 0;
                 }
 
                 if (event.experience_reward !== undefined) {
+
                     currentExperienceAdventurer.value = response.progress.experience;
+
                     gameProgress.value = {
                         ...gameProgress.value,
                         level: response.progress.level,
@@ -219,6 +230,7 @@
                 }
 
                 if (event.attacker === 'monster') {
+
                     currentHpAdventurer.value = response.combat.player_health;
                     currentDefenseAdventurer.value = response.combat.player_defense;
                     currentDefenseMonster.value = response.combat.monster_defense;
@@ -231,6 +243,7 @@
                 }
 
                 combatHistory.value = [event, ...combatHistory.value];
+
                 await new Promise(resolve => window.setTimeout(resolve, combatBeatDelayMs));
             }
 
@@ -239,10 +252,15 @@
             }
 
             applyCombatResponse(response);
+
         } catch (requestError) {
+
             combatError.value = requestError.response?.data?.message || 'Impossible d’enregistrer cette action.';
+
             currentAction.value = combatError.value;
+
             messageTurn.value = "C'est votre tour ! Que souhaitez-vous faire, aventurier !?";
+
         } finally {
             isPlayerActionPending.value = false;
         }
@@ -264,6 +282,77 @@
         return performAction('skill');
     };
 
+    async function loadDungeonCombat(dungeonId) {
+
+        // Réinitialiser le combat et l'affichage.
+        combatLoading.value = true;
+        combatReady.value = false;
+        combatError.value = '';
+        showCombatStartErrorModal.value = false;
+        currentMonsterIndex.value = 0;
+        currentMonsterFromCombat.value = null;
+        combatMonsterCount.value = 0;
+        currentHpMonster.value = 0;
+        currentDefenseMonster.value = 0;
+        failedImageUrl.value = '';
+        turn.value = 1;
+        combatHistory.value = [];
+        currentAction.value = 'Un monstre apparaît !';
+        isGameOver.value = false;
+        currentHpAdventurer.value = 0;
+        currentExperienceAdventurer.value = 0;
+        showFinalDungeonModal.value = false;
+        gold.value = 0;
+        lootsObtain.value = [];
+        isActionTurn.value = true;
+        isPlayerActionPending.value = false;
+        currentDefenseAdventurer.value = 0;
+        potionUsed.value = false;
+        skillUsed.value = false;
+
+        if (!dungeonId) {
+            combatLoading.value = false;
+            return;
+        }
+
+        try {
+            await Promise.all([loadDungeon(dungeonId), loadMonsters(dungeonId), loadUser(), loadGameProgress()]);
+
+            const loadError = error.value || monstersError.value || userError.value || profileGameProgressError.value;
+
+            if (loadError) {
+
+                const message = typeof loadError === 'string'
+                    ? loadError
+                    : loadError.response?.data?.message || loadError.message;
+
+                throw new Error(message || 'Impossible de charger les données nécessaires au combat.');
+            }
+
+            if (!user.value || !gameProgress.value) {
+                throw new Error('Les informations du joueur ou sa progression sont indisponibles.');
+            }
+
+            const combat = await startDungeonCombat(dungeonId);
+
+            applyCombatResponse(combat);
+
+        } catch (requestError) {
+
+            combatError.value = requestError.response?.data?.message || requestError.message || 'Impossible de charger le combat.';
+
+            showCombatStartErrorModal.value = true;
+
+        } finally {
+            combatLoading.value = false;
+        }
+    };
+
+    function replayDungeon() {
+        if (combatLoading.value) return;
+        loadDungeonCombat(route.params.id);
+    };
+
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(() => gameProgress.value?.health, (health) => {
         if (health === undefined) return;
@@ -277,50 +366,9 @@
         { immediate: true }
     );
 
-    watch(() => route.params.id,
-        async (dungeonId) => { // Chargement des données.
-            // Réinitialiser le combat, l'affichage..
-            combatLoading.value = true;
-            combatReady.value = false;
-            combatError.value = '';
-            showCombatStartErrorModal.value = false;
-            currentMonsterIndex.value = 0;
-            currentMonsterFromCombat.value = null;
-            combatMonsterCount.value = 0;
-            currentHpMonster.value = 0;
-            currentDefenseMonster.value = 0;
-            failedImageUrl.value = '';
-            turn.value = 1;
-            combatHistory.value = [];
-            currentAction.value = 'Un monstre apparaît !';
-            isGameOver.value = false;
-            currentHpAdventurer.value = 0;
-            currentExperienceAdventurer.value = 0;
-            showFinalDungeonModal.value = false;
-            gold.value = 0;
-            lootsObtain.value = [];
-            isActionTurn.value = true;
-            isPlayerActionPending.value = false;
-            currentDefenseAdventurer.value = 0;
-            potionUsed.value = false;
-            skillUsed.value = false;
-
-            if (!dungeonId) {
-                combatLoading.value = false;
-                return;
-            }
-
-            try {
-                await Promise.all([loadDungeon(dungeonId), loadMonsters(dungeonId), loadUser(), loadGameProgress()]);
-                const combat = await startDungeonCombat(dungeonId);
-                applyCombatResponse(combat);
-            } catch (requestError) {
-                combatError.value = requestError.response?.data?.message || 'Impossible de charger le combat.';
-                showCombatStartErrorModal.value = true;
-            } finally {
-                combatLoading.value = false;
-            }
-        },
+    watch(
+        () => route.params.id,
+        loadDungeonCombat,
         { immediate: true }
     );
 
@@ -356,7 +404,7 @@
 
             <p>{{ error }}</p>
 
-            <button type="button" class="details-button" @click="loadDungeon(route.params.id)">Réessayer</button>
+            <button type="button" class="details-button" @click="loadDungeonCombat(route.params.id)">Réessayer</button>
 
         </section>
 
@@ -368,275 +416,295 @@
 
         </section>
 
-        <div v-else-if="dungeon" class="dungeon-game-container">
+        <div v-else-if="dungeon" class="dungeon-game">
 
-            <h2>{{ dungeon.name }}</h2>
+            <div class="dungeon-game-container">
 
-            <!-- Aucun monstre dans le donjon -->
-            <div v-if="orderedMonsters.length === 0">
+                <h2>{{ dungeon.name }}</h2>
 
-                <p>Aucun monstre dans ce donjon.</p>
+                <!-- Aucun monstre dans le donjon -->
+                <div v-if="orderedMonsters.length === 0">
 
-            </div>
+                    <p>Aucun monstre dans ce donjon.</p>
 
-            <!-- Système de combat -->
-            <template v-else>
+                </div>
 
-                <div class="informations-details-container">
-                    
-                    <div class="informations-monster-details-container">
+                <!-- Système de combat -->
+                <template v-else>
 
-                        <div class="monster-title-container">
+                    <div class="informations-details-container">
 
-                            <p class="count-monsters-title" v-if="currentMonster"> Monstre {{ currentMonsterIndex + 1 }}/ {{ combatMonsterCount }}</p>
+                        <div class="informations-monster-details-container">
 
-                            <p class="monster-title">{{ currentMonster?.name ?? 'Il n\'y a plus aucun monstre' }}</p>
+                            <div class="monster-title-container">
 
-                            <p class="enemy-type-title"><span class="enemy-type">Monstre</span></p>
+                                <p class="count-monsters-title" v-if="currentMonster"> Monstre {{ currentMonsterIndex + 1 }}/ {{ combatMonsterCount }}</p>
 
-                        </div>
+                                <p class="monster-title">{{ currentMonster?.name ?? 'Il n\'y a plus aucun monstre' }}</p>
 
-                        <div v-if="currentMonster" class="informations-monster-details">
-
-                            <img
-                                v-if="currentMonster"
-                                :src="currentMonster.image_url"
-                                :alt="currentMonster.name"
-                                class="image_url_monster"
-                                width="120"
-                                height="120"
-                            />
-                            
-                            <div class="informations-monster-stats">
-
-                                <p>Attaque : {{ currentMonster.attack }}</p>
-
-                                <p>Défense : {{ currentMonster.defense }}</p>
-
-                                <p v-if="currentDefenseMonster> 0" style="color: #22c55e;">🛡️ Protection : {{ currentDefenseMonster }} de défense</p>
+                                <p class="enemy-type-title"><span class="enemy-type">Monstre</span></p>
 
                             </div>
 
-                        </div>
+                            <div v-if="currentMonster" class="informations-monster-details">
 
-                        <!-- Barre de vie du monstre -->
-                        <div v-if="currentMonster" class="health-bar-container">
+                                <img
+                                    v-if="currentMonster"
+                                    :src="currentMonster.image_url"
+                                    :alt="currentMonster.name"
+                                    class="image_url_monster"
+                                    width="120"
+                                    height="120"
+                                />
 
-                            <div class="health-bar">
+                                <div class="informations-monster-stats">
 
-                                <div
-                                    class="health-fill"
-                                    :style="{ 
-                                        width: healthPercentageMonster + '%',
-                                        backgroundColor: healthColorMonster}"
-                                ></div>
+                                    <p>Attaque : {{ currentMonster.attack }}</p>
 
-                            </div>
+                                    <p>Défense : {{ currentMonster.defense }}</p>
 
-                            <p>{{ currentHpMonster }} / {{ maxHpMonster }} PV</p>
-                            
-                        </div>
-
-                    </div>
-
-                    <div class="current-action-game">
-                        
-                        <h3 class="current-action-title">Action en cours et historique du combat :</h3>
-
-                        <p v-if="combatError" class="details-error" role="alert">{{ combatError }}</p>
-
-                        <div v-if="combatHistory.length != 0" class="current-turns-container">
-
-                        <p class="current-turn" :class="entry.attacker === 'user' ? 'user-turn' : entry.attacker === 'monster' ? 'monster-turn' : 'event-turn'" v-for="entry in combatHistory" :key="historyEntryKey(entry)">
-                            {{ entry.attacker === 'system' ? 'Événement' : 'Tour ' + entry.turn }} : {{ entry.message }}
-                        </p>
-
-                        </div>
-
-                    </div>
-
-                    <div class="informations-user-adventurer-details-container">
-
-                        <p v-if="userLoading || profileGameProgressLoading" class="details-message" role="status">Chargement de l'utilisateur et de sa progression...</p>
-
-                        <section v-else-if="userError || profileGameProgressError" class="details-message details-error" role="alert">
-
-                            <h2>Impossible de charger l'utilisateur et sa progression</h2>
-
-                            <p>{{ userError || profileGameProgressError }}</p>
-
-                            <button type="button" class="details-button" @click="async () => { await loadUser(); await loadGameProgress();}">Réessayer</button>
-
-                        </section>
-
-                        <!-- Informations du joueur -->
-                        <template v-else>
-
-                            <div class="user-adventurer-title-container">
-
-                                <p class="user-level">Votre niveau : {{ gameProgress?.level ?? '—'}}</p>
-
-                                <p class="user-class-title">Votre classe : {{ user?.class ?? '—' }}</p>
-
-                                <p class="user-adventurer-title"><span class="user-adventurer">Joueur {{ user?.firstname ?? '' }}</span></p>
-
-                            </div>
-
-                            <div class="informations-user-adventurer-details">
-
-                                <div class="informations-user-adventurer-stats">
-
-                                    <p>Votre Attaque : {{ gameProgress?.attack ?? '—' }}</p>
-
-                                    <p>Votre Défense : {{ gameProgress?.defense ?? '—'  }}</p>
-
-                                    <p v-if="currentDefenseAdventurer > 0" style="color: #22c55e;">🛡️ Protection : {{ currentDefenseAdventurer }} de défense</p>
+                                    <p v-if="currentDefenseMonster > 0" style="color: #22c55e;">🛡️ Protection : {{ currentDefenseMonster }} de défense</p>
 
                                 </div>
 
                             </div>
 
-                            <!-- Barre de vie du joueur -->
-                            <div class="health-bar-container">
+                            <!-- Barre de vie du monstre -->
+                            <div v-if="currentMonster" class="health-bar-container">
 
                                 <div class="health-bar">
 
-                                    <div class="health-fill"
+                                    <div
+                                        class="health-fill"
                                         :style="{
-                                            width: healthPercentageUser + '%',
-                                            backgroundColor: healthColorUser
-                                        }"
+                                            width: healthPercentageMonster + '%',
+                                            backgroundColor: healthColorMonster}"
                                     ></div>
 
                                 </div>
 
-                                <p>{{ currentHpAdventurer }} / {{ maxHpAdventurer }} PV</p>
-                                
+                                <p>{{ currentHpMonster }} / {{ maxHpMonster }} PV</p>
+
                             </div>
 
-                            <!-- Barre d'experience du joueur -->
-                            <div class="experience-bar-container">
+                        </div>
 
-                                <p>Exp :</p>
+                        <div class="informations-user-adventurer-details-container">
 
-                                <div class="experience-bar">
+                            <p v-if="userLoading || profileGameProgressLoading" class="details-message" role="status">Chargement de l'utilisateur et de sa progression...</p>
 
-                                    <div class="experience-fill"
-                                        :style="{
-                                            width: experiencePercentUser + '%',
-                                            backgroundColor: '#00a3ff'
-                                        }"
-                                    ></div>
+                            <section v-else-if="userError || profileGameProgressError" class="details-message details-error" role="alert">
+
+                                <h2>Impossible de charger l'utilisateur et sa progression</h2>
+
+                                <p>{{ userError || profileGameProgressError }}</p>
+
+                                <button type="button" class="details-button" @click="async () => { await loadUser(); await loadGameProgress();}">Réessayer</button>
+
+                            </section>
+
+                            <!-- Informations du joueur -->
+                            <template v-else>
+
+                                <div class="user-adventurer-title-container">
+
+                                    <p class="user-level">Votre niveau : {{ gameProgress?.level ?? '—'}}</p>
+
+                                    <p class="user-class-title">Votre classe : {{ user?.class ?? '—' }}</p>
+
+                                    <p class="user-adventurer-title"><span class="user-adventurer">Joueur {{ user?.firstname ?? '' }}</span></p>
 
                                 </div>
 
-                                <p>{{ currentExperienceAdventurer }} / {{ maxExperienceUserLevel }}</p>
+                                <div class="informations-user-adventurer-details">
 
-                            </div>
+                                    <div class="informations-user-adventurer-stats">
 
-                        </template>
+                                        <p>Votre Attaque : {{ gameProgress?.attack ?? '—' }}</p>
 
-                    </div>
-                    
-                </div>
-                
-                <div class="game-board-container">
+                                        <p>Votre Défense : {{ gameProgress?.defense ?? '—'  }}</p>
 
-                    <p>Tour {{ turn }}</p>
+                                        <p v-if="currentDefenseAdventurer > 0" style="color: #22c55e;">🛡️ Protection : {{ currentDefenseAdventurer }} de défense</p>
 
-                    <p>{{ messageTurn }}</p>
+                                    </div>
 
-                    <div class="user-game-board">
+                                </div>
 
-                        <div
-                            v-if="gameProgress"
-                            class="attack-action-wrapper"
-                        >
+                                <!-- Barre de vie du joueur -->
+                                <div class="health-bar-container">
 
-                            <button v-if="gameProgress" class="attack-button action-button" @click="userAttack" :disabled="!currentMonster || currentHpAdventurer <= 0 || !isActionTurn || isGameOver || isPlayerActionPending">
+                                    <div class="health-bar">
 
-                                <img src="/images/logo-game-attack.png" alt="Logo Attaque" width="25" height="25">
-                                Attaquer (-{{ gameProgress.attack }} PV sur le monstre)
-                            
-                            </button>
+                                        <div class="health-fill"
+                                            :style="{
+                                                width: healthPercentageUser + '%',
+                                                backgroundColor: healthColorUser
+                                            }"
+                                        ></div>
 
-                        </div>
+                                    </div>
 
-                        <div
-                            v-if="gameProgress"
-                            class="defense-action-wrapper"
-                        >
+                                    <p>{{ currentHpAdventurer }} / {{ maxHpAdventurer }} PV</p>
 
-                            <button v-if="gameProgress" class="defense-button action-button" @click="userDefense" :disabled="!currentMonster || currentHpAdventurer <= 0 || !isActionTurn || isGameOver || isPlayerActionPending">
+                                </div>
 
-                                <img src="/images/logo-game-defense.png" alt="Logo Attaque" width="25" height="25">
-                                Défendre (-{{ gameProgress.defense }} attaque du monstre)
+                                <!-- Barre d'experience du joueur -->
+                                <div class="experience-bar-container">
 
-                            </button>
+                                    <p>Exp :</p>
 
-                        </div>
-                        
-                        <div
-                            v-if="gameProgress"
-                            class="attack-skill-action-wrapper"
-                            :tabindex="skillUsed ? 0 : null"
-                            :aria-describedby="skillUsed ? 'skill-disabled-tooltip' : null"
-                        >
-                            <span
-                                v-if="skillUsed"
-                                id="skill-disabled-tooltip"
-                                class="action-button-tooltip"
-                                role="tooltip"
-                            >
-                                Cette compétence ne peut être utilisée qu’une fois par combat de donjon.
-                            </span>
+                                    <div class="experience-bar">
 
-                            <button
-                                class="attack-skill-button action-button"
-                                @click="userSkill"
-                                :disabled="!currentMonster || currentHpAdventurer <= 0 || skillUsed || !isActionTurn || isGameOver || isPlayerActionPending"
-                            >
-                                <img src="/images/logo-game-skill.png" alt="Logo Attaque" width="25" height="25">
-                                {{ skillUsed ? 'Compétence déjà utilisée' : 'Attaque compétence (dégâts x2)' }}
+                                        <div class="experience-fill"
+                                            :style="{
+                                                width: experiencePercentUser + '%',
+                                                backgroundColor: '#00a3ff'
+                                            }"
+                                        ></div>
 
-                            </button>
+                                    </div>
 
-                        </div>
-                        
-                        <div
-                            v-if="gameProgress"
-                            class="potion-action-wrapper"
-                            :tabindex="potionUsed || isAtMaxHealth ? 0 : null"
-                            :aria-describedby="potionUsed || isAtMaxHealth ? 'potion-disabled-tooltip' : null"
-                        >
+                                    <p>{{ currentExperienceAdventurer }} / {{ maxExperienceUserLevel }}</p>
 
-                            <span
-                                v-if="potionUsed || isAtMaxHealth"
-                                id="potion-disabled-tooltip"
-                                class="action-button-tooltip"
-                                role="tooltip"
-                            >
-                                {{ potionUsed
-                                    ? 'Vous ne pouvez utiliser qu’une seule potion par combat de donjon.'
-                                    : 'Impossible d’utiliser une potion lorsque vos PV sont au maximum.' }}
-                            </span>
+                                </div>
 
-                            <button
-                                class="potions-button action-button"
-                                @click="userPotion"
-                                :disabled="!currentMonster || currentHpAdventurer <= 0 || isAtMaxHealth || potionUsed || !isActionTurn || isGameOver || isPlayerActionPending"
-                            >
-                                <img src="/images/logo-game-potions.png" alt="Logo Attaque" width="25" height="25">
-                                {{ potionUsed ? 'Potion déjà utilisée' : 'Potion de soin (+50 % des PV max)' }}
-                            </button>
+                            </template>
 
                         </div>
 
                     </div>
                     
+                    <div class="game-board-container">
+
+                        <p>Tour {{ turn }}</p>
+
+                        <p>{{ messageTurn }}</p>
+
+                        <div class="user-game-board">
+
+                            <div
+                                v-if="gameProgress"
+                                class="attack-action-wrapper"
+                            >
+
+                                <button
+                                    v-if="gameProgress"
+                                    class="attack-button action-button"
+                                    @click="userAttack"
+                                    :disabled="!currentMonster || currentHpAdventurer <= 0 || !isActionTurn || isGameOver || isPlayerActionPending"
+                                >
+
+                                    <img src="/images/logo-game-attack.png" alt="Logo Attaque" width="25" height="25">
+                                    Attaquer (-{{ gameProgress.attack }} PV sur le monstre)
+
+                                </button>
+
+                            </div>
+
+                            <div
+                                v-if="gameProgress"
+                                class="defense-action-wrapper"
+                                :tabindex="currentDefenseAdventurer > 0 ? 0 : null"
+                                :aria-describedby="currentDefenseAdventurer > 0 ? 'defense-disabled-tooltip' : null"
+                            >
+                                <span
+                                    v-if="currentDefenseAdventurer > 0"
+                                    id="defense-disabled-tooltip"
+                                    class="action-button-tooltip"
+                                    role="tooltip"
+                                >
+                                    Vous bénéficiez déjà d’une protection active jusqu’à la prochaine attaque reçue.
+                                </span>
+
+                                <button
+                                    class="defense-button action-button"
+                                    @click="userDefense"
+                                    :disabled="!currentMonster || currentHpAdventurer <= 0 || currentDefenseAdventurer > 0 || !isActionTurn || isGameOver || isPlayerActionPending"
+                                >
+                                    <img src="/images/logo-game-defense.png" alt="Logo Défense" width="25" height="25">
+                                    {{ currentDefenseAdventurer > 0 ? 'Protection déjà active' : `Défendre (-${gameProgress.defense} attaque du monstre)` }}
+                                </button>
+                            </div>
+
+                            <div
+                                v-if="gameProgress"
+                                class="attack-skill-action-wrapper"
+                                :tabindex="skillUsed ? 0 : null"
+                                :aria-describedby="skillUsed ? 'skill-disabled-tooltip' : null"
+                            >
+                                <span
+                                    v-if="skillUsed"
+                                    id="skill-disabled-tooltip"
+                                    class="action-button-tooltip"
+                                    role="tooltip"
+                                >
+                                    Cette compétence ne peut être utilisée qu’une fois par combat de donjon.
+                                </span>
+
+                                <button
+                                    class="attack-skill-button action-button"
+                                    @click="userSkill"
+                                    :disabled="!currentMonster || currentHpAdventurer <= 0 || skillUsed || !isActionTurn || isGameOver || isPlayerActionPending"
+                                >
+                                    <img src="/images/logo-game-skill.png" alt="Logo Attaque" width="25" height="25">
+                                    {{ skillUsed ? 'Compétence déjà utilisée' : 'Attaque compétence (dégâts x2)' }}
+
+                                </button>
+
+                            </div>
+
+                            <div
+                                v-if="gameProgress"
+                                class="potion-action-wrapper"
+                                :tabindex="potionUsed || isAtMaxHealth ? 0 : null"
+                                :aria-describedby="potionUsed || isAtMaxHealth ? 'potion-disabled-tooltip' : null"
+                            >
+
+                                <span
+                                    v-if="potionUsed || isAtMaxHealth"
+                                    id="potion-disabled-tooltip"
+                                    class="action-button-tooltip"
+                                    role="tooltip"
+                                >
+                                    {{ potionUsed
+                                        ? 'Vous ne pouvez utiliser qu’une seule potion par combat de donjon.'
+                                        : 'Impossible d’utiliser une potion lorsque vos PV sont au maximum.' }}
+                                </span>
+
+                                <button
+                                    class="potions-button action-button"
+                                    @click="userPotion"
+                                    :disabled="!currentMonster || currentHpAdventurer <= 0 || isAtMaxHealth || potionUsed || !isActionTurn || isGameOver || isPlayerActionPending"
+                                >
+                                    <img src="/images/logo-game-potions.png" alt="Logo Attaque" width="25" height="25">
+                                    {{ potionUsed ? 'Potion déjà utilisée' : 'Potion de soin (+50 % des PV max)' }}
+                                </button>
+
+                            </div>
+
+                        </div>
+                        
+                    </div>
+
+                </template>
+
+            </div>
+
+            <div class="current-action-game">
+                    
+                <h3 class="current-action-title">Action en cours et historique du combat :</h3>
+
+                <p v-if="combatError" class="details-error" role="alert">{{ combatError }}</p>
+
+                <div v-if="combatHistory.length != 0" class="current-turns-container">
+
+                <p class="current-turn" :class="entry.attacker === 'user' ? 'user-turn' : entry.attacker === 'monster' ? 'monster-turn' : 'event-turn'" v-for="entry in combatHistory" :key="historyEntryKey(entry)">
+                    {{ entry.attacker === 'system' ? 'Événement' : 'Tour ' + entry.turn }} : <span>{{ entry.message }}</span>
+                </p>
+
                 </div>
 
-            </template>
+            </div>
 
         </div>
 
@@ -648,6 +716,7 @@
         :combatHistory="combatHistory"
         :gold="gold"
         :lootsObtain="lootsObtain"
+        @replay="replayDungeon"
     />
 
     <BaseModal
@@ -703,35 +772,45 @@
         background: linear-gradient(135deg, rgb(5 10 8 / 78%), rgb(8 12 10 / 58%));
     }
 
-    .dungeon-game-container {
-        width: 80%;
-        padding: 10px;
-        margin: 10px;
-        flex: 1;
+    .dungeon-game {
+        width: 100%;
         display: flex;
-        flex-direction: column;
-        justify-content: space-evenly;
-        align-items: center;
+        flex-direction: row;
+        justify-content: center;
+        align-items: stretch;
         background: #050609;
         border: 1px solid aliceblue;
-        border-radius: 20px;
+        border-radius: 10px;
+        max-height: 900px;
+        font-family: cursive;
+        flex: 1;
+    }
+
+    .dungeon-game-container {
+        width: 100%;
+        padding: 5px;
+        margin: 5px;
+        flex: 3;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        flex-direction: column;
     }
 
     .informations-details-container {
         width: 100%;
         padding: 5px;
         margin: 5px;
-        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-evenly;
-        gap: 10px;
+        gap: 25px;
     }
 
     .informations-monster-details-container {
         width: 100%;
-        height: 200px;
+        height: 250px;
         display: flex;
         justify-content: space-evenly;
         align-items: center;
@@ -795,21 +874,20 @@
     }
 
     .current-action-game {
-        display: flex;
-        height: 180px;
         width: 100%;
-        border: 1px solid aliceblue;
-        border-radius: 8px;
-        overflow-y: overlay;
-        max-height: 180px;
-        flex-direction: column;
-        align-items: center;
+        padding: 5px;
+        margin: 5px;
+        flex: 1;
+        display: flex;
         justify-content: flex-start;
+        align-items: center;
+        flex-direction: column;
+        overflow-y: overlay;
     }
 
     .current-action-title {
-        width: 80%;
-        margin: 10px 5px;
+        width: 100%;
+        margin-bottom: 10px;
         padding: 5px;
         background-color: #25262c;
         border-radius: 10px;
@@ -825,22 +903,26 @@
     }
 
     .current-turns-container {
-        width: 50%;
-        margin: 10px 5px 10px 5px;
+        width: 100%;
+        flex: 1;
         display: flex;
         background-color: #25262c;
         border-radius: 10px;
         flex-direction: column;
-        justify-content: center;
-        align-items: center;
+        justify-content: flex-start;
+        align-items: stretch;
     }
 
     .current-turn {
         margin: 10px;
-        padding: 10px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
         background: black;
         border-radius: 10px;
-        color: cornflowerblue;
+        font-weight: bold;
+        gap: 10px;
     }
 
     .user-turn {
@@ -881,7 +963,7 @@
 
     .informations-user-adventurer-details-container {
         width: 100%;
-        height: 165px;
+        height: 250px;
         display: flex;
         justify-content: space-evenly;
         align-items: center;
@@ -1087,7 +1169,8 @@
     }
 
     .potion-action-wrapper:focus,
-    .attack-skill-action-wrapper:focus {
+    .attack-skill-action-wrapper:focus,
+    .defense-action-wrapper:focus {
         outline: none;
     }
 
@@ -1116,7 +1199,9 @@
     .potion-action-wrapper:hover .action-button-tooltip,
     .potion-action-wrapper:focus .action-button-tooltip,
     .attack-skill-action-wrapper:hover .action-button-tooltip,
-    .attack-skill-action-wrapper:focus .action-button-tooltip {
+    .attack-skill-action-wrapper:focus .action-button-tooltip,
+    .defense-action-wrapper:hover .action-button-tooltip,
+    .defense-action-wrapper:focus .action-button-tooltip {
         visibility: visible;
         opacity: 1;
     }
@@ -1176,6 +1261,12 @@
             padding: 0px;
         }
 
+        .dungeon-game {
+            max-height: max-content;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .dungeon-game-container {
             width: 100%;
         }
@@ -1218,12 +1309,63 @@
             margin: 5px 0px 5px 0px;
         }
 
-        .user-class-title {
-            justify-content: flex-start;
-        }
-
         .informations-user-adventurer-stats {
             flex-direction: column;
+        }
+
+        .user-adventurer-title-container {
+            margin: 0px;
+            flex-flow: wrap;
+            height: auto;
+            gap: 0px;
+            min-height: 50px;
+        }
+
+        .user-level {
+            position: absolute;
+            top: 0px;
+            left: 5px;
+        }
+
+        .user-class-title {
+            justify-content: flex-start;
+            position: static;
+            margin: 10px 0px 0px 5px;
+        }
+
+        .user-adventurer-title {
+            position: absolute;
+            top: 10px;
+            right: 5px;
+        }
+
+        .experience-bar-container {
+            flex-direction: column;
+        }
+
+        .action-button {
+            aspect-ratio: 1 / 1;
+            margin: 0px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .action-button-tooltip {
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            margin: 0px;
+            padding: 0px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-sizing: border-box;
+            z-index: 10;
+            transform: none;
+            right: auto;
         }
 
     }

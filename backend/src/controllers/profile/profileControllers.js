@@ -65,7 +65,18 @@ export const sellItemFromInventory = async (req, res) => {
 
     const inventory = await profileService.sellItemFromInventory(req.user.userId, req.params.itemId, req.body.quantity);
 
-    return successResponse(res, "Objet vendu contre une pièce d'or par unité", inventory);
+    return successResponse(res, "Objet vendu contre la moitié du prix de vente en pièce d'or", inventory);
+};
+
+// POST /me/inventory/:itemId/use
+export const useItemFromInventory = async (req, res) => {
+
+    const quantity = req.body.quantity ?? 1;
+    const result = await profileService.useItemFromInventory(req.user.userId, req.params.itemId, quantity);
+
+    const label = quantity > 1 ? `${quantity} potions utilisées` : "Potion utilisée";
+
+    return successResponse(res, `${label} : +${result.experience_gained} points d'expérience`, result);
 };
 
 // DELETE /me/inventory/:itemId

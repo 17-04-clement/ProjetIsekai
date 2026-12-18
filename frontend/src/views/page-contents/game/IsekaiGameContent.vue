@@ -83,55 +83,91 @@
 
                     <h1>Bienvenue dans l’Isekai, Aventurier {{ user?.firstname }} !</h1>
 
-                    <router-link
-                        class="bestiary-button"
-                        :to="{ name: 'user-bestiary' }"
-                        aria-label="Ouvrir le bestiaire"
-                        title="Ouvrir le bestiaire"
-                    >
-                        📖 Bestiares
-                    </router-link>
+                    <div class="isekai-link-buttons">
+
+                        <router-link
+                            class="bestiary-button"
+                            :to="{ name: 'user-bestiary' }"
+                            aria-label="Ouvrir le bestiaire"
+                            title="Ouvrir le bestiaire"
+                        >
+                            📖 Bestiare
+                        </router-link>
+
+                        <router-link
+                            class="shop-button"
+                            :to="{ name: 'game-shop' }"
+                            aria-label="Ouvrir le magasin du jeu"
+                            title="Ouvrir le magasin du jeu"
+                        >
+                            🛒 Magasin
+                        </router-link>
+
+                    </div>
 
                     <div class="character-stats" aria-label="Progression du personnage">
 
                         <p>
+
                             <strong>Votre classe</strong>
+
                             <span>{{ classLabel }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Votre arme équipée</strong>
+
                             <span>{{ weaponLabel }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Votre niveau</strong>
+
                             <span>{{ level }}</span>
                         </p>
 
                         <p>
+
                             <strong>Votre or</strong>
+
                             <span>🪙 {{ gold }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Votre experience</strong>
+
                             <span>{{ progress?.experience ?? '—' }}/{{ progress?.experiences_next_level ?? '—' }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Vos PV maximum</strong>
+
                             <span>{{ progress?.max_health ?? '—' }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Votre attaque</strong>
+
                             <span>{{ progress?.attack ?? '—' }}</span>
+
                         </p>
 
                         <p>
+
                             <strong>Votre défense</strong>
+
                             <span>{{ progress?.defense ?? '—' }}</span>
+
                         </p>
 
                     </div>
@@ -147,18 +183,26 @@
                         📦 Inventaire
                     </router-link>
 
-                    <section class="dungeons">
+                    <h2>Donjons disponibles</h2>
 
-                        <h2>Donjons disponibles</h2>
+                    <section class="section-list-dungeons">
 
                         <p v-if="dungeonsRefreshError" class="dungeon-refresh-error" role="status">
+
                             La liste des donjons n’a pas pu être actualisée.
+
                             <button type="button" @click="loadDungeons">Réessayer</button>
+
                         </p>
 
                         <div class="dungeon-list">
                             
-                            <article v-for="dungeon in dungeons" :key="dungeon.id" class="dungeon-card" :class="{ locked: !dungeon.unlocked, 'dungeon-in-progress': dungeon.inProgress }" @click="dungeon.unlocked && openDungeonDetails($event, dungeon.id)">
+                            <article
+                                v-for="dungeon in dungeons"
+                                :key="dungeon.id" class="dungeon-card"
+                                :class="{ locked: !dungeon.unlocked, 'dungeon-in-progress': dungeon.inProgress }"
+                                @click="dungeon.unlocked && openDungeonDetails($event, dungeon.id)"
+                            >
 
                                 <h3>{{ dungeon.name }}</h3>
 
@@ -266,7 +310,7 @@
     }
 
     .story {
-        width: min(900px, 100%);
+        width: min(1000px, 100%);
         padding: 10px;
         border: 1px solid rgb(255 255 255 / 25%);
         border-radius: 18px;
@@ -276,7 +320,7 @@
     }
 
     .story-content {
-        margin: 15px;
+        margin: 5px;
         animation: appear 1.2s ease both;
     }
 
@@ -289,11 +333,11 @@
     }
 
     h1 {
-        margin: 12px 0 20px;
+        margin: 10px 0 10px;
     }
 
     h2 {
-        margin: 20px 0 15px;
+        margin: 10px 0;
         color: #ffe5a3;
     }
 
@@ -345,11 +389,19 @@
         margin: 20px 0px;
     }
 
+    .isekai-link-buttons {
+        display: flex;
+        flex-direction: row;
+        justify-items: center;
+        align-items: center;
+        justify-content: center;
+    }
+
     .bestiary-button {
         display: flex;
         width: 100px;
-        height: 55px;
-        margin: auto;
+        height: 65px;
+        margin: 0px 15px;
         align-items: center;
         justify-content: center;
         border: 1px solid rgb(255 255 255 / 65%);
@@ -362,6 +414,27 @@
     }
 
     .bestiary-button:hover, .bestiary-button:focus-visible {
+        transform: translateY(-2px);
+        background: rgb(255 255 255 / 18%);
+    }
+
+    .shop-button {
+        display: flex;
+        width: 100px;
+        height: 65px;
+        margin: 0px 15px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(255 255 255 / 65%);
+        border-radius: 10px;
+        background: rgb(0 0 0 / 55%);
+        color: white;
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .shop-button:hover, .shop-button:focus-visible {
         transform: translateY(-2px);
         background: rgb(255 255 255 / 18%);
     }
@@ -387,9 +460,9 @@
         background: rgb(255 255 255 / 18%);
     }
 
-    .character-stats p, .dungeon-card {
+    .dungeon-card {
         display: flex;
-        padding: 5px;
+        padding: 8px;
         border: 1px solid rgb(255 255 255 / 22%);
         border-radius: 10px;
         background: rgb(0 0 0 / 38%);
@@ -416,28 +489,49 @@
         gap: 8px;
         transform: scale(1);
         transition: transform 0.5s ease;
+        padding: 8px;
+        border: 1px solid rgb(255 255 255 / 22%);
+        border-radius: 10px;
+        background: rgb(0 0 0 / 38%);
+        justify-content: center;
+        align-items: center;
     }
 
     .character-stats p:hover {
         transform: scale(1.05);
     }
 
+    .section-list-dungeons {
+        margin: 10px 0px;
+        padding: 8px;
+        max-height: 325px;
+        overflow: hidden auto;
+    }
+
     .dungeon-list {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 12px;
         text-align: center;
         justify-content: center;
+        max-width: 100%;
+        gap: 15px;
+        margin: 10px 0px;
+        padding: 0px 10px;
     }
 
     .dungeon-card h3 {
-        margin-bottom: 5px;
+        margin-bottom: 8px;
         color: #ffe5a3;
     }
 
     .dungeon-card p {
-        margin: 8px 0;
-        line-height: 1.2;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 6%);
+        max-height: 100px;
+        overflow-y: overlay;
+        white-space: pre-wrap;
     }
 
     .dungeon-card.locked {
@@ -481,6 +575,37 @@
         text-decoration: none;
     }
 
+    .game-hub.story-content a.bestiary-button,
+    .game-hub.story-content a.inventory-button,
+    .game-hub.story-content a.shop-button {
+        will-change: transform;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+    }
+
+    section.section-list-dungeons::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    section.section-list-dungeons::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+    }
+
+    section.section-list-dungeons::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    section.section-list-dungeons::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    section.section-list-dungeons {
+        scrollbar-width: thin;
+        scrollbar-color: #888 rgba(0, 0, 0, 0.1);
+    }
+
     @keyframes appear {
 
         from {
@@ -516,8 +641,8 @@
         *,
         *::before,
         *::after {
-            animation-duration: 0.01ms !important;
-            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms;
+            transition-duration: 0.01ms;
         }
     }
 

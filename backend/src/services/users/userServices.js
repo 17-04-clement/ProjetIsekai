@@ -36,7 +36,17 @@ export const createUser = async (UserData) => {
     }
 
     const password = await bcrypt.hash(UserData.password, 10);
-    const userId = await userRepository.create({ ...UserData, password });
+    let userId;
+
+    try {
+        userId = await userRepository.create({ ...UserData, password });
+    } catch (error) {
+        // Cas rare : email déjà pris entre la vérification et l'insertion.
+        if (error.code === "ER_DUP_ENTRY") {
+            throw createHttpError(409, "Cette adresse email est déjà utilisée");
+        }
+        throw error;
+    }
 
     return jwt.sign(
         { userId, email: UserData.email, role: "user" },
@@ -84,7 +94,16 @@ export const updateUser = async (UserId, UserData) => {
         delete updates.class_user;
     }
 
-    const updated = await userRepository.updateById(UserId, updates);
+    let updated;
+
+    try {
+        updated = await userRepository.updateById(UserId, updates);
+    } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
+            throw createHttpError(409, "Cette adresse email est déjà utilisée");
+        }
+        throw error;
+    }
 
     if (!updated) throw createHttpError(404, "Utilisateur introuvable");
 

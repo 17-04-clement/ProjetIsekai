@@ -66,7 +66,13 @@
 
                 </div>
 
-                <p class="details-id">Identifiant : <code>{{ item.id }}</code></p>
+                <div>
+
+                    <p class="details-id">Identifiant : <code>{{ item.id }}</code></p>
+
+                    <p class="details-id">Slug : <code>{{ item.slug  }}</code></p>
+
+                </div>
 
             </header>
 
@@ -76,9 +82,17 @@
 
                 <div class="details-fact">
 
-                    <dt>Slug</dt>
+                    <dt>Type</dt>
 
-                    <dd>{{ item.slug }}</dd>
+                    <dd>{{ item.type }}</dd>
+
+                </div>
+
+                <div class="details-fact">
+
+                    <dt>Prix de vente</dt>
+
+                    <dd>{{ item.sell_price }} pièces d'or 🪙</dd>
 
                 </div>
 
@@ -104,13 +118,40 @@
 
                     <dd>
 
-                        <img v-if="item.image_url && failedImageUrl !== item.image_url" :src="item.image_url" :alt="`Image de ${item.name}`" @error="handleImageError" width="200" height="150">
+                        <img
+                            v-if="item.image_url && failedImageUrl !== item.image_url"
+                            :src="item.image_url"
+                            :alt="`Image de ${item.name}`"
+                            @error="handleImageError"
+                            width="100"
+                            height="100"
+                        >
 
                         <p v-else>{{ item.image_url ? "L'image de l'objet n'a pas pu être chargée." : "Aucune image n'est associée à cet objet." }}</p>
 
                     </dd>
 
                 </div>
+
+                <template v-if="item.type === 'Potion'">
+
+                    <div class="details-fact details-effect">
+
+                        <dt>Type d'utilisation</dt>
+
+                        <dd>{{ item.effect_type }}</dd>
+
+                    </div>
+
+                    <div class="details-fact">
+
+                        <dt>Valeur d'utilisation</dt>
+
+                        <dd>{{ item.effect_value }}</dd>
+
+                    </div>
+
+                </template>
 
             </dl>
 
@@ -183,7 +224,8 @@
     .details-heading h2 {
         margin: 0;
         color: #ffe7a3;
-        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        font-size: xx-large;
+        font-weight: 700;
     }
 
     .details-id {
@@ -200,12 +242,14 @@
         border-radius: 12px;
         background: rgb(255 255 255 / 6%);
         font-weight: bolder;
+        max-height: 70px;
+        overflow-y: overlay;
         white-space: pre-wrap;
     }
 
     .details-facts {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
         gap: 14px;
         margin: 0;
     }
@@ -231,6 +275,10 @@
 
     .details-image {
         grid-column: 1 / -1;
+    }
+
+    .details-effect {
+        grid-column: 2;
     }
 
     .details-image img {

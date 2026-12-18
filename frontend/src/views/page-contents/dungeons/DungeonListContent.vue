@@ -203,8 +203,8 @@
                             <div class="manage-container">
 
                                 <button
-                                    @click="openDeleteModal(value.id, value.name)
-                                    "title="Supprimer un donjon" class="manage-button"
+                                    @click="openDeleteModal(value.id, value.name)"
+                                    title="Supprimer un donjon" class="manage-button"
                                 >
                                 ❌
                                 </button>

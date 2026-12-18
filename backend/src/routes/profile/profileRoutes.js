@@ -7,6 +7,9 @@ const router = express.Router();
 // Importation des contrôleurs liés à la gestion du profil utilisateur.
 import * as profileController from "../../controllers/profile/profileControllers.js";
 
+// Importation de la route utilisateur (pour utilisé la route de la vente d'objet de son "inventaire", qui se passe dans le magasin...)
+import userDungeonsRoutes from "./../game/userDungeonsRoutes.js";
+
 // Importation du middleware d'authentification.
 import authMiddleware from "../../middleware/auth.js";
 
@@ -20,7 +23,8 @@ import {
     updateProfileSchema,
     removeQuantityInventorySchema,
     sellInventoryItemParamsSchema,
-    sellInventoryItemSchema
+    sellInventoryItemSchema,
+    useInventoryItemBodySchema
 } from "../../validators/users/userSchemas.js";
 
 // Protection des route suivantes : authentification obligatoire.
@@ -80,11 +84,22 @@ router.post(
     profileController.sellItemFromInventory
 );
 
+// POST /me/inventory/:itemId/use
+router.post(
+    "/inventory/:itemId/use", // Route d'utilisation d'un objet consommable de l'inventaire (potion d'expérience).
+    validate(sellInventoryItemParamsSchema, "params"),
+    validate(useInventoryItemBodySchema, "body"),
+    profileController.useItemFromInventory
+);
+
 // DELETE /me/inventory/:itemId
 router.delete(
     "/inventory/:itemId", // Route de suppression de l'objet sélectionné dans l'inventaire de l'utilisateur.
     profileController.deleteItemToInventory
 );
+
+// Routes des stats du jeu du donjon joué par le joueur imbriquées sous /user-dungeons et protégées par authMiddleware.
+router.use("/user-dungeons", userDungeonsRoutes);
 
 // Exportation du routeur du profil utilisateur.
 export default router;

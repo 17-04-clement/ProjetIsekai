@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 
 // Déclaration de constante.
-const sortableFields = ['id', 'slug', 'name', 'created_at'];
+const sortableFields = ['slug', 'name', 'type', 'sell_price', 'created_at'];
 
 // Déclaration de la/des variable(s) réactives utilisée(s) dans le composable.
 export function useItemListFilter(items, route, router) {
@@ -22,6 +22,7 @@ export function useItemListFilter(items, route, router) {
         const sortField = readQueryValue(query.sort);
     
         triPar.value = sortableFields.includes(sortField) ? sortField : '';
+
         ordreTri.value = readQueryValue(query.order) === 'desc' ? 'desc' : 'asc';
     };
 
@@ -56,6 +57,7 @@ export function useItemListFilter(items, route, router) {
     );
 
     function toggleSort(field) {
+
         if (!sortableFields.includes(field)) return;
 
         if (triPar.value === field) {

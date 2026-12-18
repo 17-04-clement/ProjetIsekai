@@ -429,6 +429,7 @@
         border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
         overflow: overlay;
+        animation: slideInFromTop 2s ease-out forwards;
     }
 
     .register-container {
@@ -439,13 +440,11 @@
         grid-gap: 15px;
     }
 
-    /* On cible le début du texte, que ce soit un label ou une légende */
     label.required::before, fieldset.required legend::before {
         content: "* ";
         color: rgb(243, 4, 4);
     }
 
-    /* On s'assure que le fieldset lui-même n'affiche rien */
     fieldset.required::before {
         content: none;
     }
@@ -523,6 +522,20 @@
 
     .submitBtn {
         margin-top: 15px;
+    }
+
+    /* 1. Définition de l'animation */
+    @keyframes slideInFromTop {
+
+        0% {
+            transform: translateY(-100%); /* Commence hors de l'écran (en haut) */
+            opacity: 0;                   /* Invisible au début */
+        }
+        100% {
+            transform: translateY(0);    /* Arrive à sa position initiale */
+            opacity: 1;                  /* Devient totalement visible */
+        }
+
     }
 
     @media (max-width: 640px) {

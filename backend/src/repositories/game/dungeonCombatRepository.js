@@ -63,6 +63,34 @@ export const findProgress = async (connection, userId, { forUpdate = false } = {
     return rows[0] || null;
 };
 
+// POST /me/user_dungeons/:dungeonId
+export const ensureUserDungeonStats = async (connection, userId, dungeonId) => {
+
+    await connection.query(
+        `INSERT INTO user_dungeons
+            (user_id, dungeon_id, explored, last_entered_at)
+         VALUES (?, ?, FALSE, CURRENT_TIMESTAMP)
+         ON DUPLICATE KEY UPDATE last_entered_at = CURRENT_TIMESTAMP`,
+        [userId, dungeonId]
+    );
+};
+
+// POST /me/user_dungeons/:dungeonId/result
+export const recordUserDungeonResult = async (connection, userId, dungeonId, result) => {
+
+    const countColumn = result === "victory" ? "victory_count" : "defeat_count";
+
+    await connection.query(
+        `INSERT INTO user_dungeons
+            (user_id, dungeon_id, ${countColumn}, explored, last_entered_at)
+         VALUES (?, ?, 1, TRUE, CURRENT_TIMESTAMP)
+         ON DUPLICATE KEY UPDATE
+            ${countColumn} = ${countColumn} + 1,
+            explored = TRUE`,
+        [userId, dungeonId]
+    );
+};
+
 // GET /users by class
 export const findUserClass = async (connection, userId) => {
 

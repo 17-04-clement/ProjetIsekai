@@ -59,9 +59,46 @@ export function useUserInventory() {
 
         } catch (requestError) {
 
-            error.value = requestError.response?.data?.message || 'Impossible de vendre cet objet.';
+            error.value = requestError;
 
-            throw requestError;
+            if (requestError.response?.status === 401) {
+                await logout()
+            }
+        };
+    };
+
+    // Utilise un objet consommable (potion d'expérience) : retourne { success, message, data }.
+    async function useItemFromInventory(itemId, quantity = 1) {
+
+        try {
+
+            const response = await api.post(`/me/inventory/${itemId}/use`, { quantity });
+
+            // Rafraîchit l'inventaire sans afficher l'écran de chargement.
+            const inventoryResponse = await api.get('/me/inventory');
+
+            userInventory.value = inventoryResponse.data.data;
+
+            const stillOwned = userInventory.value.some((item) => Number(item.item_id) === Number(itemId));
+
+            if (stillOwned) {
+                await getSelectedUserInventoryItem(itemId);
+            } else {
+                itemSelected.value = null;
+            }
+
+            return { success: true, message: response.data.message, data: response.data.data };
+
+        } catch (requestError) {
+
+            if (requestError.response?.status === 401) {
+                await logout();
+            }
+
+            return {
+                success: false,
+                message: requestError.response?.data?.message || requestError.message || "Impossible d'utiliser cet objet"
+            };
         };
     };
 
@@ -75,8 +112,15 @@ export function useUserInventory() {
 
             itemSelected.value = response.data.data;
 
-        } catch (err) {
-            error.value = "Erreur de récupération de l'objet sélectionné...";
+            console.log(itemSelected.value);
+
+        } catch (requestError) {
+
+            error.value = requestError;
+
+            if (requestError.response?.status === 401) {
+                await logout()
+            }
         };
     };
 
@@ -90,8 +134,13 @@ export function useUserInventory() {
 
             itemSelected.value = response.data.data;
 
-        } catch (err) {
-            error.value = "Erreur de mise à jour de l'objet sélectionné...";
+        } catch (requestError) {
+
+            error.value = requestError;
+
+            if (requestError.response?.status === 401) {
+                await logout()
+            }
         };
     };
 
@@ -105,8 +154,13 @@ export function useUserInventory() {
 
             itemSelected.value = null;
 
-        } catch (err) {
-            error.value = "Erreur de suppression de l'objet sélectionné...";
+        } catch (requestError) {
+
+            error.value = requestError;
+
+            if (requestError.response?.status === 401) {
+                await logout()
+            }
         };
     };
 
@@ -118,6 +172,7 @@ export function useUserInventory() {
         error,
         loadUserInventory,
         sellItemFromInventory,
+        useItemFromInventory,
         itemSelected,
         getSelectedUserInventoryItem,
         removeQuantityFromSelectedItem,

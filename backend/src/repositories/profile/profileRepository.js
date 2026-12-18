@@ -97,7 +97,7 @@ export const updateByIdWithClassChange = async (userId, updates) => {
 export const getAllUserInventory = async (userId) => {
 
     const [rows] = await db.query(
-        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.image_url
+        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.sell_price, items.image_url, items.effect_type, items.effect_value
          FROM user_inventory
          INNER JOIN items ON items.id = user_inventory.item_id
          WHERE user_inventory.user_id = ?
@@ -112,7 +112,7 @@ export const getAllUserInventory = async (userId) => {
 export const getUserInventoryItem = async (userId, itemId) => {
 
     const [rows] = await db.query(
-        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.image_url
+        `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.sell_price, items.image_url, items.effect_type, items.effect_value
          FROM user_inventory
          INNER JOIN items ON items.id = user_inventory.item_id
          WHERE user_inventory.user_id = ? AND user_inventory.item_id = ?`,
@@ -187,13 +187,15 @@ export const sellItemFromInventory = async (userId, itemId, quantity) => {
         }
 
         await connection.query(
-            "UPDATE user_game_progress SET gold = gold + ? WHERE user_id = ?",
-            [quantity, userId]
+            `UPDATE user_game_progress u
+             JOIN items i ON i.id = ?
+             SET u.gold = u.gold + (GREATEST(1, FLOOR(i.sell_price / 2)) * ?)
+             WHERE u.user_id = ?`,
+            [itemId, quantity, userId]
         );
 
         const [inventoryRows] = await connection.query(
-            `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity,
-                    items.name, items.description, items.image_url
+            `SELECT user_inventory.user_id, user_inventory.item_id, user_inventory.quantity, items.name, items.description, items.sell_price, items.image_url, items.effect_type, items.effect_value
              FROM user_inventory
              INNER JOIN items ON items.id = user_inventory.item_id
              WHERE user_inventory.user_id = ?
@@ -277,6 +279,40 @@ export const updateItemQuantityFromInventory = async (userId, itemId, removeQuan
     };
 };
 
+
+// POST /me/inventory/:itemId/use
+export const findInventoryItemForUpdate = async (connection, userId, itemId) => {
+
+    const [rows] = await connection.query(
+        `SELECT user_inventory.quantity, items.effect_type, items.effect_value
+         FROM user_inventory
+         INNER JOIN items ON items.id = user_inventory.item_id
+         WHERE user_inventory.user_id = ? AND user_inventory.item_id = ?
+         FOR UPDATE`,
+        [userId, itemId]
+    );
+
+    return rows[0] || null;
+};
+
+// POST /me/inventory/:itemId/use (Retire la quantité utilisée, ou supprime la ligne si tout est consommé)
+export const removeQuantityFromInventory = async (connection, userId, itemId, ownedQuantity, quantityToRemove = 1) => {
+
+    if (Number(ownedQuantity) <= Number(quantityToRemove)) {
+
+        await connection.query(
+            "DELETE FROM user_inventory WHERE user_id = ? AND item_id = ?",
+            [userId, itemId]
+        );
+
+        return;
+    }
+
+    await connection.query(
+        "UPDATE user_inventory SET quantity = quantity - ? WHERE user_id = ? AND item_id = ?",
+        [quantityToRemove, userId, itemId]
+    );
+};
 
 // DELETE /me/inventory/:itemId
 export const deleteItemToInventory = async (userId, itemId) => {

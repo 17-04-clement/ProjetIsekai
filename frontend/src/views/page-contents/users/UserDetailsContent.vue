@@ -59,9 +59,11 @@
                 <div>
 
                     <p class="dungeon-state">Rôle :
+
                         <span class="role-badge" :class="user.role === 'admin' ? 'role-badge-admin' : 'role-badge-user'">
                             {{ user.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
                         </span>
+
                     </p>
 
                     <p class="user-id">Identifiant : <code>{{ user.id }}</code></p>
@@ -202,7 +204,8 @@
     .user-details-heading h2 {
         margin: 0;
         color: #ffe7a3;
-        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        font-size: xx-large;
+        font-weight: 700;
     }
 
     .dungeon-state {

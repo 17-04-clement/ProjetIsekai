@@ -1,13 +1,16 @@
 <script setup>
 
     // Importation des fonctions et variables nécessaires depuis Vue.
-    import { ref, nextTick, onMounted, onUnmounted } from 'vue';
+    import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
     import { useUserInventory } from '@/composables/profile/useUserInventory';
 
     // Importation du/des composant(s) utilisé(s) dans ce composant.
     import InventoryWrapper from '@/components/game/InventoryWrapper.vue';
+
+    // Importation de la/des fonction(s) utilitaire(s)
+    import { normalizeInventory } from '@/utils/helpers.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
     const {
@@ -17,165 +20,98 @@
         loadUserInventory,
         itemSelected,
         getSelectedUserInventoryItem,
-        sellItemFromInventory
+        useItemFromInventory,
     } = useUserInventory();
 
+    // Déclaration des constantes pour la notification (toast) et du délai anti-spam.
+    let feedbackTimer = null;
+    let cooldownTimer = null;
+    const COOLDOWN_MS = 1500; // Durée de 1.5 seconde pour le bouton et le toast
+
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
-    const quantityToRemove = ref(1);
-    const quantityInputRef = ref(null);
+    const feedback = ref({ type: '', message: '' });
+    const isUsingItem = ref(false);
+    const confirmModal = ref({
+        isOpen: false,
+    });
+
+    // Déclaration de la/des propriété(s) calculée(s)
+    const formattedInventory = computed(() =>
+        normalizeInventory(userInventory.value, 'user')
+    );
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
-    const handleQuantityInput = (event) => { // Nettoie la saisie (clavier ou copier-coller) et bloque la valeur entre 1 et le stock max
-
-        const cleaned = event.target.value.replace(/\D/g, '');
-
-        if (cleaned === '') {
-            quantityToRemove.value = null;
-            event.target.value = '';
-            return;
-        }
-
-        const maxQty = itemSelected.value?.quantity || 1;
-        let num = parseInt(cleaned, 10);
-
-        if (num > maxQty) {
-            num = maxQty;
-        }
-
-        quantityToRemove.value = num;
-        event.target.value = String(num);
+    const closeToast = () => {
+        clearTimeout(feedbackTimer);
+        feedback.value = { type: '', message: '' };
     };
 
-    const handleQuantityBlur = (event) => { // Quand l'utilisateur quitte le champ : on s'assure que la valeur vaut au moins 1
-        if (!quantityToRemove.value || quantityToRemove.value < 1) {
-            quantityToRemove.value = 1;
-            event.target.value = '1';
+    const showToast = (type, message) => {
+
+        clearTimeout(feedbackTimer);
+
+        // Si un toast est déjà visible, on le vide brièvement pour relancer l'animation
+        if (feedback.value.message) {
+
+            feedback.value = { type: '', message: '' };
+            setTimeout(() => {
+                feedback.value = { type, message };
+                feedbackTimer = setTimeout(closeToast, COOLDOWN_MS);
+            }, 50); // 50ms suffisent pour déclencher la transition Vue
+
+        } else {
+            feedback.value = { type, message };
+            feedbackTimer = setTimeout(closeToast, COOLDOWN_MS);
         }
     };
 
     const handleSelect = async (item) => {
 
-        closeConfirmModal();
+        confirmModal.value.isOpen = false;
 
         if (!item) {
             itemSelected.value = null;
-            quantityToRemove.value = 1;
             return;
         }
 
         if (itemSelected.value && itemSelected.value.item_id === item.item_id) {
             itemSelected.value = null;
-            quantityToRemove.value = 1;
             return;
         }
 
         await getSelectedUserInventoryItem(item.item_id);
-
-        quantityToRemove.value = 1;
     };
 
-    const handleRemoveQuantity = async (itemId, quantity) => {
+    const handleUseItem = async (quantity = 1) => {
 
-        const maxQty = itemSelected.value?.quantity || 1;
-        const safeQuantity = Math.min(Math.max(1, Number(quantity) || 1), maxQty);
-        const selectedItemId = itemSelected.value?.item_id;
+        if (!itemSelected.value || isUsingItem.value) return;
 
-        await sellItemFromInventory(itemId, safeQuantity);
-
-        quantityToRemove.value = 1;
-
-        await loadUserInventory();
-
-        if (selectedItemId === itemId) {
-
-            const itemExists = userInventory.value.some(item => item.item_id === itemId);
-
-            if (itemExists) {
-                await getSelectedUserInventoryItem(itemId);
-            } else {
-                itemSelected.value = null;
-                quantityToRemove.value = 1;
-            }
-        }
-    };
-
-    const handleDelete = async (itemId) => {
-
-        const goldToEarn = itemSelected.value?.quantity || 0;
-
-        await sellItemFromInventory(itemId, goldToEarn);
-
-        quantityToRemove.value = 1;
-
-        await loadUserInventory();
-
-        itemSelected.value = null;
-    };
-
-    const confirmModal = ref({
-        isOpen: false,
-        actionType: null, // 'remove' ou 'delete'
-        title: '',
-        message: ''
-    });
-
-    const openConfirmModal = async (type) => {
-
-        if (!itemSelected.value) return;
-
-        if (type === 'remove') {
-
-            quantityToRemove.value = 1;
-            confirmModal.value = {
-                isOpen: true,
-                actionType: 'remove',
-                title: `Vendre « ${itemSelected.value.name} »`,
-                message: 'Indiquez la quantité à vendre. Chaque unité rapporte une pièce d’or :'
-            };
-
-            await nextTick();
-
-            quantityInputRef.value?.focus();
-            quantityInputRef.value?.select();
-
-        } else if (type === 'delete') {
-
-            confirmModal.value = {
-                isOpen: true,
-                actionType: 'delete',
-                title: 'Vendre toute la pile',
-                message: `Vendre « ${itemSelected.value.name} » (x${itemSelected.value.quantity}) contre une pièce d’or par unité ?`
-            };
-        }
-    };
-
-    const closeConfirmModal = () => {
-        confirmModal.value.isOpen = false;
-    };
-
-    const executeConfirmedAction = async () => {
-
-        if (!itemSelected.value) return;
-
-        const itemId = itemSelected.value.item_id;
-        const type = confirmModal.value.actionType;
-
-        closeConfirmModal();
+        isUsingItem.value = true;
 
         try {
 
-            if (type === 'remove') {
+            const result = await useItemFromInventory(itemSelected.value.item_id, quantity);
 
-                await handleRemoveQuantity(itemId, quantityToRemove.value);
-
-            } else if (type === 'delete') {
-
-                await handleDelete(itemId);
+            if (!result.success) {
+                showToast('error', result.message);
+                return;
             }
 
-        } catch {
-            confirmModal.value.isOpen = true;
-        };
+            const { experience_gained, levels_gained, progress } = result.data;
+
+            let message = `+${experience_gained} XP ajoutés à votre aventurier !`;
+
+            if (levels_gained > 0) {
+                message += ` Niveau ${progress.level} atteint !`;
+            }
+
+            showToast('success', message);
+
+        } finally {
+            // On attend la fin du délai avant de réactiver le bouton
+            clearTimeout(cooldownTimer);
+            cooldownTimer = setTimeout(() => { isUsingItem.value = false; }, COOLDOWN_MS);
+        }
     };
 
     const handleKeydown = (event) => {
@@ -183,15 +119,22 @@
         if (event.key !== 'Escape') return;
 
         if (confirmModal.value.isOpen) {
-            closeConfirmModal();
+            confirmModal.value.isOpen = false;
             return;
         }
 
         if (itemSelected.value) {
             itemSelected.value = null;
-            quantityToRemove.value = 1;
         }
     };
+
+    // Déclaration de l'/des observateur(s) pour le composant.
+    watch(() => itemSelected.value?.item_id, (newId, oldId) => { // Réinitialise le délai d'attente si l'objet sélectionné change ou si le panneau se ferme
+        if (newId !== oldId) {
+            clearTimeout(cooldownTimer);
+            isUsingItem.value = false;
+        }
+    });
 
     // Déclaration de la gestion du cycle de vie du composant.
     onMounted(() => {
@@ -200,6 +143,8 @@
 
     onUnmounted(() => {
         window.removeEventListener('keydown', handleKeydown);
+        clearTimeout(feedbackTimer);
+        clearTimeout(cooldownTimer);
         itemSelected.value = null;
     });
 
@@ -207,8 +152,23 @@
 
 <template>
 
+    <!-- Notification Toast flottante -->
+    <Transition name="toast">
+
+        <div v-if="feedback.message" :class="['toast-notification', `toast-${feedback.type}`]" role="status" @click.stop>
+
+            <span>{{ feedback.type === 'success' ? '✨' : '⚠️' }}</span>
+
+            <span>{{ feedback.message }}</span>
+
+            <button type="button" class="toast-close" @click="closeToast" aria-label="Fermer">✕</button>
+
+        </div>
+
+    </Transition>
+
     <!-- Contenu principal de la page inventaire de l'utilisateur de l'Isekai -->
-    <main class="inventory-page"  @click="itemSelected = null; closeConfirmModal()">
+    <main class="inventory-page"  @click="itemSelected = null;">
 
         <header class="inventory-heading">
 
@@ -234,16 +194,6 @@
 
         <section v-else class="inventory-user-content" aria-label="Votre inventaire de jeu">
 
-            <div class="inventory-content" aria-label="Votre inventaire de jeu">
-
-                <InventoryWrapper
-                    :userInventory="userInventory"
-                    :itemSelected="itemSelected"
-                    @select-item="handleSelect"
-                />
-
-            </div>
-
             <div v-if="itemSelected" class="item-detail-panel" @click.stop>
 
                 <template v-if="!confirmModal.isOpen">
@@ -260,82 +210,48 @@
 
                         <p>Description : {{ itemSelected.description }}</p>
 
-                        <p>Quantité : {{ itemSelected.quantity }}</p>
+                        <p>Quantité possédé : {{ itemSelected.quantity }}</p>
 
                     </div>
 
-                    <div class="item-detail-actions">
+                    <template v-if="itemSelected.effect_type === 'grant_experience'">
 
-                        <button
-                            v-if="itemSelected.quantity > 1"
-                            type="button"
-                            class="button-remove-quantity"
-                            @click="openConfirmModal('remove')"
-                        >
-                            Vendre une partie de la pile
-                        </button>
+                        <div class="item-detail-actions">
 
-                        <button
-                            type="button"
-                            class="button-delete-item-inventory"
-                            @click="openConfirmModal('delete')"
-                        >
-                            Vendre toute la pile
-                        </button>
+                            <button
+                                class="button-use-potion-inventory"
+                                type="button"
+                                :disabled="isUsingItem"
+                                @click="handleUseItem(1)"
+                            >
+                                {{ isUsingItem ? 'Patientez...' : 'Utiliser/Boire la potion' }}
+                            </button>
 
-                        <small class="inventory-prompt">Chaque objet vendu rapporte 1 pièce d'or.</small>
+                            <button
+                                v-if="itemSelected.quantity > 1"
+                                class="button-use-potion-inventory"
+                                type="button"
+                                :disabled="isUsingItem"
+                                @click="handleUseItem(itemSelected.quantity)"
+                            >
+                                {{ isUsingItem ? 'Patientez...' : `Tout utiliser (${itemSelected.quantity})` }}
+                            </button>
 
-                    </div>
+                        </div>
+
+                    </template>
 
                 </template>
 
-                <div v-else class="panel-confirm-view">
+            </div>
 
-                    <h3 class="confirm-title">{{ confirmModal.title }}</h3>
+            <div class="inventory-content" aria-label="Votre inventaire de jeu">
 
-                    <p class="confirm-message">{{ confirmModal.message }}</p>
-
-                    <div v-if="confirmModal.actionType === 'remove'" class="confirm-quantity-wrapper">
-
-                        <label for="quantityToRemove" class="quantity-label">Quantité à retirer (max : {{ itemSelected.quantity }}) :</label>
-                        <input
-                            ref="quantityInputRef"
-                            type="text"
-                            inputmode="numeric"
-                            :value="quantityToRemove ?? ''"
-                            @input="handleQuantityInput"
-                            @blur="handleQuantityBlur"
-                            @keyup.enter="executeConfirmedAction"
-                            id="quantityToRemove"
-                            name="quantityToRemove"
-                            class="quantity-input"
-                            placeholder="Quantité à retirer"
-                        />
-
-                    </div>
-
-                    <div class="confirm-actions">
-
-                        <button
-                            type="button"
-                            class="btn-cancel"
-                            @click="closeConfirmModal"
-                        >
-                            Annuler
-                        </button>
-
-                        <button
-                            type="button"
-                            :disabled="confirmModal.actionType === 'remove' && (!quantityToRemove || quantityToRemove < 1 || quantityToRemove > itemSelected?.quantity)"
-                            :class="confirmModal.actionType === 'delete' ? 'btn-confirm-danger' : 'btn-confirm-warning'"
-                            @click="executeConfirmedAction"
-                        >
-                            Confirmer
-                        </button>
-
-                    </div>
-
-                </div>
+                <InventoryWrapper
+                    :inventory="formattedInventory"
+                    :itemSelected="itemSelected"
+                    @select-item="handleSelect"
+                />
 
             </div>
 
@@ -348,6 +264,44 @@
 </template>
 
 <style scoped>
+
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid rgb(255 255 255 / 40%);
+        color: #fff;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+    }
+
+    .toast-success {
+        background: rgb(30 110 60 / 95%);
+    }
+
+    .toast-error {
+        background: rgb(150 40 40 / 95%);
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .toast-enter-active, .toast-leave-active {
+        transition: all 0.15s ease;
+    }
+
+    .toast-enter-from, .toast-leave-to {
+        opacity: 0; transform: translateX(30px);
+    }
 
     .inventory-page {
         display: flex;
@@ -393,8 +347,9 @@
     }
 
     .inventory-content {
-        grid-column: 2;
+        max-height: 700px;
         overflow-y: auto;
+        grid-column: 2;
         background-color: rgb(26, 26, 26);
         border-radius: 10px;
         border: 1px solid aliceblue;
@@ -402,9 +357,10 @@
     }
 
     .item-detail-panel {
-        grid-column: 3;
+        max-height: 700px;
+        grid-column: 1;
         justify-self: start;
-        width: min(320px, 100%);
+        width: 100%;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -438,15 +394,44 @@
 
     .item-detail-info p {
         display: flex;
-        height: 60px;
+        height: 70px;
         max-height: 75px;
         overflow-y: auto;
         background-color: rgb(255 255 255 / 8%);
         padding: 4px;
         margin: 4px 0;
         flex-direction: column;
-        justify-content: center;
+        justify-content: space-around;
         align-items: stretch;
+    }
+
+    .button-use-potion-inventory {
+        width: 100%;
+        margin: 10px auto;
+        transition: background-color 0.3s ease;
+        background-color: rgb(93, 64, 55);
+        color: rgb(255, 204, 51);
+        border: 3px double rgb(141, 110, 99);
+        border-radius: 0px;
+        padding: 10px 20px;
+        font-family: Cinzel, serif, Georgia, serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 5px inset, rgba(0, 0, 0, 0.3) 3px 3px 5px;
+        cursor: pointer;
+        text-shadow: black 1px 1px 2px;
+    }
+
+    .button-use-potion-inventory:hover {
+        background-color: #e67e22;
+    }
+
+    .button-use-potion-inventory:disabled {
+        background-color: #555;
+        color: #999;
+        border-color: #777;
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
     .item-detail-actions {
@@ -627,6 +612,7 @@
             z-index: 9999;
             box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.8);
         }
+
     }
 
 </style>

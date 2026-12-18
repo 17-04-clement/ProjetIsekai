@@ -45,6 +45,10 @@
             type: Boolean,
             default: false,
         },
+        showBackDashboardShopItemList: {
+            type: Boolean,
+            default: false,
+        },
         showBackDashboardItemList: {
             type: Boolean,
             default: false,
@@ -54,6 +58,10 @@
             default: () => ({}),
         },
         showBackDashboardMonsterListQuery: {
+            type: Object,
+            default: () => ({}),
+        },
+        showBackDashboardShopItemListQuery:{
             type: Object,
             default: () => ({}),
         },
@@ -190,6 +198,17 @@
                 class="btn-retour"
             >
                 🔙 Retour à la liste des monstres
+            </router-link>
+
+        </div>
+
+        <div v-if="showBackDashboardShopItemList">
+
+            <router-link
+                :to="{ path: '/dashboard/admin/game-shop', query: showBackDashboardShopItemListQuery }"
+                class="btn-retour"
+            >
+                🔙 Retour à la liste des objets du magasin
             </router-link>
 
         </div>

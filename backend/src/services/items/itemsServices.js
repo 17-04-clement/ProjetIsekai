@@ -6,6 +6,7 @@ import { createHttpError } from "../../utils/errors.js";
 
 // Importation du repository liés à la gestion des butins.
 import * as itemsRepository from "../../repositories/items/itemsRepository.js";
+
 // Importation du services liés à l'upload des images des butins.
 import * as uploadItemImageServices from "./uploadItemImageServices.js";
 
@@ -83,6 +84,28 @@ export const updateItem = async (itemId, itemData, image) => {
     }
 
     const updates = { ...itemData };
+    const resultingType = updates.type ?? item.type;
+
+    if (resultingType === "Potion") {
+
+        const resultingEffectType = updates.effect_type !== undefined ? updates.effect_type : item.effect_type;
+        const resultingEffectValue = updates.effect_value !== undefined ? updates.effect_value : item.effect_value;
+
+        if (resultingEffectType === null || resultingEffectType === undefined ||
+            resultingEffectValue === null || resultingEffectValue === undefined) {
+            throw createHttpError(400, "Une potion doit avoir un type et une valeur d'effet.");
+        }
+
+    } else {
+
+        if (updates.effect_type != null || updates.effect_value != null) {
+            throw createHttpError(400, "Seules les potions peuvent avoir un effet.");
+        }
+
+        updates.effect_type = null;
+        updates.effect_value = null;
+
+    }
 
     let savedImage;
     let imageUnchanged = false;

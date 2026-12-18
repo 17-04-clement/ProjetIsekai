@@ -32,7 +32,10 @@
     // Déclaration de la/des propriété(s) calculée(s)
     const availableItems = computed(() => {
         const associatedIds = new Set(associatedLoots.value.map((loot) => Number(loot.id)));
-        return items.value.filter((loot) => !associatedIds.has(Number(loot.id)));
+        return items.value.filter((loot) =>
+            !associatedIds.has(Number(loot.id)) &&
+            loot.type === 'Ressource'
+        );
     });
 
     const loadErrorMessage = computed(() => {

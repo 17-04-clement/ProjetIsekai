@@ -21,9 +21,11 @@
         }
     });
 
+    // Définition du/des événement(s) émis par le composant
+    const emit = defineEmits(['replay']);
+
     // Déclaration de la/des propriété(s) calculée(s)
     const combatHistory = computed(() => props.combatHistory)
-
     const lootsObtain = computed(() => props.lootsObtain)
 
 </script>
@@ -46,7 +48,9 @@
                 <h3 class="list-loots-title">Or du donjon et butin des monstres :</h3>
 
                 <div class="dungeon-gold-obtain">
+
                     <p>Vous avez obtenu <span class="nb_gold">{{ gold }}</span> pièce d'or 🪙</p>
+
                 </div>
 
                 <div class="list-loots">
@@ -65,7 +69,7 @@
 
                                     <span class="image-name-quantity-loot" v-for="(loot, index) in entry.obtainedLoots" :key="index">
 
-                                        <img :src="loot.loot_image_url" :alt="''" loading="lazy" width="30" height="30"></img>
+                                        <img :src="loot.loot_image_url" :alt="''" loading="lazy" width="30" height="30">
 
                                         {{ loot.loot_name }} (x {{ loot.quantity }})
 
@@ -107,9 +111,17 @@
 
         </div>
 
-        <router-link class="exit-dungeon-button" to="/dashboard/game/">
-            Retour à la liste des donjons...
-        </router-link>
+        <div class="final-dungeon-actions">
+
+            <router-link class="exit-dungeon-button" to="/dashboard/game/">
+                Retour à la liste des donjons...
+            </router-link>
+
+            <button type="button" class="replay-dungeon-button" @click="emit('replay')">
+                Rejouer le donjon
+            </button>
+
+        </div>
 
     </BaseModal>
 
@@ -320,28 +332,65 @@
         color: #fff;
     }
 
-    .exit-dungeon-button {
+    .final-dungeon-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 15px;
+    }
+
+    .exit-dungeon-button, .replay-dungeon-button {
         display: inline-flex;
         align-items: center;
-        margin: 15px;
         padding: 10px;
-        border: 1px solid #17619c;
         border-radius: 10px;
-        background: linear-gradient(135deg, #1584b4, #083892);
         box-shadow: 0 8px 24px rgb(0 0 0 / 40%), inset 0 1px rgb(255 255 255 / 15%);
         color: #fff4d6;
         font-weight: 700;
         text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
         cursor: pointer;
-        text-decoration: none;
         font-family: cursive;
     }
 
-    .exit-dungeon-button:hover {
+    .exit-dungeon-button {
+        border: 1px solid #17619c;
+        background: linear-gradient(135deg, #1584b4, #083892);
+        text-decoration: none;
+    }
+
+    .replay-dungeon-button {
+        border: 1px solid #347a37;
+        background: linear-gradient(135deg, #42a447, #176b24);
+    }
+
+    .exit-dungeon-button:hover, .replay-dungeon-button:hover {
         transform: translateY(-2px);
         border-color: #17619c;
         background: linear-gradient(135deg, #083892, #1584b4);
         box-shadow: 0 11px 28px rgb(0 0 0 / 45%), 0 0 18px rgb(255 212 132 / 18%);
+    }
+
+    .replay-dungeon-button:hover {
+        border-color: #347a37;
+        background: linear-gradient(135deg, #176b24, #42a447);
+    }
+
+    @media (max-width: 640px) {
+
+        .messageResult {
+            font-size: 1rem;
+        }
+
+        .resume-game-container {
+            font-size: 0.8rem;
+            overflow: visible auto;
+        }
+
+        .exit-dungeon-button, .replay-dungeon-button {
+            font-size: 0.9rem;
+        }
+
     }
 
 </style>

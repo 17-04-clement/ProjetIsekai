@@ -132,6 +132,7 @@
         border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
         overflow: overlay;
+        animation: slideInFromTop 1.5s ease-out forwards;
     }
 
     .form-container {
@@ -218,6 +219,20 @@
     .forgot-password-link {
         font-size: small;
         color: aliceblue;
+    }
+
+    /* 1. Définition de l'animation */
+    @keyframes slideInFromTop {
+
+        0% {
+            transform: translateY(-100%); /* Commence hors de l'écran (en haut) */
+            opacity: 0;                   /* Invisible au début */
+        }
+        100% {
+            transform: translateY(0);    /* Arrive à sa position initiale */
+            opacity: 1;                  /* Devient totalement visible */
+        }
+
     }
 
     @media (max-width: 640px) {

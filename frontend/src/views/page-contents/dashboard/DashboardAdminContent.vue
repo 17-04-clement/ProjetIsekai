@@ -28,7 +28,7 @@
 
                     <p class="text-intro">Vous êtes maintenant dans votre espace personnel d'administrateur de l'isekai.</p>
 
-                    <p class="text-intro">Ici vous pouvez voir et gérer les aventuriers (rôles, supression de compte), de gérer les donjons, les monstres et les loots de l'isekai !</p>
+                    <p class="text-intro">Ici vous pouvez voir et gérer les aventuriers (rôles, supression de compte), de gérer les donjons, les monstres et les objets de l'isekai et les objets en vente dans le magasin du jeu !</p>
 
                 </div>
 
@@ -42,7 +42,9 @@
 
                         <router-link class="button-go-monsters-list" to="monsters">Voir et gérer les monstres</router-link>
 
-                        <router-link class="button-go-loots-list" to="items">Voir et gérer les loots des monstres</router-link>
+                        <router-link class="button-go-items-list" to="items">Voir et gérer les objets de l'isekai</router-link>
+
+                        <router-link class="button-go-game-shop-list" to="game-shop">Voir et gérer les objets du magasin de l'isekai</router-link>
 
                     </div>
 
@@ -192,7 +194,7 @@
         box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }
 
-    .button-go-loots-list {
+    .button-go-items-list {
         width: 100%;
         background: linear-gradient(90deg, #4b0082, #3134f7);
         color: white;
@@ -205,8 +207,28 @@
         text-shadow: 0px 4px 5px #000;
     }
 
-    .button-go-loots-list:hover {
+    .button-go-items-list:hover {
         background: linear-gradient(90deg, #3134f7, #4b0082);
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    }
+
+    .button-go-game-shop-list {
+        width: 100%;
+        background: linear-gradient(90deg, #218a07, #cfb105);
+        color: white;
+        padding: 15px;
+        border: 1px solid aliceblue;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        text-shadow: 0px 4px 5px #000;
+        grid-column: -1 / 1;
+    }
+
+    .button-go-game-shop-list:hover {
+        background: linear-gradient(90deg, #cfb105, #218a07);
         transform: scale(1.05);
         box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
     }

@@ -32,6 +32,10 @@ import IsekaiGame from '@/views/views-game/IsekaiGame.vue';
 import MonsterDetailsUser from '@/views/views-game/MonsterDetailsUser.vue';
 import DungeonUserGame from '@/views/views-game/DungeonUserGame.vue';
 import UserInventory from '@/views/views-game/UserInventory.vue';
+import GameShop from '@/views/views-game/GameShop.vue';
+import GameShopList from '@/views/views-game/GameShopList.vue';
+import GameShopItemDetailsAdmin from '@/views/views-game/GameShopItemDetailsAdmin.vue';
+import GameShopAddItem from '@/views/views-game/GameShopAddItem.vue';
 
 // dossiers views/views-items/
 import AddItem from '@/views/views-items/AddItem.vue';
@@ -117,6 +121,12 @@ const routes = [
         component: UserInventory
     },
     {
+        path: '/dashboard/game/shop',
+        name: 'game-shop',
+        meta: { requiresAuth: true },
+        component: GameShop
+    },
+    {
         path: '/dashboard/game/bestiary/:id',
         name: 'user-monster-details',
         meta: { requiresAuth: true },
@@ -163,6 +173,12 @@ const routes = [
         name: 'admin-dungeons',
         meta: { requiresAuth: true, requiresAdmin: true },
         component: DungeonList
+    },
+    {
+        path: '/dashboard/admin/game-shop',
+        name: 'manage-game-shop',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: GameShopList
     },
     {
         path: '/dashboard/game/dungeons/:id',
@@ -225,10 +241,22 @@ const routes = [
         component: ItemList
     },
     {
+        path: '/dashboard/admin/game-shop/:item_id',
+        name: 'admin-shop-item-details',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: GameShopItemDetailsAdmin
+    },
+    {
         path: '/dashboard/admin/items/:id',
         name: 'admin-item-details',
         meta: { requiresAuth: true, requiresAdmin: true },
         component: ItemDetailsAdmin
+    },
+    {
+        path: '/dashboard/admin/game-shop/add_item',
+        name: 'admin-add-shop-item',
+        meta: { requiresAuth: true, requiresAdmin: true },
+        component: GameShopAddItem
     },
     {
         path: '/dashboard/admin/add_item',
@@ -285,7 +313,7 @@ const router = createRouter({
 })
 
 // Définition d'un garde de navigation pour contrôler l'accès aux routes
-router.beforeEach((to, from) => {
+router.beforeEach((to) => {
 
     const token = getToken();
 

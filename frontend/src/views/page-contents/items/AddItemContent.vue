@@ -10,16 +10,38 @@
     import BaseModal from '@/components/BaseModal.vue';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, error, success, isSubmitting, imagePreviewUrl, setImageFile, createItem, clearMessages } = useCreateItem();
+    const {
+        form,
+        error,
+        success,
+        isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
+        createItem,
+        clearMessages
+    } = useCreateItem();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     async function submitItem() {
+
         isSuccessModalVisible.value = false;
+
         const created = await createItem();
+    
         isSuccessModalVisible.value = created;
+    };
+
+    function handleTypeChange() {
+
+        clearMessages();
+
+        if (form.type !== 'Potion') {
+            form.effect_type = '';
+            form.effect_value = '';
+        }
     };
 
 </script>
@@ -49,7 +71,6 @@
 
                 <div class="form-add-item-container">
 
-                    <!-- Données du nouveau objet -->
                     <div class="add-item-container">
 
                         <div class="slug">
@@ -90,10 +111,92 @@
 
                         </div>
 
+                        <div class="type">
+
+                            <label class="required" for="item_type">Type d'objet : </label>
+
+                            <select
+                                v-model="form.type"
+                                class="input-form"
+                                @change="handleTypeChange"
+                                id="item_type"
+                                name="item_type"
+                                required
+                            >
+
+                                <option value="">-- Sélectionnez un type --</option>
+
+                                <option value="Ressource">Ressources</option>
+
+                                <option value="Arme">Arme</option>
+
+                                <option value="Potion">Potion</option>
+
+                                <option value="Nourriture">Nourriture</option>
+
+                            </select>
+
+                        </div>
+
+                        <div v-if="form.type === 'Potion'" class="item-effect-fields">
+
+                            <label class="required" for="item_effect_type">Effet de la potion :</label>
+
+                            <select
+                                v-model="form.effect_type"
+                                class="input-form"
+                                @change="clearMessages"
+                                id="item_effect_type"
+                                name="item_effect_type"
+                                required
+                            >
+
+                                <option value="">-- Sélectionnez un type --</option>
+
+                                <option value="grant_experience">Experience utilisable</option>
+
+                                <option value="combat_potion_hp">Potion de vie en combat</option>
+
+                                <option value="combat_potion_mana">Potion de mana en combat</option>
+
+                            </select>
+
+                            <label class="required" for="item_effect_value">Valeur de l'effet :</label>
+
+                            <input
+                                id="item_effect_value"
+                                v-model.number="form.effect_value"
+                                class="input-form"
+                                type="number"
+                                min="1"
+                                max="4294967295"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="prix-de-vente">
+
+                            <label class="required" for="shop-item-new-sell-price">Prix de vente (en pièces d’or)</label>
+
+                            <input
+                                id="shop-item-new-sell-price"
+                                v-model.number="form.sell_price"
+                                class="input-form"
+                                type="number"
+                                min="0"
+                                max="4294967295"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
                         <div class="description">
 
                             <label class="required" for="item_description">Description de l'objet : </label>
-                            
+
                             <textarea
                                 v-model="form.description"
                                 class="input-form"

@@ -15,7 +15,7 @@
     useHead({
         title: 'Portail Isekai - Détail de l\'objet',
         meta: [
-            // Metadonnées de la page de détail d'un objet en mode administrateur..
+            // Metadonnées de la page de détail d'un objet en mode administrateur.
             { name: 'description', content: 'Consultez les informations détaillées d’un objet de l’Isekai.' },
             { name: 'keywords', content: 'Isekai, item, objet, détail, administration' },
             // Métadonnées Open Graph pour les réseaux sociaux.

@@ -34,7 +34,7 @@ export default (err, req, res, next) => {
 
     // Détermination du message à transmettre au client en fonction du type d'erreur rencontré.
     const message = isDuplicateEntry
-        ? "Cette adresse email est déjà utilisée"
+        ? "Cette ressource existe déjà"
         : (isMulterError && err.code === "LIMIT_FILE_SIZE"
             ? "L'image ne doit pas dépasser 5 Mo."
             : (isMulterError

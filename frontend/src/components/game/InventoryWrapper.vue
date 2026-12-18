@@ -1,29 +1,33 @@
 <script setup>
 
-    import { computed } from 'vue'; // Importez computed
+    // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
+    import { computed } from 'vue';
 
+    // Définition du/des propriété(s) reçue(s) par le composant
     const props = defineProps({
-        userInventory: {
+        inventory: {
             type: Array,
             required: true
         },
         itemSelected: {
-            type: [Object, null],
-            required: true
+            type: Object,
+            default: null
         }
     });
 
+    // Définition du/des événement(s) émis par le composant
     const emit = defineEmits(['select-item']);
 
+    // Fonction qui lance l'emit quand l'objet est sélectionné
     const handleItemClick = (item) => {
-        emit('select-item', item);
+        emit('select-item', item.originalItem);
     };
 
-    // Calcule le nombre de cases vides nécessaires
-    const emptySlotsCount = computed(() => {
+    // Déclaration de la/des propriété(s) calculée(s)
+    const emptySlotsCount = computed(() => { // Calcule le nombre de cases vides nécessaires
 
-        const currentCount = props.userInventory.length;
-        const minSlots = 25; // Votre minimum actuel
+        const currentCount = props.inventory.length;
+        const minSlots = 25;
         
         // On prend le plus grand entre 25 et le prochain multiple de 5
         const targetCount = Math.max(minSlots, Math.ceil(currentCount / 5) * 5);
@@ -38,12 +42,13 @@
     <div class="inventory-grid" @click="$emit('select-item', null)" @click.stop>
 
         <div
-            v-for="item in userInventory"
+            v-for="item in inventory"
             :key="item.item_id"
             @click.stop="handleItemClick(item)"
             class="inventory-card"
             :class="{ 'selected': itemSelected?.item_id === item.item_id }"
         >
+
             <img
                 v-if="item.image_url"
                 :src="item.image_url"
@@ -57,7 +62,9 @@
 
             <span class="inventory-name">{{ item.name }}</span>
 
-            <span>x({{ item.quantity }})</span>
+            <span v-if="item.quantity !== null">x({{ item.quantity }})</span>
+
+            <span v-else-if="item.price !== null">{{ item.price }} pièces d'or 🪙</span>
 
         </div>
 
@@ -65,7 +72,8 @@
             v-for="n in emptySlotsCount" 
             :key="'empty-' + n"
             class="inventory-slot-empty"
-        ></div>
+        >
+        </div>
 
         <slot/>
 
@@ -80,9 +88,9 @@
         width: 100%;
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        grid-auto-rows: 110px;
-        gap: 20px;
-        padding: 10px;
+        grid-auto-rows: 100px;
+        gap: 15px;
+        padding: 8px;
         justify-items: stretch;
         align-content: space-evenly;
         align-items: stretch;

@@ -329,16 +329,19 @@
     }
 
     .btn-delete-account {
-        padding: 10px 20px;
-        border: 1px solid #ff9b9b;
-        border-radius: 8px;
-        border: none;
         background: linear-gradient(90deg, #d63031, #8e1b1b);
-        color: white;
-        font-size: 16px;
+        border: 3px double rgb(255, 215, 0);
+        border-radius: 8px;
+        color: rgb(255, 255, 255);
+        font-family: Cinzel, serif;
         font-weight: bold;
-        cursor: pointer;
-        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        box-shadow: rgba(255, 0, 0, 0.4) 0px 0px 15px, rgb(255, 215, 0) 0px 0px 5px inset;
+        text-shadow: rgb(0, 0, 0) 2px 2px 4px;
+        transition: 0.3s;
+        display: inline-block;
+        text-decoration: none;
     }
 
     .btn-delete-account:hover {

@@ -130,3 +130,11 @@ export const sellInventoryItemSchema = z.object({
         .int("La quantité doit être un nombre entier")
         .positive("La quantité doit être supérieure à zéro")
 }).strict();
+
+export const useInventoryItemBodySchema = z.object({
+    quantity: z.number()
+        .int("La quantité doit être un nombre entier")
+        .positive("La quantité doit être supérieure à 0")
+        .max(4294967295, "La quantité est trop élevée")
+        .default(1)
+}).strict().optional().default({ quantity: 1 });

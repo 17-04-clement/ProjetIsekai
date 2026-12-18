@@ -19,6 +19,7 @@ Le projet repose sur :
 - Réinitialisation de son mot de passe avec la fonctionnalité du "mot de passe oublié"
 - Consultation et gestion de son profil, avec une carte de guilde retournable affichant les informations du personnage et sa progression
 - Accès à une mini-aventure personnalisée avec niveau, or, inventaire et donjons à explorer
+- Achat d'objets (potions) dans le magasin du jeu avec son or, et vente d'objets de son inventaire
 - Combats de donjon au tour par tour, résolus et sauvegardés par le serveur, avec une potion et une compétence utilisables une fois par combat
 - Consultation du bestiaire, des fiches de monstres et de leurs butins possibles
 - Consultation des donjons actifs et de leurs monstres disponibles, avec leur image personnalisée en arrière-plan
@@ -29,6 +30,7 @@ Le projet repose sur :
 - Création, consultation, modification (y compris de l'image), activation/désactivation et suppression des donjons
 - Gestion des monstres et de leurs associations aux donjons, avec ordre d'apparition et disponibilité
 - Gestion des objets de l'Isekai (jeu) et de leurs associations aux monstres (appellé butins), avec chances de drop et quantités
+- Gestion du magasin du jeu : ajout d'objets existants, modification du prix et de la disponibilité, retrait du magasin
 - Conservation de la position de défilement des listes d'administration lorsqu'on revient d'une fiche, d'une modification ou d'un écran de gestion associé
 - Les monstres sans butin sont indisponibles; les donjons sans monstre disponible sont désactivés
 
@@ -62,7 +64,15 @@ Le projet repose sur :
 
 ### Game Player Inventory (Utilisateur connecté)
 
-<img src="docs/screenshots/player_inventory.png" alt="Game user inventory" width="800">
+<img src="docs/screenshots/player-inventory.png" alt="Game user inventory" width="800">
+
+### Game Shop Buy (Utilisateur connecté)
+
+<img src="docs/screenshots/game-shop-buy.png" alt="Game shop buy" width="800">
+
+### Game Shop Sell (Utilisateur connecté)
+
+<img src="docs/screenshots/game-shop-sell.png" alt="Game shop buy" width="800">
 
 ---
 
@@ -268,7 +278,7 @@ npm run seed
 npm run start-dev
 ```
 
-`npm run migrate` crée les tables de l'application et applique les migrations en attente. `npm run seed` ajoute ou met à jour les données de départ (donjons, monstres, objets du jeu et associations des 'butins' (objets du jeu) aux monstres) ; cette commande est réexécutable. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
+`npm run migrate` crée les tables de l'application et applique les migrations en attente. `npm run seed` ajoute ou met à jour les données de départ (donjons, monstres, objets du jeu, associations des 'butins' (objets du jeu) aux monstres et objets du magasin) ; cette commande est réexécutable. Pour annuler la dernière migration, la commande disponible est `npm run migrate:rollback`.
 
 #### 3. Frontend
 

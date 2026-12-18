@@ -9,6 +9,11 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de constante.
 const itemSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+const itemTypeAliases = new Map([
+    ['Butin', 'Ressource'],
+    ['Ressources', 'Ressource'],
+    ['Potions', 'Potion']
+]);
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
 export function useUpdateItem() {
@@ -18,6 +23,8 @@ export function useUpdateItem() {
     const form = reactive({
         slug: '',
         name: '',
+        type: '',
+        sell_price: 0,
         description: '',
         imageUrl: null
     });
@@ -84,6 +91,8 @@ export function useUpdateItem() {
 
             form.slug = item.slug || '';
             form.name = item.name || '';
+            form.type = itemTypeAliases.get(item.type) || item.type || '';
+            form.sell_price = item.sell_price || 0;
             form.description = item.description || '';
             form.imageUrl = item.image_url ?? null;
             imageFile.value = null;
@@ -125,6 +134,8 @@ export function useUpdateItem() {
 
         const slug = form.slug.trim();
         const name = form.name.trim();
+        const type = form.type.trim();
+        const sell_price = form.sell_price;
         const description = form.description.trim();
 
         if (!slug) {
@@ -149,6 +160,31 @@ export function useUpdateItem() {
 
         if (name.length > 100) {
             error.value = 'Le nom de l\'objet ne peut pas dépasser 100 caractères.';
+            return false;
+        }
+
+        if (!type) {
+            error.value = 'Le type de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (type.length > 100) {
+            error.value = 'Le type de l\'objet ne peut pas dépasser 100 caractères.';
+            return false;
+        }
+
+        if (sell_price === null || sell_price === undefined || sell_price === '') {
+            error.value = 'Le prix de vente de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (!Number.isFinite(Number(sell_price))) {
+            error.value = 'Le prix de vente doit être un nombre valide.';
+            return false;
+        }
+
+        if (Number(sell_price) < 0) {
+            error.value = 'Le prix de vente doit être positif ou égal à zéro.';
             return false;
         }
 
@@ -194,6 +230,8 @@ export function useUpdateItem() {
             const itemData = {
                 name: form.name.trim(),
                 slug: form.slug.trim(),
+                type: form.type.trim(),
+                sell_price: form.sell_price,
                 description: form.description.trim()
             };
 

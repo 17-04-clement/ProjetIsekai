@@ -197,8 +197,18 @@
     }
 
     .monster-description {
-        line-height: 1.7;
+        line-height: 1.5;
         white-space: pre-wrap;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid rgb(255 255 255 / 20%);
+        border-radius: 10px;
+        background: rgb(255 255 255 / 8%);
+        max-height: 110px;
+        overflow-y: overlay;
     }
 
     .monster-stats {

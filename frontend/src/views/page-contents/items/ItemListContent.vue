@@ -94,9 +94,9 @@
 
             <div class="add-items-container">
                 
-                <p class="text-add">Ajouter un nouveau butin à l'isekai : </p>
+                <p class="text-add">Ajouter un nouvelle objet à l'isekai : </p>
 
-                <router-link class="button-add-item" title="Ajouter un objet" :to="{ name: 'admin-add_item' }">Ajouter un butin</router-link>
+                <router-link class="button-add-item" title="Ajouter un objet" :to="{ name: 'admin-add_item' }">Ajouter un objet</router-link>
 
             </div>
 
@@ -106,23 +106,31 @@
 
                     <tr>
 
-                        <th :aria-sort="triPar === 'slug' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
-
-                            <button type="button" class="sort-button" @click="toggleSort('slug')">
-                                Identifiant <span aria-hidden="true">{{ sortIndicator('slug') }}</span>
-                            </button>
-
-                        </th>
+                        <th>Image de l'objet</th>
 
                         <th :aria-sort="triPar === 'name' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
 
                             <button type="button" class="sort-button" @click="toggleSort('name')">
-                                Nom du butin <span aria-hidden="true">{{ sortIndicator('name') }}</span>
+                                Nom de l'objet <span aria-hidden="true">{{ sortIndicator('name') }}</span>
                             </button>
 
                         </th>
 
-                        <th>Image du butin</th>
+                        <th :aria-sort="triPar === 'type' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+
+                            <button type="button" class="sort-button" @click="toggleSort('type')">
+                                Type d'objet <span aria-hidden="true">{{ sortIndicator('type') }}</span>
+                            </button>
+
+                        </th>
+
+                        <th :aria-sort="triPar === 'sell_price' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
+
+                            <button type="button" class="sort-button" @click="toggleSort('sell_price')">
+                                Prix de vente <span aria-hidden="true">{{ sortIndicator('sell_price') }}</span>
+                            </button>
+
+                        </th>
 
                         <th :aria-sort="triPar === 'created_at' ? (ordreTri === 'asc' ? 'ascending' : 'descending') : 'none'">
 
@@ -166,9 +174,17 @@
 
                             <td>
 
-                                <div class="scroll-table">
-                                    {{ value.slug }}
-                                </div>
+                                <img
+                                    v-if="value.image_url"
+                                    class="item-image"
+                                    :src="value.image_url"
+                                    :alt="`Image de ${value.name}`"
+                                    loading="lazy"
+                                    width="80"
+                                    height="80"
+                                >
+
+                                <span v-else>Aucune image</span>
 
                             </td>
 
@@ -189,17 +205,17 @@
 
                             <td>
 
-                                <img
-                                    v-if="value.image_url"
-                                    class="item-image"
-                                    :src="value.image_url"
-                                    :alt="`Image de ${value.name}`"
-                                    loading="lazy"
-                                    width="100"
-                                    height="100"
-                                >
+                                <div class="scroll-table">
+                                    {{ value.type }}
+                                </div>
 
-                                <span v-else>Aucune image</span>
+                            </td>
+
+                            <td>
+
+                                <div class="scroll-table">
+                                    {{ value.sell_price }} pièces d'or 🪙
+                                </div>
 
                             </td>
 
@@ -216,7 +232,7 @@
                                 <div class="manage-container">
 
                                     <button
-                                        title="Supprimer un butin"
+                                        title="Supprimer un objet"
                                         class="manage-button"
                                         @click="openDeleteModal(value.id, value.name)"
                                     >
@@ -225,7 +241,7 @@
                                     
                                     <router-link
                                         :to="{ name: 'admin-update_item', params: { id: value.id } }"
-                                        title="Modifier le butin"
+                                        title="Modifier l'objet"
                                         class="manage-button"
                                     >
                                         📝

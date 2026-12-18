@@ -301,10 +301,15 @@
     }
 
     .dungeon-description {
-        margin: 30px 0;
-        color: #f0f4fa;
-        font-size: 1.1rem;
-        line-height: 1.8;
+        margin: 12px 0;
+        line-height: 1.5;
+        padding: 10px;
+        border: 1px solid rgb(168 216 255 / 25%);
+        border-radius: 12px;
+        background: rgb(255 255 255 / 6%);
+        font-weight: bolder;
+        max-height: 90px;
+        overflow-y: overlay;
         white-space: pre-wrap;
     }
 

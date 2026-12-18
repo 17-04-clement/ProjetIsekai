@@ -71,6 +71,7 @@ import gameProgressRoutes from "./routes/game/gameProgressRoutes.js"; // Routes 
 import dungeonsRoutes from "./routes/dungeons/dungeonsRoutes.js"; // Routes permettant de gérer les donjons.
 import monstersRoutes from "./routes/monsters/monstersRoutes.js"; // Routes permettant de gérer les monstres.
 import itemsRoutes from "./routes/items/itemsRoutes.js"; // Routes permettant de gérer les objets (butin des monstres, armes, potions, etc.).
+import gameShopRoutes from "./routes/game/gameShopRoutes.js" // Routes permettant de gérer l'inventaire du magasin du jeu.
 
 // Enregistrement des différentes routes dans l'application Express.
 app.use("/users", userRoutes); // Toutes les routes commençant par /users seront gérées par userRoutes.
@@ -80,6 +81,7 @@ app.use("/game-progress", gameProgressRoutes); // Toutes les routes commençant 
 app.use("/dungeons", dungeonsRoutes); // Toutes les routes commençant par /dungeons seront gérées par dungeonsRoutes
 app.use("/monsters", monstersRoutes); // Toutes les routes commençant par /monsters seront gérées par monstersRoutes.
 app.use("/items", itemsRoutes); // Toutes les routes commençant par /items seront gérées par itemsRoutes.
+app.use("/shop-inventory", gameShopRoutes); // Toutes les routes commençant par /shop-inventory seront gérées par gameShopRoutes.
 
 // Définition de la route d'accueil de l'API (Cette route est accessible via une requête HTTP GET sur la racine du serveur (/)).
 app.get("/", (req, res) => {

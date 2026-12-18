@@ -21,7 +21,9 @@ ProjetIsekai/
 │   │   │   │   └── dungeonsControllers.js
 │   │   │   ├── game/
 │   │   │   │   ├── gameProgressControllers.js
-│   │   │   │   └── dungeonCombatControllers.js
+│   │   │   │   ├── dungeonCombatControllers.js
+│   │   │   │   ├── gameShopControllers.js
+│   │   │   │   └── userDungeonsControllers.js
 │   │   │   ├── items/
 │   │   │   │   └── itemsControllers.js
 │   │   │   ├── monsters/
@@ -44,13 +46,15 @@ ProjetIsekai/
 │   │   │   │   ├── 20261031232000_create_monster_loots.js
 │   │   │   │   ├── 20261031233000_create_dungeon_monsters.js
 │   │   │   │   ├── 20261031234000_create_user_inventory.js
-│   │   │   │   └── 20261203170000_create_user_dungeon_combat.js
+│   │   │   │   ├── 20261203170000_create_user_dungeon_combat.js
+│   │   │   │   └── 20261207190000_create_game_shop.js
 │   │   │   └── seeds/
 │   │   │       ├── 001_dungeons.js
 │   │   │       ├── 001_items.js
 │   │   │       ├── 001_monsters.js
-│   │   │       ├── 002_dungeon_monsters.js
-│   │   │       └── 003_monster_loots.js
+│   │   │       ├── 002_monster_loots.js
+│   │   │       ├── 003_dungeon_monsters.js
+│   │   │       └── 004_items_shop.js
 │   │   ├── middleware/ # Middleware partagés et uploads
 │   │   │   ├── admin.js
 │   │   │   ├── auth.js
@@ -69,7 +73,9 @@ ProjetIsekai/
 │   │   │   │   └── dungeonsRepository.js
 │   │   │   ├── game/
 │   │   │   │   ├── dungeonCombatRepository.js
-│   │   │   │   └── gameProgressRepository.js
+│   │   │   │   ├── gameProgressRepository.js
+│   │   │   │   ├── gameShopRepository.js
+│   │   │   │   └── userDungeonsRepository.js
 │   │   │   ├── items/
 │   │   │   │   └── itemsRepository.js
 │   │   │   ├── monsters/
@@ -85,7 +91,9 @@ ProjetIsekai/
 │   │   │   │   └── dungeonsRoutes.js
 │   │   │   ├── game/
 │   │   │   │   ├── gameProgressRoutes.js
-│   │   │   │   └── dungeonCombatRoutes.js
+│   │   │   │   ├── dungeonCombatRoutes.js
+│   │   │   │   ├── gameShopRoutes.js
+│   │   │   │   └── userDungeonsRoutes.js
 │   │   │   ├── items/
 │   │   │   │   └── itemsRoutes.js
 │   │   │   ├── monsters/
@@ -102,7 +110,9 @@ ProjetIsekai/
 │   │   │   │   └── uploadDungeonImageServices.js
 │   │   │   ├── game/
 │   │   │   │   ├── dungeonCombatServices.js
-│   │   │   │   └── gameProgressServices.js
+│   │   │   │   ├── gameProgressServices.js
+│   │   │   │   ├── gameShopServices.js
+│   │   │   │   └── userDungeonsServices.js
 │   │   │   ├── items/
 │   │   │   │   ├── itemsServices.js
 │   │   │   │   └── uploadItemImageServices.js
@@ -185,7 +195,9 @@ ProjetIsekai/
 │   │   │   │   └── UpdateDungeonMonsterPositionModal.vue
 │   │   │   ├── game/
 │   │   │   │   ├── FinalDungeonModale.vue
-│   │   │   │   └── InventoryWrapper.vue
+│   │   │   │   ├── InventoryWrapper.vue
+│   │   │   │   ├── DeleteShopItemModal.vue
+│   │   │   │   └── UpdateShopItemModal.vue
 │   │   │   ├── home/
 │   │   │   │   └── HomeModal.vue
 │   │   │   ├── items/
@@ -220,6 +232,8 @@ ProjetIsekai/
 │   │   │   │   └── useUserDungeonDetails.js
 │   │   │   ├── game/
 │   │   │   │   ├── useIsekaiGame.js
+│   │   │   │   ├── useShopInventory.js
+│   │   │   │   ├── useShopListFilter.js
 │   │   │   │   └── useUserDungeonMonsters.js
 │   │   │   ├── items/
 │   │   │   │   ├── useAdminItemDetails.js
@@ -286,6 +300,10 @@ ProjetIsekai/
 │   │       │   │   ├── BestiaryContent.vue
 │   │       │   │   ├── DungeonDetailsUserContent.vue
 │   │       │   │   ├── DungeonUserGameContent.vue
+│   │       │   │   ├── GameShopAddItemContent.vue
+│   │       │   │   ├── GameShopInventoryContent.vue
+│   │       │   │   ├── GameShopItemDetailsAdminContent.vue
+│   │       │   │   ├── GameShopListContent.vue
 │   │       │   │   ├── IsekaiGameContent.vue
 │   │       │   │   ├── MonsterDetailsUserContent.vue
 │   │       │   │   └── UserInventoryContent.vue
@@ -330,6 +348,10 @@ ProjetIsekai/
 │   │       │   ├── Bestiary.vue
 │   │       │   ├── DungeonDetailsUser.vue
 │   │       │   ├── DungeonUserGame.vue
+│   │       │   ├── GameShop.vue
+│   │       │   ├── GameShopAddItem.vue
+│   │       │   ├── GameShopItemDetailsAdmin.vue
+│   │       │   ├── GameShopList.vue
 │   │       │   ├── IsekaiGame.vue
 │   │       │   ├── MonsterDetailsUser.vue
 │   │       │   └── UserInventory.vue
@@ -367,7 +389,9 @@ ProjetIsekai/
 │   │   ├── dungeon-detail-game.png
 │   │   ├── game-intro.png
 │   │   ├── home.png
-│   │   └── login.png
+│   │   ├── login.png
+│   │   ├── player_inventory.png
+│   │   └── schémas_tables_BDD_projet.png
 │   │
 │   ├── API_ROUTES.md
 │   ├── SMTP_TROUBLESHOOTING.md
