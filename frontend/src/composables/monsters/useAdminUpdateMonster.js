@@ -1,5 +1,5 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api.js';
@@ -7,29 +7,34 @@ import api from '@/services/api.js';
 // Import du composable d'authentification pour accéder aux fonctions et aux données associées.
 import { useAuth } from '@/composables/auth/useAuth.js';
 
+// Déclaration de constantes.
+const monsterSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useUpdateDungeon() {
+export function useAdminUpdateMonster() {
 
     const { logout } = useAuth();
 
-    const form = reactive({
-        name: '',
-        requiredLevel: null,
-        goldMin: 0,
-        goldMax: 0,
-        description: '',
-        isActive: true,
-        imageUrl: null
-    });
-    
     const error = ref('');
     const success = ref('');
     const isLoading = ref(false);
     const isLoaded = ref(false);
     const isSubmitting = ref(false);
     const imageFile = ref(null);
-    const imageInput = ref(null);
+    const imageInput = useTemplateRef('imageInput');
     const imagePreviewUrl = ref('');
+    const form = reactive({
+        slug: '',
+        name: '',
+        description: '',
+        health: null,
+        max_health: null,
+        attack: null,
+        defense: null,
+        experience_reward: null,
+        isAvailable: false,
+        imageUrl: null
+    });
 
     function clearImagePreview() {
         if (imagePreviewUrl.value) {
@@ -56,12 +61,12 @@ export function useUpdateDungeon() {
     function clearMessages() {
         error.value = '';
         success.value = '';
-    };
+    }
 
     let loadRequestId = 0;
 
-    async function loadDungeon(dungeonId) {
-
+    async function loadMonster(monsterId) {
+        
         const requestId = ++loadRequestId;
 
         isLoading.value = true;
@@ -71,24 +76,27 @@ export function useUpdateDungeon() {
 
         try {
 
-            const response = await api.get(`/dungeons/admin/${dungeonId}`);
-            const dungeon = response.data?.data;
+            const response = await api.get(`/monsters/admin/${encodeURIComponent(monsterId)}`);
+            const monster = response.data?.data;
 
-            if (!dungeon || typeof dungeon !== 'object') {
-                throw new Error('Les données du donjon reçues sont invalides.');
+            if (!monster || typeof monster !== 'object') {
+                throw new Error('Les données du monstre reçues sont invalides.');
             }
 
             if (requestId !== loadRequestId) {
                 return false;
             }
 
-            form.name = dungeon.name;
-            form.requiredLevel = dungeon.required_level;
-            form.goldMin = dungeon.gold_min;
-            form.goldMax = dungeon.gold_max;
-            form.description = dungeon.description;
-            form.isActive = dungeon.is_active;
-            form.imageUrl = dungeon.image_url || null;
+            form.slug = monster.slug || '';
+            form.name = monster.name || '';
+            form.description = monster.description || '';
+            form.health = monster.max_health ?? null;
+            form.max_health = monster.max_health ?? null;
+            form.attack = monster.attack ?? null;
+            form.defense = monster.defense ?? null;
+            form.experience_reward = monster.experience_reward ?? null;
+            form.isAvailable = monster.is_available === true;
+            form.imageUrl = monster.image_url ?? null;
             imageFile.value = null;
 
             clearImagePreview();
@@ -98,7 +106,7 @@ export function useUpdateDungeon() {
             }
 
             isLoaded.value = true;
-
+            
             return true;
 
         } catch (requestError) {
@@ -109,7 +117,7 @@ export function useUpdateDungeon() {
 
             const responseData = requestError.response?.data;
 
-            error.value = responseData?.message || requestError.message || 'Une erreur est survenue lors du chargement du donjon.';
+            error.value = responseData?.message || requestError.message || 'Une erreur est survenue lors du chargement du monstre.';
 
             if (requestError.response?.status === 401) {
                 await logout();
@@ -126,57 +134,76 @@ export function useUpdateDungeon() {
 
     function validateForm() {
 
+        const slug = form.slug.trim();
         const name = form.name.trim();
         const description = form.description.trim();
 
+        if (!slug) {
+            error.value = 'Le slug du monstre est obligatoire.';
+            return false;
+        }
+
+        if (slug.length > 64) {
+            error.value = 'Le slug du monstre ne peut pas dépasser 64 caractères.';
+            return false;
+        }
+
+        if (!monsterSlugPattern.test(slug)) {
+            error.value = 'Le slug du monstre n\'est pas au format requis.';
+            return false;
+        }
+
         if (!name) {
-            return 'Le nom du donjon est obligatoire.';
+            error.value = 'Le nom du monstre est obligatoire.';
+            return false;
+        }
+
+        if (!Number.isInteger(form.max_health) || form.max_health < 1 || form.max_health > 4294967295) {
+            error.value = 'Les PV maximum doivent être un entier supérieur à zéro.';
+            return false;
+        }
+
+        if (![form.attack, form.defense, form.experience_reward].every(
+            (value) => Number.isInteger(value) && value >= 0 && value <= 4294967295
+        )) {
+            error.value = 'L’attaque, la défense et l’expérience doivent être des entiers positifs ou nuls.';
+            return false;
+        }
+
+        if (typeof form.isAvailable !== 'boolean') {
+            error.value = 'Sélectionnez la disponibilité du monstre.';
+            return false;
         }
 
         if (name.length > 100) {
-            return 'Le nom du donjon ne peut pas dépasser 100 caractères.';
-        }
-
-        if (!Number.isInteger(form.requiredLevel) || form.requiredLevel < 1) {
-            return 'Le niveau requis doit être un entier supérieur à zéro.';
-        }
-
-        if (!Number.isInteger(form.goldMin) || form.goldMin < 0 || form.goldMin > 4294967295) {
-            return "L'or minimum doit être un entier positif ou nul.";
-        }
-
-        if (!Number.isInteger(form.goldMax) || form.goldMax < 0 || form.goldMax > 4294967295) {
-            return "L'or maximum doit être un entier positif ou nul.";
-        }
-
-        if (form.goldMin > form.goldMax) {
-            return "L'or minimum ne peut pas dépasser l'or maximum.";
+            error.value = 'Le nom du monstre ne peut pas dépasser 100 caractères.';
+            return false;
         }
 
         if (!description) {
-            return 'La description du donjon est obligatoire.';
+            error.value = 'La description du monstre est obligatoire.';
+            return false;
         }
 
         if (description.length > 2000) {
-            return 'La description ne peut pas dépasser 2 000 caractères.';
-        }
-
-        if (typeof form.isActive !== 'boolean') {
-            return 'Le statut du donjon doit être sélectionné.';
+            error.value = 'La description ne peut pas dépasser 2 000 caractères.';
+            return false;
         }
 
         if (imageFile.value && !['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
-            return "L'image doit être au format JPEG, PNG ou WebP.";
+            error.value = "L'image doit être au format JPEG, PNG ou WebP.";
+            return false;
         }
 
         if (imageFile.value && imageFile.value.size > 5 * 1024 * 1024) {
-            return "L'image ne doit pas dépasser 5 Mo.";
+            error.value = "L'image ne doit pas dépasser 5 Mo.";
+            return false;
         }
 
-        return '';
-    }
+        return true;
+    };
 
-    async function updateDungeon(dungeonId) {
+    async function updateMonster(monsterId) {
 
         if (isLoading.value || !isLoaded.value || isSubmitting.value) {
             return false;
@@ -184,10 +211,7 @@ export function useUpdateDungeon() {
 
         clearMessages();
 
-        const validationError = validateForm();
-
-        if (validationError) {
-            error.value = validationError;
+        if (!validateForm()) {
             return false;
         }
 
@@ -195,13 +219,16 @@ export function useUpdateDungeon() {
 
         try {
 
-            const dungeonData = {
+            const monsterData = {
                 name: form.name.trim(),
-                required_level: form.requiredLevel,
-                gold_min: form.goldMin,
-                gold_max: form.goldMax,
+                slug: form.slug.trim(),
+                health: form.max_health,
+                max_health: form.max_health,
+                attack: form.attack,
+                defense: form.defense,
+                experience_reward: form.experience_reward,
                 description: form.description.trim(),
-                is_active: form.isActive
+                is_available: form.isAvailable
             };
 
             let response;
@@ -210,16 +237,16 @@ export function useUpdateDungeon() {
 
                 const formData = new FormData();
 
-                Object.entries(dungeonData).forEach(([field, value]) => {
+                Object.entries(monsterData).forEach(([field, value]) => {
                     formData.append(field, String(value));
                 });
 
                 formData.append('image', imageFile.value);
 
-                response = await api.patch(`/dungeons/${dungeonId}`, formData);
+                response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}}`, formData);
 
             } else {
-                response = await api.patch(`/dungeons/${dungeonId}`, dungeonData);
+                response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}`, monsterData);
             }
 
             form.imageUrl = response.data?.data?.image_url ?? form.imageUrl;
@@ -231,7 +258,7 @@ export function useUpdateDungeon() {
                 imageInput.value.value = '';
             }
 
-            success.value = response.data.message || 'Le donjon a été modifié avec succès.';
+            success.value = response.data.message || 'Le monstre a été modifié avec succès.';
 
             return true;
 
@@ -243,7 +270,7 @@ export function useUpdateDungeon() {
             if (Array.isArray(validationDetails) && validationDetails.length > 0) {
                 error.value = `${responseData.message}: ${validationDetails.map((detail) => detail.message).join(' ')}`;
             } else {
-                error.value = responseData?.message || 'Une erreur est survenue lors de la modification du donjon.';
+                error.value = responseData?.message || 'Une erreur est survenue lors de la modification du monstre.';
             }
 
             if (requestError.response?.status === 401) {
@@ -268,8 +295,8 @@ export function useUpdateDungeon() {
         imagePreviewUrl,
         imageInput,
         setImageFile,
-        loadDungeon,
-        updateDungeon,
+        loadMonster,
+        updateMonster,
         clearMessages
     };
 };

@@ -1,42 +1,42 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onMounted, ref } from 'vue';
+import { ref, onMounted } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
-import api from '@/services/api.js';
+import api from '@/services/api';
 
-// Import du composable d'authentification pour accéder aux fonctions et aux données associées.
+// Importation du/des fonctionnalité(s) de Vue Router pour consulter la route actuelle et/ou gérer la navigation.
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useAllMonsters() {
+export function useAdminAllUsers() {
 
     const { logout } = useAuth();
 
-    const monsters = ref([]);
+    const users = ref([]);
     const loading = ref(true);
     const error = ref(null);
 
-    async function loadMonsters() {
+    async function loadUsers() {
 
         loading.value = true;
         error.value = null;
 
         try {
 
-            const response = await api.get('/monsters');
+            const response = await api.get('/users');
 
             if (!Array.isArray(response.data.data)) {
-                throw new Error("La réponse de l’API des monstres n’est pas une liste valide.");
+                throw new Error("La réponse de l’API des utilisateurs n’est pas une liste valide.");
             }
 
-            monsters.value = response.data.data;
+            users.value = response.data.data;
 
         } catch (requestError) {
 
             error.value = requestError;
 
             if (requestError.response?.status === 401) {
-                await logout();
+                await logout()
             }
 
         } finally {
@@ -44,12 +44,12 @@ export function useAllMonsters() {
         };
     };
 
-    onMounted(loadMonsters);
+    onMounted(loadUsers);
 
     return {
-        monsters,
+        users,
         loading,
         error,
-        loadMonsters
+        loadUsers
     };
 };

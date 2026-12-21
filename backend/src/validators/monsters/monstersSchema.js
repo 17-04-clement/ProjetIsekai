@@ -4,7 +4,7 @@ import { z } from "zod";
 // Constantes
 const UINT32_MAX = 4294967295;
 
-// Helpers de conversion d'une chaîne numérique en nombre.
+// Helper de validation de conversion d'une chaîne numérique en nombre.
 const numericString = (pattern, schema = z.number()) => z.preprocess((value) =>
     typeof value === "string" && pattern.test(value)
         ? Number(value)
@@ -12,7 +12,7 @@ const numericString = (pattern, schema = z.number()) => z.preprocess((value) =>
     schema
 );
 
-// Conversion des chaînes en booléens.
+// Helper de validation de conversion des chaînes en booléens.
 const booleanString = z.preprocess((value) => {
         if (value === "true") return true;
         if (value === "false") return false;
@@ -22,7 +22,7 @@ const booleanString = z.preprocess((value) => {
     z.boolean()
 );
 
-// Helpers de validation numérique d'un entier positif non signé.
+// Helper de validation numérique d'un entier positif non signé.
 const unsignedInteger = (label, { min = 0, defaultValue } = {}) => {
 
     let schema = numericString(

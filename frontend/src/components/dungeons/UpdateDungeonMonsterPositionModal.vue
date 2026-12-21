@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUpdateDungeonMonsterPosition } from '@/composables/dungeons/useUpdateDungeonMonsterPosition.js';
+    import { useAdminDungeonMonsters } from '@/composables/dungeons/useAdminDungeonMonsters.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -22,7 +22,13 @@
     const emit = defineEmits(['close', 'updated']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { updatePosition, isLoading, error, successMessage } = useUpdateDungeonMonsterPosition();
+    const {
+        updatePosition,
+        isSubmitting,
+        actionError,
+        successMessage,
+        clearActionMessages
+    } = useAdminDungeonMonsters();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const newPosition = ref(1);
@@ -45,8 +51,7 @@
             if (visible) {
                 newPosition.value = currentPosition;
                 isUpdated.value = false;
-                error.value = '';
-                successMessage.value = '';
+                clearActionMessages();
             }
         }
     );
@@ -78,7 +83,7 @@
 
             <label for="dungeon-monster-position">Nouvelle position :</label>
 
-            <select id="dungeon-monster-position" v-model.number="newPosition" :disabled="isLoading">
+            <select id="dungeon-monster-position" v-model.number="newPosition" :disabled="isSubmitting ">
 
                 <option v-for="position in maxPosition" :key="position" :value="position">
                     Position {{ position }}{{ position === currentPosition ? ' (actuelle)' : '' }}
@@ -88,15 +93,15 @@
 
             <p class="position-hint">Les autres monstres seront décalés automatiquement pour garder une liste sans trou.</p>
 
-            <p v-if="error" class="update-error" role="alert">{{ error }}</p>
+            <p v-if="actionError" class="update-error" role="alert">{{ actionError }}</p>
 
             <div class="modal-actions">
 
-                <button type="submit" class="modal-button confirm-button" :disabled="isLoading || newPosition === currentPosition">
-                    {{ isLoading ? 'Mise à jour…' : 'Enregistrer la position' }}
+                <button type="submit" class="modal-button confirm-button" :disabled="isSubmitting  || newPosition === currentPosition">
+                    {{ isSubmitting  ? 'Mise à jour…' : 'Enregistrer la position' }}
                 </button>
 
-                <button type="button" class="modal-button cancel-button" :disabled="isLoading" @click="$emit('close')">
+                <button type="button" class="modal-button cancel-button" :disabled="isSubmitting " @click="$emit('close')">
                     Annuler
                 </button>
 

@@ -8,7 +8,7 @@ import api from '@/services/api.js';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useAdminMonsters() {
+export function useUserAllMonsters() {
 
     const { logout } = useAuth();
 
@@ -17,16 +17,16 @@ export function useAdminMonsters() {
     const error = ref(null);
 
     async function loadMonsters() {
-        
+
         loading.value = true;
         error.value = null;
 
         try {
 
-            const response = await api.get('/monsters/admin');
+            const response = await api.get('/monsters');
 
-            if (!Array.isArray(response.data?.data)) {
-                throw new Error('La réponse de l’API des monstres est invalide.');
+            if (!Array.isArray(response.data.data)) {
+                throw new Error("La réponse de l’API des monstres n’est pas une liste valide.");
             }
 
             monsters.value = response.data.data;

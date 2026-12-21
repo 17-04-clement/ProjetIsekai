@@ -186,17 +186,14 @@ ProjetIsekai/
 │   │   ├── components/
 │   │   │   ├── auth/
 │   │   │   │   └── RegisterModal.vue
-│   │   │   ├── BaseModal.vue
-│   │   │   ├── DefaultFooter.vue
-│   │   │   ├── DefaultHeader.vue
 │   │   │   ├── dungeons/
 │   │   │   │   ├── DeleteDungeonModal.vue
 │   │   │   │   ├── DeleteDungeonMonsterModal.vue
 │   │   │   │   └── UpdateDungeonMonsterPositionModal.vue
 │   │   │   ├── game/
+│   │   │   │   ├── DeleteShopItemModal.vue
 │   │   │   │   ├── FinalDungeonModale.vue
 │   │   │   │   ├── InventoryWrapper.vue
-│   │   │   │   ├── DeleteShopItemModal.vue
 │   │   │   │   └── UpdateShopItemModal.vue
 │   │   │   ├── home/
 │   │   │   │   └── HomeModal.vue
@@ -206,10 +203,13 @@ ProjetIsekai/
 │   │   │   │   ├── DeleteMonsterLootModal.vue
 │   │   │   │   ├── DeleteMonsterModal.vue
 │   │   │   │   └── UpdateMonsterLootModal.vue
-│   │   │   └── users/
-│   │   │       ├── DeleteAccountModal.vue
-│   │   │       ├── DeleteUserModal.vue
-│   │   │       └── UpdateUserRoleModal.vue
+│   │   │   ├── users/
+│   │   │   │   ├── DeleteAccountModal.vue
+│   │   │   │   ├── DeleteUserModal.vue
+│   │   │   │   └── UpdateUserRoleModal.vue
+│   │   │   ├── BaseModal.vue
+│   │   │   ├── DefaultFooter.vue
+│   │   │   └── DefaultHeader.vue
 │   │   ├── composables/
 │   │   │   ├── admin/
 │   │   │   │   └── useAdminTableScroll.js
@@ -218,59 +218,56 @@ ProjetIsekai/
 │   │   │   │   ├── useLogin.js
 │   │   │   │   └── useRegister.js
 │   │   │   ├── dungeons/
+│   │   │   │   ├── useAdminAllDungeons.js
+│   │   │   │   ├── useAdminCreateDungeon.js
+│   │   │   │   ├── useAdminDeleteDungeon.js
 │   │   │   │   ├── useAdminDungeonDetails.js
 │   │   │   │   ├── useAdminDungeonMonsters.js
-│   │   │   │   ├── useAdminDungeons.js
-│   │   │   │   ├── useCreateDungeon.js
-│   │   │   │   ├── useCreateDungeonMonster.js
-│   │   │   │   ├── useDeleteDungeon.js
-│   │   │   │   ├── useDeleteDungeonMonster.js
+│   │   │   │   ├── useAdminUpdateDungeon.js
 │   │   │   │   ├── useDungeonListFilters.js
 │   │   │   │   ├── useDungeonMonsterListFilters.js
-│   │   │   │   ├── useUpdateDungeon.js
-│   │   │   │   ├── useUpdateDungeonMonsterPosition.js
-│   │   │   │   └── useUserDungeonDetails.js
-│   │   │   ├── game/
-│   │   │   │   ├── useIsekaiGame.js
-│   │   │   │   ├── useShopInventory.js
-│   │   │   │   ├── useShopListFilter.js
+│   │   │   │   ├── useUserAllDungeons.js
+│   │   │   │   ├── useUserDungeonDetails.js
 │   │   │   │   └── useUserDungeonMonsters.js
+│   │   │   ├── game/
+│   │   │   │   ├── useShopListFilter.js
+│   │   │   │   ├── useUserDungeonCombat.js
+│   │   │   │   ├── useUserGameIntro.js
+│   │   │   │   ├── useUserIsekaiGame.js
+│   │   │   │   └── useUserShopInventory.js
 │   │   │   ├── items/
+│   │   │   │   ├── useAdminCreateItem.js
+│   │   │   │   ├── useAdminDeleteItem.js
 │   │   │   │   ├── useAdminItemDetails.js
-│   │   │   │   ├── useAllItems.js
-│   │   │   │   ├── useCreateItem.js
-│   │   │   │   ├── useDeleteItem.js
+│   │   │   │   ├── useAdminUpdateItem.js
 │   │   │   │   ├── useItemListFilter.js
-│   │   │   │   └── useUpdateItem.js
+│   │   │   │   └── useUserAllItems.js
 │   │   │   ├── monsters/
+│   │   │   │   ├── useAdminAllMonsters.js
+│   │   │   │   ├── useAdminCreateMonster.js
+│   │   │   │   ├── useAdminDeleteMonster.js
 │   │   │   │   ├── useAdminMonsterDetails.js
 │   │   │   │   ├── useAdminMonsterLoots.js
-│   │   │   │   ├── useAdminMonsters.js
-│   │   │   │   ├── useAllMonsters.js
-│   │   │   │   ├── useCreateMonster.js
-│   │   │   │   ├── useCreateMonsterLoots.js
-│   │   │   │   ├── useDeleteMonster.js
-│   │   │   │   ├── useDeleteMonsterLoot.js
-│   │   │   │   ├── useMonsterDetails.js
+│   │   │   │   ├── useAdminUpdateMonster.js
 │   │   │   │   ├── useMonsterListFilters.js
 │   │   │   │   ├── useMonsterLootListFilters.js
-│   │   │   │   ├── useUpdateMonster.js
-│   │   │   │   ├── useUpdateMonsterLoot.js
+│   │   │   │   ├── useUserAllMonsters.js
+│   │   │   │   ├── useUserMonsterDetails.js
 │   │   │   │   └── useUserMonsterLoots.js
 │   │   │   ├── passwords/
 │   │   │   │   ├── useForgotPassword.js
 │   │   │   │   └── useResetPassword.js
 │   │   │   ├── profile/
 │   │   │   │   ├── useCurrentUser.js
-│   │   │   │   ├── useProfileGameProgress.js
-│   │   │   │   ├── useUserInventory.js
-│   │   │   │   └── useUpdateProfile.js
+│   │   │   │   ├── useUserDeleteAccount.js
+│   │   │   │   ├── useUserGameProgress.js
+│   │   │   │   ├── useUserGameInventory.js
+│   │   │   │   └── useUserUpdateProfile.js
 │   │   │   └── users/
+│   │   │       ├── useAdminAllUsers.js
+│   │   │       ├── useAdminDeleteUser.js
+│   │   │       ├── useAdminUpdateUserRole.js
 │   │   │       ├── useAdminUserDetails.js
-│   │   │       ├── useAllUsers.js
-│   │   │       ├── useDeleteAccount.js
-│   │   │       ├── useDeleteUser.js
-│   │   │       ├── useUpdateUserRole.js
 │   │   │       └── useUserListFilters.js
 │   │   ├── constants/
 │   │   │   └── isekaiGame.js

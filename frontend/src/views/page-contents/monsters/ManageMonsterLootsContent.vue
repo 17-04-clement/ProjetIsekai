@@ -19,9 +19,29 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monster, loading: monsterLoading, error: monsterError, loadMonster } = useAdminMonsterDetails();
-    const { loots, loading: lootsLoading, error: lootsError, loadLoots } = useAdminMonsterLoots();
-    const { recherche, triPar, ordreTri, filteredLoots, toggleSort, resetFilters, sortIndicator } = useMonsterLootListFilters(loots);
+    const {
+        monster,
+        loading: monsterLoading,
+        error: monsterError,
+        loadMonster
+    } = useAdminMonsterDetails();
+
+    const {
+        loots,
+        loading: lootsLoading,
+        error: lootsError,
+        loadLoots
+    } = useAdminMonsterLoots();
+
+    const {
+        recherche,
+        triPar,
+        ordreTri,
+        filteredLoots,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useMonsterLootListFilters(loots);
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showDeleteModal = ref(false);
@@ -66,7 +86,7 @@
 
                 <div class="monster-title-container">
 
-                    <p v-if="monsterLoading">Chargement du donjon…</p>
+                    <p v-if="monsterLoading">Chargement des monstres du donjon…</p>
 
                     <div v-else-if="monsterError"> Impossible de charger les monstres du donjon.
 

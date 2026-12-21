@@ -17,8 +17,19 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monster, loading, error, loadMonster } = useAdminMonsterDetails();
-    const { loots, loading: lootsLoading, error: lootsError, loadLoots } = useAdminMonsterLoots();
+    const {
+        monster,
+        loading,
+        error,
+        loadMonster
+    } = useAdminMonsterDetails();
+
+    const {
+        loots,
+        loading: lootsLoading,
+        error: lootsError,
+        loadLoots
+    } = useAdminMonsterLoots();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');
@@ -129,37 +140,37 @@
 
                 <div class="stats-container">
 
-                    <div class="details-fact">
+                    <dl class="details-fact">
 
                         <dt>PV maximum</dt>
 
-                        <dd>{{ monster.max_health ? monster.max_health : '' }}</dd>
+                        <dd>{{ monster.max_health ?? '' }}</dd>
 
-                    </div>
+                    </dl>
 
-                    <div class="details-fact">
+                    <dl class="details-fact">
 
                         <dt>Attaque</dt>
 
-                        <dd>{{ monster.attack ? monster.attack : '' }}</dd>
+                        <dd>{{ monster.attack ?? '' }}</dd>
 
-                    </div>
+                    </dl>
 
-                    <div class="details-fact">
+                    <dl class="details-fact">
 
                         <dt>Défense</dt>
 
-                        <dd>{{ monster.defense ? monster.defense : '' }}</dd>
+                        <dd>{{ monster.defense ?? '' }}</dd>
 
-                    </div>
+                    </dl>
 
-                    <div class="details-fact">
+                    <dl class="details-fact">
 
                         <dt>Expérience accordée</dt>
 
-                        <dd>{{ monster.experience_reward ? monster.experience_reward : '' }}</dd>
+                        <dd>{{ monster.experience_reward ?? '' }}</dd>
 
-                    </div>
+                    </dl>
 
                 </div>
 

@@ -8,28 +8,28 @@ import api from '@/services/api.js';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useAllItems() {
+export function useAllAdminMonsters() {
 
     const { logout } = useAuth();
 
-    const items = ref([]);
+    const monsters = ref([]);
     const loading = ref(true);
     const error = ref(null);
 
-    async function loadItems() {
-
+    async function loadMonsters() {
+        
         loading.value = true;
         error.value = null;
 
         try {
 
-            const response = await api.get('/items');
+            const response = await api.get('/monsters/admin');
 
-            if (!Array.isArray(response.data.data)) {
-                throw new Error("La réponse de l’API des objets n’est pas une liste valide.");
+            if (!Array.isArray(response.data?.data)) {
+                throw new Error('La réponse de l’API des monstres est invalide.');
             }
 
-            items.value = response.data.data;
+            monsters.value = response.data.data;
 
         } catch (requestError) {
 
@@ -44,12 +44,12 @@ export function useAllItems() {
         };
     };
 
-    onMounted(loadItems);
+    onMounted(loadMonsters);
 
     return {
-        items,
+        monsters,
         loading,
         error,
-        loadItems
+        loadMonsters
     };
 };

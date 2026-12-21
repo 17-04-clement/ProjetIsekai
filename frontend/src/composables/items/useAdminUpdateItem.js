@@ -1,5 +1,5 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api.js';
@@ -9,20 +9,19 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de constante.
 const itemSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-const UINT32_MAX = 4294967295;
+const itemTypeAliases = new Map([
+    ['Butin', 'Ressource'],
+    ['Ressources', 'Ressource'],
+    ['Potions', 'Potion']
+]);
 const itemEffectTypes = new Set(['grant_experience', 'combat_potion_hp', 'combat_potion_mana']);
+const UINT32_MAX = 4294967295;
 
-// Déclaration de la/des variable(s) réactives utilisée(s) dans le composable.
-export function useCreateItem() {
+// Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
+export function useAdminUpdateItem() {
 
     const { logout } = useAuth();
 
-    const error = ref('');
-    const success = ref('');
-    const isSubmitting = ref(false);
-    const imageFile = ref(null);
-    const imageInput = ref(null);
-    const imagePreviewUrl = ref('');
     const form = reactive({
         slug: '',
         name: '',
@@ -31,7 +30,17 @@ export function useCreateItem() {
         effect_value: 0,
         sell_price: 0,
         description: '',
+        imageUrl: null
     });
+
+    const error = ref('');
+    const success = ref('');
+    const isLoading = ref(false);
+    const isLoaded = ref(false);
+    const isSubmitting = ref(false);
+    const imageFile = ref(null);
+    const imageInput = useTemplateRef('imageInput');
+    const imagePreviewUrl = ref('');
 
     function clearImagePreview() {
         if (imagePreviewUrl.value) {
@@ -40,23 +49,13 @@ export function useCreateItem() {
         }
     };
 
-    function resetForm() {
-
-        form.slug = '';
-        form.name = '';
-        form.type = '';
-        form.effect_type = '';
-        form.effect_value = 0;
-        form.sell_price = 0;
-        form.description = '';
+    function resetFileInput() {
         imageFile.value = null;
-
         clearImagePreview();
-
         if (imageInput.value) {
             imageInput.value.value = '';
         }
-    };
+    }
 
     function setImageFile(event) {
 
@@ -76,6 +75,68 @@ export function useCreateItem() {
     function clearMessages() {
         error.value = '';
         success.value = '';
+    }
+
+    let loadRequestId = 0;
+
+    async function loadItem(itemId) {
+        
+        const requestId = ++loadRequestId;
+
+        isLoading.value = true;
+        isLoaded.value = false;
+
+        clearMessages();
+
+        try {
+
+            const response = await api.get(`/items/${encodeURIComponent(itemId)}`);
+            const item = response.data?.data;
+
+            if (!item || typeof item !== 'object') {
+                throw new Error('Les données de l\'objet reçues sont invalides.');
+            }
+
+            if (requestId !== loadRequestId) {
+                return false;
+            }
+
+            form.slug = item.slug || '';
+            form.name = item.name || '';
+            form.type = itemTypeAliases.get(item.type) || item.type || '';
+            form.sell_price = item.sell_price || 0;
+            form.effect_type = item.effect_type || '';
+            form.effect_value = item.effect_value || 0;
+            form.description = item.description || '';
+            form.imageUrl = item.image_url ?? null;
+
+            resetFileInput();
+
+            isLoaded.value = true;
+            
+            return true;
+
+        } catch (requestError) {
+
+            if (requestId !== loadRequestId) {
+                return false;
+            }
+
+            const responseData = requestError.response?.data;
+
+            error.value = responseData?.message || requestError.message || 'Une erreur est survenue lors du chargement de l\'objet.';
+
+            if (requestError.response?.status === 401) {
+                await logout();
+            }
+
+            return false;
+
+        } finally {
+            if (requestId === loadRequestId) {
+                isLoading.value = false;
+            }
+        };
     };
 
     function validateForm() {
@@ -121,6 +182,21 @@ export function useCreateItem() {
             return false;
         }
 
+        if (sell_price === null || sell_price === undefined || sell_price === '') {
+            error.value = 'Le prix de vente de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (!Number.isFinite(Number(sell_price))) {
+            error.value = 'Le prix de vente doit être un nombre valide.';
+            return false;
+        }
+
+        if (Number(sell_price) < 0) {
+            error.value = 'Le prix de vente doit être positif ou égal à zéro.';
+            return false;
+        }
+
         if (type === 'Potion') {
 
             const effectType = form.effect_type.trim();
@@ -137,21 +213,6 @@ export function useCreateItem() {
             }
         }
 
-        if (sell_price === null || sell_price === undefined || sell_price === '') {
-            error.value = 'Le prix de vente de l\'objet est obligatoire.';
-            return false;
-        }
-
-        if (!Number.isFinite(Number(sell_price))) {
-            error.value = 'Le prix de vente doit être un nombre valide.';
-            return false;
-        }
-
-        if (Number(sell_price) < 0) {
-            error.value = 'Le prix de vente doit être positif ou égal à zéro.';
-            return false;
-        }
-
         if (!description) {
             error.value = 'La description de l\'objet est obligatoire.';
             return false;
@@ -162,17 +223,12 @@ export function useCreateItem() {
             return false;
         }
 
-        if (!imageFile.value) {
-            error.value = 'L\'image de l\'objet est obligatoire.';
-            return false;
-        }
-
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
+        if (imageFile.value && !['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
             error.value = "L'image doit être au format JPEG, PNG ou WebP.";
             return false;
         }
 
-        if (imageFile.value.size > 5 * 1024 * 1024) {
+        if (imageFile.value && imageFile.value.size > 5 * 1024 * 1024) {
             error.value = "L'image ne doit pas dépasser 5 Mo.";
             return false;
         }
@@ -180,9 +236,9 @@ export function useCreateItem() {
         return true;
     };
 
-    async function createItem() {
+    async function updateItem(itemId) {
 
-        if (isSubmitting.value) {
+        if (isLoading.value || !isLoaded.value || isSubmitting.value) {
             return false;
         }
 
@@ -205,17 +261,25 @@ export function useCreateItem() {
             if (form.type === 'Potion') {
                 itemData.append('effect_type', form.effect_type.trim());
                 itemData.append('effect_value', String(form.effect_value));
+            } else {
+                itemData.append('effect_type', '');
+                itemData.append('effect_value', '');
             }
 
-            itemData.append('sell_price', Number(form.sell_price));
+            itemData.append('sell_price', String(form.sell_price));
             itemData.append('description', form.description.trim());
-            itemData.append('image', imageFile.value);
 
-            const response = await api.post('/items', itemData);
+            if (imageFile.value) {
+                itemData.append('image', imageFile.value);
+            }
 
-            success.value = response.data.message || 'L\'objet a été créé avec succès.';
+            const response = await api.patch(`/items/${encodeURIComponent(itemId)}`, itemData);
 
-            resetForm();
+            form.imageUrl = response.data?.data?.image_url ?? form.imageUrl;
+
+            success.value = response.data.message || 'L\'objet a été modifié avec succès.';
+
+            resetFileInput(); // Conserve les données modifiées à l'écran
 
             return true;
 
@@ -227,7 +291,7 @@ export function useCreateItem() {
             if (Array.isArray(validationDetails) && validationDetails.length > 0) {
                 error.value = `${responseData.message}: ${validationDetails.map((detail) => detail.message).join(' ')}`;
             } else {
-                error.value = responseData?.message || 'Une erreur est survenue lors de la création de l\'objet.';
+                error.value = responseData?.message || 'Une erreur est survenue lors de la modification de l\'objet.';
             }
 
             if (requestError.response?.status === 401) {
@@ -245,12 +309,15 @@ export function useCreateItem() {
         form,
         error,
         success,
+        isLoading,
+        isLoaded,
         isSubmitting,
         imageFile,
         imagePreviewUrl,
         imageInput,
         setImageFile,
-        createItem,
+        loadItem,
+        updateItem,
         clearMessages
     };
 };

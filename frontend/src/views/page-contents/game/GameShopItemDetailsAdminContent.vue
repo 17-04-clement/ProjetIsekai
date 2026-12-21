@@ -7,7 +7,7 @@
     import { useRoute } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useShopInventory } from '@/composables/game/useShopInventory.js';
+    import { useUserShopInventory } from '@/composables/game/useUserShopInventory.js';
 
     // Importation du/des fonction(s) utilitaire(s)
     import { formatDate } from '@/utils/helpers.js';
@@ -21,7 +21,7 @@
         itemLoading,
         shopError,
         getSelectedItemShopInventory
-    } = useShopInventory({ isAdmin: true, autoLoad: false });
+    } = useUserShopInventory({ isAdmin: true, autoLoad: false });
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');

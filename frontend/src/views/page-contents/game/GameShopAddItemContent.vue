@@ -4,12 +4,26 @@
     import { computed, reactive, ref } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAllItems } from '@/composables/items/useAllItems.js';
-    import { useShopInventory } from '@/composables/game/useShopInventory.js';
+    import { useUserAllItems } from '@/composables/items/useUserAllItems.js';
+    import { useUserShopInventory } from '@/composables/game/useUserShopInventory.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { items, loading: itemsLoading, error: itemsError, loadItems } = useAllItems();
-    const { shopInventory, shopLoading, shopError, shopLoadError, isMutating, loadShopInventory, addItemShopInventory } = useShopInventory({ isAdmin: true });
+    const {
+        items,
+        loading: itemsLoading,
+        error: itemsError,
+        loadItems
+    } = useUserAllItems();
+
+    const {
+        shopInventory,
+        shopLoading,
+        shopError,
+        shopLoadError,
+        isMutating,
+        loadShopInventory,
+        addItemShopInventory
+    } = useUserShopInventory({ isAdmin: true });
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const successMessage = ref('');

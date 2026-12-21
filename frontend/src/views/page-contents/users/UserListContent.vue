@@ -7,7 +7,7 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAllUsers } from '@/composables/users/useAllUsers.js';
+    import { useAdminAllUsers } from '@/composables/users/useAdminAllUsers.js';
     import { useUserListFilters } from '@/composables/users/useUserListFilters.js';
     import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
@@ -23,8 +23,24 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { users, loading, error, loadUsers } = useAllUsers()
-    const { recherche, filtreGenre, filtreRole, triPar, ordreTri, filteredUsers, toggleSort, resetFilters, sortIndicator } = useUserListFilters(users, route, router);
+    const {
+        users,
+        loading,
+        error,
+        loadUsers
+    } = useAdminAllUsers();
+
+    const {
+        recherche,
+        filtreGenre,
+        filtreRole,
+        triPar,
+        ordreTri,
+        filteredUsers,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useUserListFilters(users, route, router);
 
     const collectionContainer = ref(null);
     useAdminTableScroll(collectionContainer, loading, ['admin-user-details']);

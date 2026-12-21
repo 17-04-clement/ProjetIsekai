@@ -7,7 +7,7 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAdminDungeons } from '@/composables/dungeons/useAdminDungeons.js';
+    import { useAdminAllDungeons } from '@/composables/dungeons/useAdminAllDungeons.js';
     import { useDungeonListFilters } from '@/composables/dungeons/useDungeonListFilters.js';
     import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
@@ -22,8 +22,23 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { dungeons, loading, error, loadDungeons } = useAdminDungeons();
-    const { recherche, filtreActive, triPar, ordreTri, filteredDungeons, toggleSort, resetFilters, sortIndicator } = useDungeonListFilters(dungeons, route, router);
+    const {
+        dungeons,
+        loading,
+        error,
+        loadDungeons
+    } = useAdminAllDungeons();
+
+    const {
+        recherche,
+        filtreActive,
+        triPar,
+        ordreTri,
+        filteredDungeons,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useDungeonListFilters(dungeons, route, router);
 
     const collectionContainer = ref(null);
     useAdminTableScroll(collectionContainer, loading, ['admin-dungeon-details', 'admin-manage-dungeon-monsters', 'admin-update_dungeon']);

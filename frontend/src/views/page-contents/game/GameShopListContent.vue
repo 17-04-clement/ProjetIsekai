@@ -7,7 +7,7 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useShopInventory } from '@/composables/game/useShopInventory.js';
+    import { useUserShopInventory } from '@/composables/game/useUserShopInventory.js';
     import { useShopListFilter } from '@/composables/game/useShopListFilter.js';
     import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
@@ -23,8 +23,22 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { shopInventory, shopLoading, shopError, loadShopInventory } = useShopInventory({ isAdmin: true });
-    const { recherche, triPar, ordreTri, filteredItems, toggleSort, resetFilters, sortIndicator } = useShopListFilter(shopInventory, route, router);
+    const {
+        shopInventory,
+        shopLoading,
+        shopError,
+        loadShopInventory
+    } = useUserShopInventory({ isAdmin: true });
+
+    const {
+        recherche,
+        triPar,
+        ordreTri,
+        filteredItems,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useShopListFilter(shopInventory, route, router);
 
     const collectionContainer = ref(null);
     useAdminTableScroll(collectionContainer, shopLoading, ['admin-shop-item-details']);

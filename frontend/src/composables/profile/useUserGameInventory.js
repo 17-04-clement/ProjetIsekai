@@ -8,7 +8,7 @@ import api from '@/services/api';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useUserInventory() {
+export function useUserGameInventory() {
 
     const { logout } = useAuth();
 
@@ -111,8 +111,6 @@ export function useUserInventory() {
             const response = await api.get(`/me/inventory/${itemId}`);
 
             itemSelected.value = response.data.data;
-
-            console.log(itemSelected.value);
 
         } catch (requestError) {
 

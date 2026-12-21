@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useDeleteUser } from '@/composables/users/useDeleteUser.js';
+    import { useAdminDeleteUser } from '@/composables/users/useAdminDeleteUser.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -21,7 +21,11 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleDeleteUser, isLoading } = useDeleteUser();
+    const {
+        handleDeleteUser,
+        isLoading,
+        error
+    } = useAdminDeleteUser();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);
@@ -52,6 +56,8 @@
         :title="isDeleted ? 'Aventurier supprimé' : 'Bonjour aventurier admin !'"
         @close="$emit('close')"
     >
+
+        <p v-if="error" class="error-message">{{ error }}</p>
 
         <div v-if="isDeleted" class="delete-success" role="status" aria-live="polite">
 

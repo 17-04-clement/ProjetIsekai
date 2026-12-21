@@ -4,7 +4,7 @@
     import { reactive, ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUpdateMonsterLoot } from '@/composables/monsters/useUpdateMonsterLoot.js';
+    import { useAdminMonsterLoots } from '@/composables/monsters/useAdminMonsterLoots.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -23,7 +23,13 @@
     const emit = defineEmits(['close', 'updated']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { updateMonsterLoot, isLoading,  error, successMessage } = useUpdateMonsterLoot();
+    const {
+        updateMonsterLoot,
+        isSubmitting,
+        actionError,
+        successMessage,
+        clearActionMessages
+    } = useAdminMonsterLoots();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isUpdated = ref(false);
@@ -52,8 +58,7 @@
                 form.quantity_min = Number(loot.quantity_min);
                 form.quantity_max = Number(loot.quantity_max);
                 isUpdated.value = false;
-                error.value = '';
-                successMessage.value = '';
+                clearActionMessages();
             }
         }
     );
@@ -93,7 +98,7 @@
                 max="100"
                 step="0.01"
                 required
-                :disabled="isLoading"
+                :disabled="isSubmitting"
             >
 
             <label for="monster-loot-quantity-min">Quantité minimale</label>
@@ -106,7 +111,7 @@
                 max="4294967295"
                 step="1"
                 required
-                :disabled="isLoading"
+                :disabled="isSubmitting"
             >
 
             <label for="monster-loot-quantity-max">Quantité maximale</label>
@@ -119,18 +124,18 @@
                 max="4294967295"
                 step="1"
                 required
-                :disabled="isLoading"
+                :disabled="isSubmitting"
             >
 
-            <p v-if="error" class="modal-error" role="alert">{{ error }}</p>
+            <p v-if="actionError " class="modal-error" role="alert">{{ actionError }}</p>
 
             <div class="modal-actions">
 
-                <button type="submit" class="modal-button confirm-button" :disabled="isLoading">
-                    {{ isLoading ? 'Modification…' : 'Enregistrer' }}
+                <button type="submit" class="modal-button confirm-button" :disabled="isSubmitting">
+                    {{ isSubmitting ? 'Modification…' : 'Enregistrer' }}
                 </button>
 
-                <button type="button" class="modal-button cancel-button" :disabled="isLoading" @click="$emit('close')">
+                <button type="button" class="modal-button cancel-button" :disabled="isSubmitting" @click="$emit('close')">
                     Annuler
                 </button>
 

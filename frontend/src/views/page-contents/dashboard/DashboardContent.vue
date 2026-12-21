@@ -1,15 +1,21 @@
 <script setup>
 
     // Importation du/des composable(s) pour le composant.
-    import { useCurrentUser } from '@/composables/profile/useCurrentUser.js';
+    import { useUserCurrent } from '@/composables/profile/useUserCurrent.js';
     import { useAuth } from '@/composables/auth/useAuth.js';
 
     // Importation du/des fonction(s) utilitaire(s)
     import { formatKey } from '@/utils/helpers.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user, loading } = useCurrentUser();
-    const { logout } = useAuth();
+    const {
+        user,
+        loading
+    } = useUserCurrent();
+
+    const {
+        logout
+    } = useAuth();
 
 </script>
 

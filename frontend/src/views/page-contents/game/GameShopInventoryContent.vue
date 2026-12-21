@@ -4,9 +4,9 @@
     import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useShopInventory } from '@/composables/game/useShopInventory';
-    import { useUserInventory } from '@/composables/profile/useUserInventory';
-    import { useIsekaiGame } from '@/composables/game/useIsekaiGame';
+    import { useUserShopInventory } from '@/composables/game/useUserShopInventory';
+    import { useUserGameInventory } from '@/composables/profile/useUserGameInventory';
+    import { useUserIsekaiGame } from '@/composables/game/useUserIsekaiGame';
 
     // Importation du/des composant(s) utilisé(s) dans ce composant.
     import InventoryWrapper from '@/components/game/InventoryWrapper.vue';
@@ -25,7 +25,7 @@
         itemShopSelected,
         getSelectedItemShopInventory,
         buySelectedItemShopInventory
-    } = useShopInventory();
+    } = useUserShopInventory();
 
     const {
         userInventory,
@@ -35,12 +35,12 @@
         itemSelected,
         getSelectedUserInventoryItem,
         sellItemFromInventory
-    } = useUserInventory();
+    } = useUserGameInventory();
 
     const {
         gold,
         loadGameProgress
-    } = useIsekaiGame();
+    } = useUserIsekaiGame();
 
     let feedbackTimer = null;
 

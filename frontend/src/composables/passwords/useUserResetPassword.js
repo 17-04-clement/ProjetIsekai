@@ -8,7 +8,7 @@ import { useRoute, useRouter } from "vue-router";
 import api from '@/services/api';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useResetPassword() {
+export function useUserResetPassword() {
 
     const route = useRoute();
     const router = useRouter();

@@ -1,5 +1,5 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api.js';
@@ -10,7 +10,7 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 // Déclaration de constante.
 const dungeonIdPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
-export function useCreateDungeon() {
+export function useAdminCreateDungeon() {
 
     const { logout } = useAuth();
 
@@ -18,7 +18,7 @@ export function useCreateDungeon() {
     const success = ref('');
     const isSubmitting = ref(false);
     const imageFile = ref(null);
-    const imageInput = ref(null);
+    const imageInput = useTemplateRef('imageInput');
     const imagePreviewUrl = ref('');
     const form = reactive({
         id: '',

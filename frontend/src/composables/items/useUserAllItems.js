@@ -8,28 +8,28 @@ import api from '@/services/api.js';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useAdminDungeons() {
-    
+export function useUserAllItems() {
+
     const { logout } = useAuth();
 
-    const dungeons = ref([]);
+    const items = ref([]);
     const loading = ref(true);
     const error = ref(null);
 
-    async function loadDungeons() {
+    async function loadItems() {
 
         loading.value = true;
         error.value = null;
 
         try {
 
-            const response = await api.get('/dungeons/admin');
+            const response = await api.get('/items');
 
             if (!Array.isArray(response.data.data)) {
-                throw new Error("La réponse de l’API des donjons n’est pas une liste valide.");
+                throw new Error("La réponse de l’API des objets n’est pas une liste valide.");
             }
 
-            dungeons.value = response.data.data;
+            items.value = response.data.data;
 
         } catch (requestError) {
 
@@ -44,12 +44,12 @@ export function useAdminDungeons() {
         };
     };
 
-    onMounted(loadDungeons);
+    onMounted(loadItems);
 
     return {
-        dungeons,
+        items,
         loading,
         error,
-        loadDungeons
+        loadItems
     };
 };

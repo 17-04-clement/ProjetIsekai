@@ -4,7 +4,7 @@
     import { useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useIsekaiGame } from '@/composables/game/useIsekaiGame.js';
+    import { useUserIsekaiGame } from '@/composables/game/useUserIsekaiGame.js';
 
     // Récupération de la route actuelle et/ou du routeur pour gérer la navigation.
     const router = useRouter();
@@ -33,7 +33,7 @@
         enterGameHub,
         retryProfileLoad,
         loadDungeons
-    } = useIsekaiGame();
+    } = useUserIsekaiGame();
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function openDungeonDetails(event, dungeonId) {

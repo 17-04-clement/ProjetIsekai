@@ -1,5 +1,5 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api.js';
@@ -11,7 +11,7 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 const monsterSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useCreateMonster() {
+export function useAdminCreateMonster() {
 
     const { logout } = useAuth();
 
@@ -20,7 +20,7 @@ export function useCreateMonster() {
     const createdMonsterId = ref(null);
     const isSubmitting = ref(false);
     const imageFile = ref(null);
-    const imageInput = ref(null);
+    const imageInput = useTemplateRef('imageInput');
     const imagePreviewUrl = ref('');
     const form = reactive({
         slug: '',

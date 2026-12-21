@@ -84,6 +84,7 @@ Le projet repose sur :
 - Vue Router
 - @vueuse/head
 - Axios
+- ESLint
 - CSS
 - Variables d'environnement Vite (`VITE_API_URL`) pour configurer l'URL de l'API
 

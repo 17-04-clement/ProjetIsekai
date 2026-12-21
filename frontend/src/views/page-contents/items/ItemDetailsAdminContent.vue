@@ -16,7 +16,12 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { item, loading, error, loadItem } = useAdminItemDetails();
+    const {
+        item,
+        loading,
+        error,
+        loadItem
+    } = useAdminItemDetails();
     
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');

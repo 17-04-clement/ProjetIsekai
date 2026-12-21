@@ -4,7 +4,7 @@
     import { ref } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useCreateItem } from '@/composables/items/useCreateItem.js';
+    import { useAdminCreateItem } from '@/composables/items/useAdminCreateItem.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -19,7 +19,7 @@
         setImageFile,
         createItem,
         clearMessages
-    } = useCreateItem();
+    } = useAdminCreateItem();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);
@@ -40,7 +40,7 @@
 
         if (form.type !== 'Potion') {
             form.effect_type = '';
-            form.effect_value = '';
+            form.effect_value = 0;
         }
     };
 
@@ -75,7 +75,7 @@
 
                         <div class="slug">
 
-                            <label class="required" for="item_slug">Slug du objet : </label>
+                            <label class="required" for="item_slug">Slug de l'objet : </label>
 
                             <input
                                 v-model="form.slug"
@@ -166,6 +166,7 @@
                             <input
                                 id="item_effect_value"
                                 v-model.number="form.effect_value"
+                                @input="clearMessages"
                                 class="input-form"
                                 type="number"
                                 min="1"
@@ -183,6 +184,7 @@
                             <input
                                 id="shop-item-new-sell-price"
                                 v-model.number="form.sell_price"
+                                @input="clearMessages"
                                 class="input-form"
                                 type="number"
                                 min="0"

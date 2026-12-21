@@ -7,7 +7,7 @@
     import { useRoute } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUpdateItem } from '@/composables/items/useUpdateItem.js';
+    import { useAdminUpdateItem } from '@/composables/items/useAdminUpdateItem.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -28,7 +28,7 @@
         loadItem,
         updateItem,
         clearMessages
-    } = useUpdateItem();
+    } = useAdminUpdateItem();
     
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);
@@ -42,7 +42,9 @@
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(() => route.params.id,
-        (itemId) => loadItem(itemId),
+        (itemId) => {
+            if (itemId) loadItem(itemId);
+        },
         { immediate: true }
     );
 
@@ -148,6 +150,45 @@
 
                         </div>
 
+                        <div v-if="form.type === 'Potion'" class="item-effect-fields">
+
+                            <label class="required" for="item_effect_type">Effet de la potion :</label>
+
+                            <select
+                                v-model="form.effect_type"
+                                class="input-form"
+                                @change="clearMessages"
+                                id="item_effect_type"
+                                name="item_effect_type"
+                                required
+                            >
+
+                                <option value="">-- Sélectionnez un type --</option>
+
+                                <option value="grant_experience">Experience utilisable</option>
+
+                                <option value="combat_potion_hp">Potion de vie en combat</option>
+
+                                <option value="combat_potion_mana">Potion de mana en combat</option>
+
+                            </select>
+
+                            <label class="required" for="item_effect_value">Valeur de l'effet :</label>
+
+                            <input
+                                id="item_effect_value"
+                                v-model.number="form.effect_value"
+                                class="input-form"
+                                @input="clearMessages"
+                                type="number"
+                                min="1"
+                                max="4294967295"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
                         <div class="prix-de-vente">
 
                             <label for="shop-item-new-sell-price">Prix de vente (pièces d’or 🪙)</label>
@@ -156,6 +197,7 @@
                                 id="shop-item-new-sell-price"
                                 v-model.number="form.sell_price"
                                 class="input-form"
+                                @input="clearMessages"
                                 type="number"
                                 min="0"
                                 max="4294967295"

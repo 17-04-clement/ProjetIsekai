@@ -4,7 +4,7 @@ import { ref } from 'vue';
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api';
 
-export function useDeleteDungeon() {
+export function useAdminDeleteDungeon() {
 
     const isLoading = ref(false);
     const error = ref(null);

@@ -1,5 +1,5 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue';
 
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api.js';
@@ -9,39 +9,52 @@ import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de constante.
 const itemSlugPattern = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-const itemTypeAliases = new Map([
-    ['Butin', 'Ressource'],
-    ['Ressources', 'Ressource'],
-    ['Potions', 'Potion']
-]);
+const UINT32_MAX = 4294967295;
+const itemEffectTypes = new Set(['grant_experience', 'combat_potion_hp', 'combat_potion_mana']);
 
-// Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useUpdateItem() {
+// Déclaration de la/des variable(s) réactives utilisée(s) dans le composable.
+export function useAdminCreateItem() {
 
     const { logout } = useAuth();
 
+    const error = ref('');
+    const success = ref('');
+    const isSubmitting = ref(false);
+    const imageFile = ref(null);
+    const imageInput = useTemplateRef('imageInput');
+    const imagePreviewUrl = ref('');
     const form = reactive({
         slug: '',
         name: '',
         type: '',
+        effect_type: '',
+        effect_value: 0,
         sell_price: 0,
         description: '',
-        imageUrl: null
     });
-
-    const error = ref('');
-    const success = ref('');
-    const isLoading = ref(false);
-    const isLoaded = ref(false);
-    const isSubmitting = ref(false);
-    const imageFile = ref(null);
-    const imageInput = ref(null);
-    const imagePreviewUrl = ref('');
 
     function clearImagePreview() {
         if (imagePreviewUrl.value) {
             URL.revokeObjectURL(imagePreviewUrl.value);
             imagePreviewUrl.value = '';
+        }
+    };
+
+    function resetForm() {
+
+        form.slug = '';
+        form.name = '';
+        form.type = '';
+        form.effect_type = '';
+        form.effect_value = 0;
+        form.sell_price = 0;
+        form.description = '';
+        imageFile.value = null;
+
+        clearImagePreview();
+
+        if (imageInput.value) {
+            imageInput.value.value = '';
         }
     };
 
@@ -63,71 +76,6 @@ export function useUpdateItem() {
     function clearMessages() {
         error.value = '';
         success.value = '';
-    }
-
-    let loadRequestId = 0;
-
-    async function loadItem(itemId) {
-        
-        const requestId = ++loadRequestId;
-
-        isLoading.value = true;
-        isLoaded.value = false;
-
-        clearMessages();
-
-        try {
-
-            const response = await api.get(`/items/${encodeURIComponent(itemId)}`);
-            const item = response.data?.data;
-
-            if (!item || typeof item !== 'object') {
-                throw new Error('Les données de l\'objet reçues sont invalides.');
-            }
-
-            if (requestId !== loadRequestId) {
-                return false;
-            }
-
-            form.slug = item.slug || '';
-            form.name = item.name || '';
-            form.type = itemTypeAliases.get(item.type) || item.type || '';
-            form.sell_price = item.sell_price || 0;
-            form.description = item.description || '';
-            form.imageUrl = item.image_url ?? null;
-            imageFile.value = null;
-
-            clearImagePreview();
-
-            if (imageInput.value) {
-                imageInput.value.value = '';
-            }
-
-            isLoaded.value = true;
-            
-            return true;
-
-        } catch (requestError) {
-
-            if (requestId !== loadRequestId) {
-                return false;
-            }
-
-            const responseData = requestError.response?.data;
-
-            error.value = responseData?.message || requestError.message || 'Une erreur est survenue lors du chargement de l\'objet.';
-
-            if (requestError.response?.status === 401) {
-                await logout();
-            }
-
-            return false;
-
-        } finally {
-            if (requestId === loadRequestId) {
-                isLoading.value = false;
-            }
-        };
     };
 
     function validateForm() {
@@ -144,7 +92,7 @@ export function useUpdateItem() {
         }
 
         if (slug.length > 64) {
-            error.value = 'Le slugde l\'objet ne peut pas dépasser 64 caractères.';
+            error.value = 'Le slug de l\'objet ne peut pas dépasser 64 caractères.';
             return false;
         }
 
@@ -173,6 +121,22 @@ export function useUpdateItem() {
             return false;
         }
 
+        if (type === 'Potion') {
+
+            const effectType = form.effect_type.trim();
+            const effectValue = Number(form.effect_value);
+
+            if (!itemEffectTypes.has(effectType)) {
+                error.value = 'Sélectionnez un effet valide pour la potion.';
+                return false;
+            }
+
+            if (!Number.isInteger(effectValue) || effectValue < 1 || effectValue > UINT32_MAX) {
+                error.value = 'La valeur de l\'effet doit être un entier supérieur à zéro.';
+                return false;
+            }
+        }
+
         if (sell_price === null || sell_price === undefined || sell_price === '') {
             error.value = 'Le prix de vente de l\'objet est obligatoire.';
             return false;
@@ -198,12 +162,17 @@ export function useUpdateItem() {
             return false;
         }
 
-        if (imageFile.value && !['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
+        if (!imageFile.value) {
+            error.value = 'L\'image de l\'objet est obligatoire.';
+            return false;
+        }
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.value.type)) {
             error.value = "L'image doit être au format JPEG, PNG ou WebP.";
             return false;
         }
 
-        if (imageFile.value && imageFile.value.size > 5 * 1024 * 1024) {
+        if (imageFile.value.size > 5 * 1024 * 1024) {
             error.value = "L'image ne doit pas dépasser 5 Mo.";
             return false;
         }
@@ -211,9 +180,9 @@ export function useUpdateItem() {
         return true;
     };
 
-    async function updateItem(itemId) {
+    async function createItem() {
 
-        if (isLoading.value || !isLoaded.value || isSubmitting.value) {
+        if (isSubmitting.value) {
             return false;
         }
 
@@ -227,42 +196,26 @@ export function useUpdateItem() {
 
         try {
 
-            const itemData = {
-                name: form.name.trim(),
-                slug: form.slug.trim(),
-                type: form.type.trim(),
-                sell_price: form.sell_price,
-                description: form.description.trim()
-            };
+            const itemData = new FormData();
 
-            let response;
+            itemData.append('slug', form.slug.trim());
+            itemData.append('name', form.name.trim());
+            itemData.append('type', form.type.trim());
 
-            if (imageFile.value) {
-
-                const formData = new FormData();
-
-                Object.entries(itemData).forEach(([field, value]) => {
-                    formData.append(field, String(value));
-                });
-
-                formData.append('image', imageFile.value);
-
-                response = await api.patch(`/items/${itemId}`, formData);
-
-            } else {
-                response = await api.patch(`/items/${itemId}`, itemData);
+            if (form.type === 'Potion') {
+                itemData.append('effect_type', form.effect_type.trim());
+                itemData.append('effect_value', String(form.effect_value));
             }
 
-            form.imageUrl = response.data?.data?.image_url ?? form.imageUrl;
-            imageFile.value = null;
+            itemData.append('sell_price', String(form.sell_price));
+            itemData.append('description', form.description.trim());
+            itemData.append('image', imageFile.value);
 
-            clearImagePreview();
+            const response = await api.post('/items', itemData);
 
-            if (imageInput.value) {
-                imageInput.value.value = '';
-            }
+            success.value = response.data.message || 'L\'objet a été créé avec succès.';
 
-            success.value = response.data.message || 'L\'objet  a été modifié avec succès.';
+            resetForm();
 
             return true;
 
@@ -274,7 +227,7 @@ export function useUpdateItem() {
             if (Array.isArray(validationDetails) && validationDetails.length > 0) {
                 error.value = `${responseData.message}: ${validationDetails.map((detail) => detail.message).join(' ')}`;
             } else {
-                error.value = responseData?.message || 'Une erreur est survenue lors de la modification de l\'objet.';
+                error.value = responseData?.message || 'Une erreur est survenue lors de la création de l\'objet.';
             }
 
             if (requestError.response?.status === 401) {
@@ -292,15 +245,12 @@ export function useUpdateItem() {
         form,
         error,
         success,
-        isLoading,
-        isLoaded,
         isSubmitting,
         imageFile,
         imagePreviewUrl,
         imageInput,
         setImageFile,
-        loadItem,
-        updateItem,
+        createItem,
         clearMessages
     };
 };

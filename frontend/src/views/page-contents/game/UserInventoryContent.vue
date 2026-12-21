@@ -4,7 +4,7 @@
     import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUserInventory } from '@/composables/profile/useUserInventory';
+    import { useUserGameInventory } from '@/composables/profile/useUserGameInventory';
 
     // Importation du/des composant(s) utilisé(s) dans ce composant.
     import InventoryWrapper from '@/components/game/InventoryWrapper.vue';
@@ -21,7 +21,7 @@
         itemSelected,
         getSelectedUserInventoryItem,
         useItemFromInventory,
-    } = useUserInventory();
+    } = useUserGameInventory();
 
     // Déclaration des constantes pour la notification (toast) et du délai anti-spam.
     let feedbackTimer = null;
@@ -57,7 +57,7 @@
             setTimeout(() => {
                 feedback.value = { type, message };
                 feedbackTimer = setTimeout(closeToast, COOLDOWN_MS);
-            }, 50); // 50ms suffisent pour déclencher la transition Vue
+            }, 50);
 
         } else {
             feedback.value = { type, message };
@@ -111,7 +111,7 @@
             // On attend la fin du délai avant de réactiver le bouton
             clearTimeout(cooldownTimer);
             cooldownTimer = setTimeout(() => { isUsingItem.value = false; }, COOLDOWN_MS);
-        }
+        };
     };
 
     const handleKeydown = (event) => {

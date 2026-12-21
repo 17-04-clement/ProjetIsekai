@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useDeleteMonsterLoot } from '@/composables/monsters/useDeleteMonsterLoot.js';
+    import { useAdminMonsterLoots } from '@/composables/monsters/useAdminMonsterLoots.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -24,7 +24,13 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { deleteMonsterLoot, isLoading, error, successMessage } = useDeleteMonsterLoot();
+    const {
+        deleteMonsterLoot,
+        isSubmitting,
+        actionError,
+        successMessage,
+        clearActionMessages
+    } = useAdminMonsterLoots();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);
@@ -43,8 +49,7 @@
     watch(() => props.visible, (visible) => {
         if (visible) {
             isDeleted.value = false;
-            error.value = '';
-            successMessage.value = '';
+            clearActionMessages();
         }
     });
 
@@ -81,15 +86,15 @@
 
             </div>
 
-            <p v-if="error" class="modal-error" role="alert">{{ error }}</p>
+            <p v-if="actionError" class="modal-error" role="alert">{{ actionError }}</p>
 
             <div class="modal-actions">
 
-                <button type="button" class="modal-button confirm-button" :disabled="isLoading" @click="confirmDelete">
-                    {{ isLoading ? 'Retrait…' : 'Oui, retirer' }}
+                <button type="button" class="modal-button confirm-button" :disabled="isSubmitting" @click="confirmDelete">
+                    {{ isSubmitting ? 'Retrait…' : 'Oui, retirer' }}
                 </button>
 
-                <button type="button" class="modal-button cancel-button" :disabled="isLoading" @click="$emit('close')">
+                <button type="button" class="modal-button cancel-button" :disabled="isSubmitting" @click="$emit('close')">
                     Annuler
                 </button>
 

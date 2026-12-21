@@ -2,13 +2,13 @@
 
     // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
     import { ref, watch } from 'vue';
-    
+
     // Importation du/des fonctionnalité(s) de Vue Router pour consulter la route actuelle et/ou gérer la navigation.
     import { useRoute } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
     import { useDungeonMonsterListFilters } from '@/composables/dungeons/useDungeonMonsterListFilters.js';
-    import { useAdminDungeonDetails } from '@/composables/dungeons/useAdminDungeonDetails'; 
+    import { useAdminDungeonDetails } from '@/composables/dungeons/useAdminDungeonDetails.js';
     import { useAdminDungeonMonsters } from '@/composables/dungeons/useAdminDungeonMonsters.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
@@ -19,9 +19,30 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { dungeon, loading: dungeonLoading, error: dungeonError, loadDungeon } = useAdminDungeonDetails();
-    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useAdminDungeonMonsters();
-    const { recherche, triPar, ordreTri, filteredMonsters, toggleSort, resetFilters, sortIndicator } = useDungeonMonsterListFilters(monsters);
+    const {
+        dungeon,
+        loading:
+        dungeonLoading,
+        error: dungeonError,
+        loadDungeon
+    } = useAdminDungeonDetails();
+
+    const {
+        monsters,
+        loading: monstersLoading,
+        error: monstersError,
+        loadMonsters
+    } = useAdminDungeonMonsters();
+
+    const {
+        recherche,
+        triPar,
+        ordreTri,
+        filteredMonsters,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useDungeonMonsterListFilters(monsters);
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showDeleteModal = ref(false);

@@ -5,27 +5,25 @@ import { ref } from 'vue';
 import api from '@/services/api';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useUpdateUserRole() {
+export function useAdminDeleteUser() {
 
     const isLoading = ref(false);
     const error = ref(null);
 
-    const handleUpdateUserRole = async (userId, newRole) => {
+    const handleDeleteUser = async (userId) => {
 
         isLoading.value = true;
         error.value = null;
 
         try {
 
-            const payload = typeof newRole === 'string' ? { role: newRole } : newRole;
-
-            await api.patch(`/users/update-role/${userId}`, payload);
+            await api.delete(`/users/${userId}`);
 
             return true;
 
         } catch (err) {
 
-            error.value = err.response?.data?.message || err.message;
+            error.value = err;
 
             return false;
 
@@ -35,7 +33,7 @@ export function useUpdateUserRole() {
     };
 
     return {
-        handleUpdateUserRole,
+        handleDeleteUser,
         isLoading,
         error
     };

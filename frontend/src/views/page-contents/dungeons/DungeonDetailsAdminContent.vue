@@ -17,8 +17,20 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { dungeon, loading, error, loadDungeon } = useAdminDungeonDetails();
-    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useAdminDungeonMonsters();
+    const {
+        dungeon,
+        loading,
+        error,
+        loadDungeon
+    } = useAdminDungeonDetails();
+
+    const {
+        monsters,
+        loading: monstersLoading,
+        error:
+        monstersError,
+        loadMonsters
+    } = useAdminDungeonMonsters();
     
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');
@@ -162,7 +174,7 @@
 
                     <ul class="dungeon-monsters-list" v-else>
 
-                        <li class="dungeon-monsters" v-for="monster in monsters" :key="monster.id">
+                        <li class="dungeon-monsters" v-for="monster in monsters" :key="monster.position">
 
                             <img v-if="monster.image_url" :src="monster.image_url" :alt="''" loading="lazy" width="60" height="60">
                             {{ monster.name }}

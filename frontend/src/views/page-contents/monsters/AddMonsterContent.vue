@@ -7,7 +7,7 @@
     import { useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useCreateMonster } from '@/composables/monsters/useCreateMonster.js';
+    import { useAdminCreateMonster } from '@/composables/monsters/useAdminCreateMonster.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -16,7 +16,17 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, error, success, createdMonsterId, isSubmitting, imagePreviewUrl, setImageFile, createMonster, clearMessages } = useCreateMonster();
+    const {
+        form,
+        error,
+        success,
+        createdMonsterId,
+        isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
+        createMonster,
+        clearMessages
+    } = useAdminCreateMonster();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);

@@ -7,15 +7,26 @@
     import { useRoute } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useMonsterDetails } from '@/composables/monsters/useMonsterDetails.js';
+    import { useUserMonsterDetails } from '@/composables/monsters/useUserMonsterDetails.js';
     import { useUserMonsterLoots } from '@/composables/monsters/useUserMonsterLoots.js';
 
     // Récupération de la route actuelle et/ou du routeur pour gérer la navigation.
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monster, loading, error, loadMonster } = useMonsterDetails();
-    const { loots, loading: lootsLoading, error: lootsError, loadLoots } = useUserMonsterLoots();
+    const {
+        monster,
+        loading,
+        error,
+        loadMonster
+    } = useUserMonsterDetails();
+
+    const {
+        loots,
+        loading: lootsLoading,
+        error: lootsError,
+        loadLoots
+    } = useUserMonsterLoots();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');

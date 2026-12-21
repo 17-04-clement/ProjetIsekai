@@ -4,13 +4,18 @@
     import { useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAllMonsters } from '@/composables/monsters/useAllMonsters.js';
+    import { useUserAllMonsters } from '@/composables/monsters/useUserAllMonsters.js';
 
     // Récupération de la route actuelle et/ou du routeur pour gérer la navigation.
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monsters, loading, error, loadMonsters } = useAllMonsters();
+    const {
+        monsters,
+        loading,
+        error,
+        loadMonsters
+    } = useUserAllMonsters();
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function openMonster(monsterId) {

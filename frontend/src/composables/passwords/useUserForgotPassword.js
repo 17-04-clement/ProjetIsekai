@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import api from '@/services/api';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useForgotPassword() {
+export function useUserForgotPassword() {
 
     const email = ref("");
     const message = ref("");

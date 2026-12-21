@@ -1,10 +1,17 @@
 <script setup>
 
     // Importation du/des composable(s) pour le composant.
-    import { useForgotPassword } from "@/composables/passwords/useForgotPassword.js";
+    import { useUserForgotPassword } from "@/composables/passwords/useUserForgotPassword.js";
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { email, message, error, loading, handleForgotPassword, clearMessage } = useForgotPassword();
+    const {
+        email,
+        message,
+        error,
+        loading,
+        handleForgotPassword,
+        clearMessage
+    } = useUserForgotPassword();
 
 </script>
 

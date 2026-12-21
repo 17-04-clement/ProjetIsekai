@@ -8,7 +8,7 @@ import api from '@/services/api';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useShopInventory({ isAdmin = false, autoLoad = true } = {}) {
+export function useUserShopInventory({ isAdmin = false, autoLoad = true } = {}) {
 
     const { logout } = useAuth();
 

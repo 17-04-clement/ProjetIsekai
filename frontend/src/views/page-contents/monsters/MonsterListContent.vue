@@ -7,7 +7,7 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAdminMonsters } from '@/composables/monsters/useAdminMonsters.js';
+    import { useAllAdminMonsters } from '@/composables/monsters/useAdminAllMonsters.js';
     import { useMonsterListFilters } from '@/composables/monsters/useMonsterListFilters.js';
     import { useAdminTableScroll } from '@/composables/admin/useAdminTableScroll.js';
 
@@ -22,8 +22,22 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monsters, loading, error, loadMonsters } = useAdminMonsters();
-    const { recherche, triPar, ordreTri, filteredMonsters, toggleSort, resetFilters, sortIndicator } = useMonsterListFilters(monsters, route, router);
+    const {
+        monsters,
+        loading,
+        error,
+        loadMonsters
+    } = useAllAdminMonsters();
+
+    const {
+        recherche,
+        triPar,
+        ordreTri,
+        filteredMonsters,
+        toggleSort,
+        resetFilters,
+        sortIndicator
+    } = useMonsterListFilters(monsters, route, router);
 
     const collectionContainer = ref(null);
     useAdminTableScroll(collectionContainer, loading, ['admin-monster-details', 'admin-manage-monster-loots', 'admin-update_monster']);

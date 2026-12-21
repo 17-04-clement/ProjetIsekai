@@ -4,7 +4,7 @@
     import { computed, ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUpdateUserRole } from '@/composables/users/useUpdateUserRole.js';
+    import { useAdminUpdateUserRole } from '@/composables/users/useAdminUpdateUserRole.js';
     
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -22,7 +22,11 @@
     const emit = defineEmits(['close']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleUpdateUserRole, isLoading, error } = useUpdateUserRole();
+    const {
+        handleUpdateUserRole,
+        isLoading,
+        error
+    } = useAdminUpdateUserRole();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const selectedRole = ref('user');

@@ -4,10 +4,17 @@
     import { ref } from "vue";
 
     // Importation du/des composable(s) pour le composant.
-    import { useResetPassword } from "@/composables/passwords/useResetPassword.js";
+    import { useUserResetPassword } from "@/composables/passwords/useUserResetPassword.js";
     
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, message, error, loading, handleResetPassword, clearErrorMessage} = useResetPassword();
+    const {
+        form,
+        message,
+        error,
+        loading,
+        handleResetPassword,
+        clearErrorMessage
+    } = useUserResetPassword();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const showUserPassword = ref(false);

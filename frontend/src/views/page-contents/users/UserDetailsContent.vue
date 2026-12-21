@@ -16,7 +16,12 @@
     const route = useRoute();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user, loading, error, loadUser } = useAdminUserDetails();
+    const {
+        user,
+        loading,
+        error,
+        loadUser
+    } = useAdminUserDetails();
 
     // Déclaration de l'/des observateur(s) pour le composant.
     watch(

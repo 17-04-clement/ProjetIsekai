@@ -8,7 +8,7 @@
 
     // Importation du/des composable(s) pour le composant.
     import { clearToken } from '@/composables/auth/useAuth.js';
-    import { useDeleteAccount } from '@/composables/users/useDeleteAccount.js';
+    import { useUserDeleteAccount } from '@/composables/profile/useUserDeleteAccount.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -25,7 +25,11 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleDeleteAccount, isLoading, error } = useDeleteAccount();
+    const {
+        handleDeleteAccount,
+        isLoading,
+        error
+    } = useUserDeleteAccount();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const password = ref('');

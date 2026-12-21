@@ -8,8 +8,8 @@
 
     // Importation du/des composable(s) pour le composant.
     import { useUserDungeonDetails } from '@/composables/dungeons/useUserDungeonDetails.js';
-    import { useUserDungeonMonsters } from '@/composables/game/useUserDungeonMonsters.js';
-    import { useProfileGameProgress } from '@/composables/profile/useProfileGameProgress';
+    import { useUserDungeonMonsters } from '@/composables/dungeons/useUserDungeonMonsters.js';
+    import { useUserGameProgress } from '@/composables/profile/useUserGameProgress';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -19,9 +19,26 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
-    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useUserDungeonMonsters();
-    const { userDungeon, userDungeonStatsLoading, userDungeonStatsError, loadUserDungeonStats } = useProfileGameProgress();
+    const {
+        dungeon,
+        loading,
+        error,
+        loadDungeon
+    } = useUserDungeonDetails();
+
+    const {
+        monsters,
+        loading: monstersLoading,
+        error: monstersError,
+        loadMonsters
+    } = useUserDungeonMonsters();
+
+    const {
+        userDungeon,
+        userDungeonStatsLoading,
+        userDungeonStatsError,
+        loadUserDungeonStats
+    } = useUserGameProgress();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');

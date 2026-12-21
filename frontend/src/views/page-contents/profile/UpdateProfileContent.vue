@@ -4,10 +4,17 @@
     import { onMounted } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useUpdateProfile } from '@/composables/profile/useUpdateProfile.js';
+    import { useUserUpdateProfile } from '@/composables/profile/useUserUpdateProfile.js';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, error_message, isProfileLoading, isProfileLoaded, loadProfile, handleUpdateProfile } = useUpdateProfile();
+    const {
+        form,
+        error_message,
+        isProfileLoading,
+        isProfileLoaded,
+        loadProfile,
+        handleUpdateProfile
+    } = useUserUpdateProfile();
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function resetErrorMessage() {

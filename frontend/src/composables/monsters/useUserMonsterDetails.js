@@ -8,7 +8,7 @@ import api from '@/services/api.js';
 import { useAuth } from '@/composables/auth/useAuth.js';
 
 // Déclaration de la fonction qui regroupe les données et les fonctions nécessaires à son utilisation dans l'application.
-export function useMonsterDetails() {
+export function useUserMonsterDetails() {
 
     const { logout } = useAuth();
 

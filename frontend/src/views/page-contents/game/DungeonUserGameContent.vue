@@ -7,11 +7,11 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useIsekaiGame } from '@/composables/game/useIsekaiGame';
-    import { useCurrentUser } from '@/composables/profile/useCurrentUser';
-    import { useProfileGameProgress } from '@/composables/profile/useProfileGameProgress';
+    import { useUserIsekaiGame } from '@/composables/game/useUserIsekaiGame';
+    import { useUserCurrent } from '@/composables/profile/useUserCurrent';
+    import { useUserGameProgress } from '@/composables/profile/useUserGameProgress';
     import { useUserDungeonDetails } from '@/composables/dungeons/useUserDungeonDetails.js';
-    import { useUserDungeonMonsters } from '@/composables/game/useUserDungeonMonsters.js';
+    import { useUserDungeonMonsters } from '@/composables/dungeons/useUserDungeonMonsters.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -22,11 +22,38 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user, loading: userLoading, error: userError, loadUser } = useCurrentUser({ autoLoad: false });
-    const { gameProgress, loading: profileGameProgressLoading, error: profileGameProgressError, loadGameProgress } = useProfileGameProgress({ autoLoad: false });
-    const { dungeon, loading, error, loadDungeon } = useUserDungeonDetails();
-    const { monsters, loading: monstersLoading, error: monstersError, loadMonsters } = useUserDungeonMonsters();
-    const { startDungeonCombat, performDungeonCombatAction } = useIsekaiGame({ autoLoad: false });
+    const {
+        startDungeonCombat,
+        performDungeonCombatAction
+    } = useUserIsekaiGame({ autoLoad: false });
+
+    const {
+        user,
+        loading: userLoading,
+        error: userError,
+        loadUser
+    } = useUserCurrent({ autoLoad: false });
+
+    const {
+        gameProgress,
+        loading: profileGameProgressLoading,
+        error: profileGameProgressError,
+        loadGameProgress
+    } = useUserGameProgress({ autoLoad: false });
+
+    const {
+        dungeon,
+        loading,
+        error,
+        loadDungeon
+    } = useUserDungeonDetails();
+
+    const {
+        monsters,
+        loading: monstersLoading,
+        error: monstersError,
+        loadMonsters
+    } = useUserDungeonMonsters();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const failedImageUrl = ref('');

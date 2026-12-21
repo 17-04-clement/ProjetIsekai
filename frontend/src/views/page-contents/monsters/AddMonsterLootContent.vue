@@ -7,9 +7,8 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAllItems } from '@/composables/items/useAllItems.js';
+    import { useUserAllItems } from '@/composables/items/useUserAllItems.js';
     import { useAdminMonsterLoots } from '@/composables/monsters/useAdminMonsterLoots.js';
-    import { useCreateMonsterLoots } from '@/composables/monsters/useCreateMonsterLoots.js';
     import { useAdminMonsterDetails } from '@/composables/monsters/useAdminMonsterDetails.js';
 
     // Définition du/des événement(s) émis par le composant
@@ -20,10 +19,32 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { items, loading: itemsLoading, error: itemsLoadError } = useAllItems();
-    const { loots: associatedLoots, loading: associationsLoading, error: associationsError, loadLoots: loadAssociatedLoots } = useAdminMonsterLoots();
-    const { error, isSubmitting, addLoots } = useCreateMonsterLoots();
-    const { monster, loading: monsterLoading, error: monsterError, loadMonster } = useAdminMonsterDetails();
+    const {
+        items,
+        loading:
+        itemsLoading,
+        error:
+        itemsLoadError
+    } = useUserAllItems();
+
+    const {
+        loots: associatedLoots,
+        loading: associationsLoading,
+        error: associationsError,
+        isSubmitting,
+        actionError,
+        clearActionMessages,
+        loadLoots: loadAssociatedLoots,
+        addLoots
+    } = useAdminMonsterLoots();
+
+    const {
+        monster,
+        loading:
+        monsterLoading,
+        error: monsterError,
+        loadMonster
+    } = useAdminMonsterDetails();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const selectedLootIds = ref([]);
@@ -47,7 +68,7 @@
     function handleItemSelection(itemId, selected) {
 
         const key = String(itemId);
-        error.value = '';
+        clearActionMessages();
 
         if (selected) {
             if (!selectedLootIds.value.includes(key)) {
@@ -91,8 +112,8 @@
     watch(
         () => route.params.id,
         (monsterId) => {
-            loadMonster(monsterId),
-            loadAssociatedLoots(monsterId)
+            loadMonster(monsterId);
+            loadAssociatedLoots(monsterId);
         },
         { immediate: true }
     );
@@ -215,7 +236,7 @@
 
                 <p class="form-hint">Associez au moins un objet au monstre pour pouvoir ensuite rendre ce monstre disponible.</p>
 
-                <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+                <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
 
                 <button
                     type="submit"

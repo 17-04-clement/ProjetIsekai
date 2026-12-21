@@ -4,8 +4,8 @@
     import { reactive, ref, watch } from 'vue';
     
     // Importation du/des composable(s) pour le composant.
-    import { useCurrentUser } from '@/composables/profile/useCurrentUser.js';
-    import { useProfileGameProgress } from '@/composables/profile/useProfileGameProgress.js';
+    import { useUserCurrent } from '@/composables/profile/useUserCurrent.js';
+    import { useUserGameProgress } from '@/composables/profile/useUserGameProgress.js';
 
     // Importation du/des fonction(s) utilitaire(s)
     import { formatKey, getLabel } from '@/utils/helpers.js';
@@ -14,8 +14,16 @@
     import DeleteAccountModal from '@/components/users/DeleteAccountModal.vue';
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { user } = useCurrentUser();
-    const { gameProgress, loading: isGameProgressLoading, error: gameProgressError, loadGameProgress } = useProfileGameProgress();
+    const {
+        user
+    } = useUserCurrent();
+
+    const {
+        gameProgress,
+        loading: isGameProgressLoading,
+        error: gameProgressError,
+        loadGameProgress
+    } = useUserGameProgress();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleteAccountModalVisible = ref(false);

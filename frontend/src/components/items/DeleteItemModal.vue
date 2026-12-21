@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useDeleteItem } from '@/composables/items/useDeleteItem.js';
+    import { useAdminDeleteItem } from '@/composables/items/useAdminDeleteItem.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -20,7 +20,11 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleDeleteItem, isLoading, error } = useDeleteItem();
+    const {
+        handleDeleteItem,
+        isLoading,
+        error
+    } = useAdminDeleteItem();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);

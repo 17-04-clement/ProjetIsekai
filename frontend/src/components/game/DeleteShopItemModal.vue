@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useShopInventory } from '@/composables/game/useShopInventory.js';
+    import { useUserShopInventory } from '@/composables/game/useUserShopInventory.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -20,7 +20,11 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { deleteSelectedItemShopInventory, shopError, isMutating } = useShopInventory({ autoLoad: false });
+    const {
+        deleteSelectedItemShopInventory,
+        shopError,
+        isMutating
+    } = useUserShopInventory({ autoLoad: false });
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);

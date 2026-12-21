@@ -1,17 +1,10 @@
 // Importation de Zod pour la validation des schémas
 import { z } from "zod";
 
-// -----------------------------------------------------------------------------
 // Constantes
-// -----------------------------------------------------------------------------
-
 const UINT32_MAX = 4294967295;
 
-// -----------------------------------------------------------------------------
-// Helpers de conversion
-// -----------------------------------------------------------------------------
-
-// Conversion d'une chaîne numérique en nombre.
+// Helper de validation de conversion d'une chaîne numérique en nombre.
 const numericString = (pattern, schema = z.number()) =>
     z.preprocess(
         (value) =>
@@ -21,7 +14,7 @@ const numericString = (pattern, schema = z.number()) =>
         schema
     );
 
-// Conversion des chaînes en booléens.
+// Helper de validation de conversion des chaînes en booléens.
 const booleanString = z.preprocess(
     (value) => {
         if (value === "true") return true;
@@ -32,15 +25,8 @@ const booleanString = z.preprocess(
     z.boolean()
 );
 
-// -----------------------------------------------------------------------------
-// Helpers de validation numérique
-// -----------------------------------------------------------------------------
-
-// Validation d'un entier positif non signé.
-const unsignedInteger = (
-    label,
-    { min = 0, defaultValue } = {}
-) => {
+// Helper de validation d'un entier positif non signé.
+const unsignedInteger = (label, { min = 0, defaultValue } = {}) => {
     let schema = numericString(
         /^\d+$/,
         z.number()

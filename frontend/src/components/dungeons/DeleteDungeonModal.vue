@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useDeleteDungeon } from '@/composables/dungeons/useDeleteDungeon.js';
+    import { useAdminDeleteDungeon } from '@/composables/dungeons/useAdminDeleteDungeon.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -20,7 +20,11 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleDeleteDungeon, isLoading } = useDeleteDungeon();
+    const {
+        handleDeleteDungeon,
+        isLoading,
+        error
+    } = useAdminDeleteDungeon();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);
@@ -52,6 +56,8 @@
         :title="isDeleted ? 'Donjon supprimé' : 'Bonjour aventurier admin !'"
         @close="$emit('close')"
     >
+
+        <p v-if="error && !isDeleted" class="delete-error" role="alert">{{ error }}</p>
 
         <div v-if="isDeleted" class="delete-success" role="status" aria-live="polite">
 

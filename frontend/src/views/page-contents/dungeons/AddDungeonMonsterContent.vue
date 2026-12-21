@@ -7,8 +7,8 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useAdminMonsters } from '@/composables/monsters/useAdminMonsters.js';
-    import { useCreateDungeonMonster } from '@/composables/dungeons/useCreateDungeonMonster.js';
+    import { useAllAdminMonsters } from '@/composables/monsters/useAdminAllMonsters.js';
+    import { useAdminDungeonMonsters } from '@/composables/dungeons/useAdminDungeonMonsters.js';
     import { useAdminDungeonDetails } from '@/composables/dungeons/useAdminDungeonDetails.js';
 
     // Définition du/des événement(s) émis par le composant
@@ -19,9 +19,25 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { monsters, loading: monstersLoading, error: monstersLoadError } = useAdminMonsters();
-    const { error, isSubmitting, addMonsters } = useCreateDungeonMonster();
-    const { dungeon, loading: dungeonLoading, error: dungeonError, loadDungeon } = useAdminDungeonDetails();
+    const {
+        monsters,
+        loading: monstersLoading,
+        error: monstersLoadError
+    } = useAllAdminMonsters();
+
+    const {
+        isSubmitting,
+        actionError,
+        clearActionMessages,
+        addMonsters
+    } = useAdminDungeonMonsters();
+
+    const {
+        dungeon,
+        loading: dungeonLoading,
+        error: dungeonError,
+        loadDungeon
+    } = useAdminDungeonDetails();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const selectedMonsterIds = ref([]);
@@ -99,7 +115,7 @@
                                 v-model="selectedMonsterIds"
                                 type="checkbox"
                                 :value="String(monster.id)"
-                                @change="error = ''"
+                                @change="clearActionMessages"
                             >
 
                             <img
@@ -131,7 +147,7 @@
                     {{ selectedMonsterIds.length }} monstre{{ selectedMonsterIds.length > 1 ? 's' : '' }} sélectionné{{ selectedMonsterIds.length > 1 ? 's' : '' }}
                 </p>
 
-                <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+                <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
 
                 <button
                     type="submit"

@@ -4,7 +4,7 @@
     import { ref, watch } from 'vue';
 
     // Importation du/des composable(s) pour le composant.
-    import { useDeleteMonster } from '@/composables/monsters/useDeleteMonster.js';
+    import { useAdminDeleteMonster } from '@/composables/monsters/useAdminDeleteMonster.js';
 
     // Importation du composant de la base d'une modale.
     import BaseModal from '@/components/BaseModal.vue';
@@ -20,7 +20,11 @@
     const emit = defineEmits(['close', 'deleted']);
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { handleDeleteMonster, isLoading, error } = useDeleteMonster();
+    const {
+        handleDeleteMonster,
+        isLoading,
+        error
+    } = useAdminDeleteMonster();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isDeleted = ref(false);

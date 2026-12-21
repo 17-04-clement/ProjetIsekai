@@ -7,7 +7,7 @@
     import { useRouter } from 'vue-router';
 
     // Importation du/des composable(s) pour le composant.
-    import { useCreateDungeon } from '@/composables/dungeons/useCreateDungeon.js';
+    import { useAdminCreateDungeon } from '@/composables/dungeons/useAdminCreateDungeon.js';
 
     // Importation du/des composant(s) utilisé(s) dans le composant.
     import BaseModal from '@/components/BaseModal.vue';
@@ -16,7 +16,16 @@
     const router = useRouter();
 
     // Initialisation du/des composable(s) pour récupérer les données et fonctions nécessaires pour le composant.
-    const { form, error, success, isSubmitting, imagePreviewUrl, setImageFile, createDungeon, clearMessages } = useCreateDungeon();
+    const {
+        form,
+        error,
+        success,
+        isSubmitting,
+        imagePreviewUrl,
+        setImageFile,
+        createDungeon,
+        clearMessages
+    } = useAdminCreateDungeon();
 
     // Déclaration de la/des variable(s) réactives utilisée(s) dans le composant.
     const isSuccessModalVisible = ref(false);
