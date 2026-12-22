@@ -50,12 +50,15 @@ export function useAdminUpdateItem() {
     };
 
     function resetFileInput() {
+
         imageFile.value = null;
+
         clearImagePreview();
+
         if (imageInput.value) {
             imageInput.value.value = '';
         }
-    }
+    };
 
     function setImageFile(event) {
 
@@ -314,7 +317,6 @@ export function useAdminUpdateItem() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         loadItem,
         updateItem,

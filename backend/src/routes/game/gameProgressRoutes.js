@@ -11,14 +11,6 @@ import dungeonCombatRoutes from "./dungeonCombatRoutes.js";
 // Importation du middleware d'authentification.
 import authMiddleware from "../../middleware/auth.js";
 
-// Importation du middleware de validation des données.
-import { validate } from "../../middleware/validate.js";
-
-// Importation du schéma de validation de l'introduction du jeu.
-import {
-    markIntroductionSeenSchema
-} from "../../validators/game/gameProgressSchema.js";
-
 // Protection des routes suivantes : authentification obligatoire.
 router.use(authMiddleware);
 
@@ -31,7 +23,6 @@ router.get(
 // PATCH /game-progress/intro-seen
 router.patch(
     "/intro-seen", // Route de modification de l'introduction du jeu, vu ou non par l'utilisateur.
-    validate(markIntroductionSeenSchema),
     gameProgressController.markIntroductionSeen
 );
 

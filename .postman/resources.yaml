@@ -1,0 +1,17 @@
+# Use this workspace to collaborate
+workspace:
+  id: 1755eacc-0f4f-4430-8fe6-9a4d8684c217
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Projet Isekai: 39482012-779d59ed-03af-4b7d-9a31-83f03b56200c
+  environments:
+    ../postman/environments/Projet Isekai Dev Local.environment.yaml: 39482012-a2241eb8-8a75-4587-8cde-59d6903dd365
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

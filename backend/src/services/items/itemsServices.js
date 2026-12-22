@@ -174,7 +174,7 @@ export const updateItem = async (itemId, itemData, image) => {
 
         } catch (cleanupError) {
 
-            console.error("Impossible de supprimer l'ancienne image de l\'objet après son remplacement.", cleanupError);
+            console.error("Impossible de supprimer l'ancienne image de l'objet après son remplacement.", cleanupError);
 
             previousImageCleanupFailed = true;
         };

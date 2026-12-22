@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/me/delete"
+method: DELETE
+body:
+  type: json
+  content: |-
+    {
+        "password": "ceciestlemotdepassecourant"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 4000

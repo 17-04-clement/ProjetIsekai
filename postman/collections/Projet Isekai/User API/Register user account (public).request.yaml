@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/users"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"lastname\": \"TestNom\",\r
+
+    \    \"firstname\": \"TestPrénom\",\r
+
+    \    \"email\": \"test@example.com\",\r
+
+    \    \"password\": \"ceciestlemotdepasseducomptecréé\",\r
+
+    \    \"age\": 1,\r
+
+    \    \"story\": \"Ceci est l'histoire du compte créé\",\r
+
+    \    \"gender\": \"masculin\",\r
+
+    \    \"weapon\": \"épée\",\r
+
+    \    \"class_user\": \"guerrier\"\r
+
+    }"
+settings: {}
+order: 3000

@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/users/update-role/3"
+method: PATCH
+body:
+  type: json
+  content: "{\r\n    \"role\": \"user\"\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 6000

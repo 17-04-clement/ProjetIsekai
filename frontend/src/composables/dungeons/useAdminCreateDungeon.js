@@ -204,7 +204,6 @@ export function useAdminCreateDungeon() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         createDungeon,
         clearMessages

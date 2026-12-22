@@ -3,9 +3,6 @@ import { z } from "zod";
 
 const UINT32_MAX = 4294967295;
 
-// Schéma de l'introduction du jeu.
-export const markIntroductionSeenSchema = z.object({}).strict();
-
 // Schéma pour la validation de la persistance (sauvegarde) pendant le combat d'un donjon.
 export const dungeonCombatParamsSchema = z.object({
     id: z.string().trim().min(1).max(64)

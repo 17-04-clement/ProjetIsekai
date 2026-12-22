@@ -21,7 +21,6 @@ import {
     changePasswordSchema,
     deleteProfileSchema,
     updateProfileSchema,
-    removeQuantityInventorySchema,
     sellInventoryItemParamsSchema,
     sellInventoryItemSchema,
     useInventoryItemBodySchema
@@ -30,32 +29,11 @@ import {
 // Protection des route suivantes : authentification obligatoire.
 router.use(authMiddleware);
 
-// GET /me/
+// GET /me
 router.get(
     "/", // Route de récupération du profil de l'utilisateur connecté.
     profileController.getProfile
 ); 
-
-// PATCH /me/update
-router.patch(
-    "/update", // Route de modification des informations du profil.
-    validate(updateProfileSchema),
-    profileController.updateProfile
-); 
-
-// PATCH /me/password
-router.patch(
-    "/password", // Route de modification du mot de passe du compte.
-    validate(changePasswordSchema),
-    profileController.changePassword
-); 
-
-// DELETE /me/delete
-router.delete(
-    "/delete", // Route de suppression du profil de l'utilisateur.
-    validate(deleteProfileSchema),
-    profileController.deleteProfile
-);
 
 // GET ALL /me/inventory
 router.get(
@@ -63,17 +41,10 @@ router.get(
     profileController.getUserInventory
 );
 
-// GET by id /me/inventory
+// GET by id /me/inventory/:itemId
 router.get(
     "/inventory/:itemId", // Route de récupération de l'objet sélectionné dans l'inventaire de l'utilisateur.
     profileController.getUserInventoryItem
-);
-
-// PATCH /me/inventory/:itemId
-router.patch(
-    "/inventory/:itemId", // Route de modification de la quantité de l'objet sélectionné dans l'inventaire de l'utilisateur (ou suppression de l'objet si la quantité est la même que dans la table).
-    validate(removeQuantityInventorySchema),
-    profileController.removeItemQuantityFromInventory
 );
 
 // POST /me/inventory/:itemId/sell
@@ -92,10 +63,25 @@ router.post(
     profileController.useItemFromInventory
 );
 
-// DELETE /me/inventory/:itemId
+// PATCH /me/update
+router.patch(
+    "/update", // Route de modification des informations du profil.
+    validate(updateProfileSchema),
+    profileController.updateProfile
+);
+
+// PATCH /me/password
+router.patch(
+    "/password", // Route de modification du mot de passe du compte.
+    validate(changePasswordSchema),
+    profileController.changePassword
+);
+
+// DELETE /me/delete
 router.delete(
-    "/inventory/:itemId", // Route de suppression de l'objet sélectionné dans l'inventaire de l'utilisateur.
-    profileController.deleteItemToInventory
+    "/delete", // Route de suppression du profil de l'utilisateur.
+    validate(deleteProfileSchema),
+    profileController.deleteProfile
 );
 
 // Routes des stats du jeu du donjon joué par le joueur imbriquées sous /user-dungeons et protégées par authMiddleware.

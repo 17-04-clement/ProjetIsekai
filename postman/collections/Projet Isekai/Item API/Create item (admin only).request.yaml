@@ -1,0 +1,47 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/items"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: slug
+      value: testloot11
+      disabled: false
+    - type: text
+      key: name
+      value: Un butin de test
+      disabled: false
+    - type: text
+      key: type
+      value: Ressource
+      description: ""
+      disabled: false
+    - type: text
+      key: sell_price
+      value: "10"
+      disabled: false
+    - type: text
+      key: effect_value
+      value: ""
+      description: ""
+      disabled: false
+    - type: text
+      key: effect_value
+      value: ""
+      description: ""
+      disabled: false
+    - type: text
+      key: description
+      value: Un butin de test qui vient d'un monstre de test...
+      disabled: false
+    - type: file
+      key: image
+      src:
+        - /C:/Users/cleme/Pictures/Image d'internet/Star_Fox_Solar_01_1080x1920.jpg
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 3000

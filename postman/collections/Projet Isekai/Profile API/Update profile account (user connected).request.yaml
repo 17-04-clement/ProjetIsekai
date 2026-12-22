@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/me/update"
+method: PATCH
+body:
+  type: json
+  content: "{ \r
+
+    \    \"lastname\": \"TestNom\",\r
+
+    \    \"firstname\": \"TestPrénom\",\r
+
+    \    \"email\": \"test@example.com\",\r
+
+    \    \"age\": 1\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+settings: {}
+order: 2000

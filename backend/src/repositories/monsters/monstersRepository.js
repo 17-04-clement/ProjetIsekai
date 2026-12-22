@@ -308,7 +308,7 @@ export const updateMonster = async (monsterId, monsterData) => {
     const updates = Object.entries(monsterData).filter(([field]) => allowedFields.includes(field));
 
     if (updates.length === 0) {
-        return null;
+        return { result: null, deactivatedDungeons: 0 };
     }
 
     const assignments = updates.map(([field]) => `${field} = ?`);

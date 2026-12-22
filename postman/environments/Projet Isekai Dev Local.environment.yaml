@@ -1,0 +1,5 @@
+name: Projet Isekai Dev Local
+values:
+  - key: baseUrlProjetIsekaiAPI
+    value: 'http://127.0.0.1:3000'
+color: 240

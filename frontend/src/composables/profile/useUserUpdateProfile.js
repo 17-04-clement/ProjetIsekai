@@ -1,9 +1,6 @@
 // Importation du/des fonctionnalité(s) nécessaires de Vue.js.
 import { reactive, ref } from 'vue'
 
-// Importation du/des fonctionnalité(s) de Vue Router pour consulter la route actuelle et/ou gérer la navigation.
-import { useRouter } from 'vue-router';
-
 // Import du client API chargé de gérer les requêtes vers le backend.
 import api from '@/services/api';
 
@@ -15,10 +12,9 @@ export function useUserUpdateProfile() {
 
     const { logout } = useAuth();
 
-    const router = useRouter();
-
     const error_message = ref('');
     const passwordSuccessMessage = ref('');
+    const profileSucessMessage = ref('');
     const isChangingPassword = ref(false);
     const isProfileLoading = ref(false);
     const isProfileLoaded = ref(false);
@@ -80,6 +76,9 @@ export function useUserUpdateProfile() {
             return;
         }
 
+        error_message.value = '';
+        profileSucessMessage.value = '';
+
         try {
 
             const updateData = {};
@@ -92,7 +91,7 @@ export function useUserUpdateProfile() {
 
             await api.patch('/me/update', updateData);
 
-            router.push('/dashboard/profile');
+            profileSucessMessage.value = 'Vos informations du profile ont bien été modifié.'
 
         }
         catch (err) {
@@ -143,9 +142,7 @@ export function useUserUpdateProfile() {
 
                 const details = err.response.data?.data?.details;
 
-                error_message.value = details?.length
-                    ? details.map((detail) => detail.message).join(' | ')
-                    : "Les données du mot de passe sont invalides.";
+                error_message.value = details?.length ? details.map((detail) => detail.message).join(' | ') : "Les données du mot de passe sont invalides.";
 
                 return;
             }
@@ -162,6 +159,7 @@ export function useUserUpdateProfile() {
         passwordForm,
         error_message,
         passwordSuccessMessage,
+        profileSucessMessage,
         isChangingPassword,
         isProfileLoading,
         isProfileLoaded,

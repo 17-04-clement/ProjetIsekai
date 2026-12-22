@@ -10,10 +10,11 @@ import { frontendUrl } from "../../config/env.js";
 // Importation de la fonction de création des erreurs HTTP.
 import { createHttpError } from "../../utils/errors.js";
 
-// Importation du repository liés à la gestion des utilisateurs.
+// Importation du repository liés à la gestion des utilisateurs et du profile.
 import * as userRepository from "../../repositories/users/userRepository.js";
-// Importation du repository liés à la gestion des mots de passe.
+import * as profileRepository from "../../repositories/profile/profileRepository.js";
 import * as passwordRepository from "../../repositories/passwords/passwordRepository.js";
+
 // Importation du service liés à la récupération du mot de passe par email.
 import * as mailService from "../mailService.js";
 
@@ -54,7 +55,6 @@ export const resetPassword = async (token, newPassword) => {
 
     const password = await bcrypt.hash(newPassword, 10);
 
-    await userRepository.updatePassword(resetToken.user_id, password);
-
+    await profileRepository.updatePassword(resetToken.user_id, password);
     await passwordRepository.deleteById(resetToken.id);
 };

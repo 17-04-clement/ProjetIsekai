@@ -248,7 +248,6 @@ export function useAdminCreateItem() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         createItem,
         clearMessages

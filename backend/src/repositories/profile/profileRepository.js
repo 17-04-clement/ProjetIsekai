@@ -12,10 +12,6 @@ export const findById = userRepository.findById;
 
 export const findByEmailExceptId = userRepository.findByEmailExceptId;
 
-export const updatePassword = userRepository.updatePassword;
-
-export const updateById = async (userId, updates) => userRepository.updateById(userId, updates);
-
 export const deleteById = async (userId) => userRepository.deleteById(userId);
 
 // GET /me/password
@@ -24,6 +20,28 @@ export const findByIdWithPassword = async (userId) => {
     const [rows] = await db.query("SELECT id, password FROM users WHERE id = ?", [userId]);
 
     return rows[0] || null;
+};
+
+// PATCH /me/update (password)
+export const updatePassword = async (userId, password) => {
+    await db.query("UPDATE users SET password = ? WHERE id = ?", [password, userId]);
+};
+
+// PATCH /me/update
+export const updateById = async (userId, updates) => {
+
+    const entries = Object.entries(updates);
+
+    if (entries.length === 0) return false;
+
+    const fields = entries.map(([field]) => `${field} = ?`).join(", ");
+    const values = entries.map(([, value]) => value);
+
+    values.push(userId);
+
+    const [result] = await db.query(`UPDATE users SET ${fields} WHERE id = ?`, values);
+
+    return result.affectedRows > 0;
 };
 
 // PATCH /me/update
@@ -108,7 +126,7 @@ export const getAllUserInventory = async (userId) => {
     return rows;
 };
 
-// GET by id /me/inventory/:itemId
+// GET user by itemId /me/inventory/:itemId
 export const getUserInventoryItem = async (userId, itemId) => {
 
     const [rows] = await db.query(
@@ -122,6 +140,7 @@ export const getUserInventoryItem = async (userId, itemId) => {
     return rows[0] || null;
 };
 
+// GET item inventory /me/inventory/:itemId
 export const findItemUserInventory = async (userId, itemId) => {
 
     const [rows] = await db.query(
@@ -215,71 +234,6 @@ export const sellItemFromInventory = async (userId, itemId, quantity) => {
     };
 };
 
-// PATCH /me/inventory/:itemId
-export const updateItemQuantityFromInventory = async (userId, itemId, removeQuantity) => {
-
-    const connection = await db.getConnection();
-
-    try {
-
-        await connection.beginTransaction();
-
-        // Récupérer et verrouiller la ligne de l'inventaire
-        const [rows] = await connection.query(
-            `SELECT id, user_id, item_id, quantity
-             FROM user_inventory
-             WHERE user_id = ? AND item_id = ?
-             FOR UPDATE`,
-            [userId, itemId]
-        );
-
-        const existingItem = rows[0];
-
-        if (!existingItem) {
-            await connection.rollback();
-            return "not_found";
-        }
-
-        // Vérifier que le joueur possède suffisamment d'exemplaires
-        if (removeQuantity > existingItem.quantity) {
-            await connection.rollback();
-            return "insufficient";
-        }
-
-        // Si toute la pile est retirée
-        if (removeQuantity === existingItem.quantity) {
-
-            await connection.query(
-                `DELETE FROM user_inventory
-                 WHERE user_id = ? AND item_id = ?`,
-                [userId, itemId]
-            );
-
-        } else {
-
-            // Sinon, diminuer la quantité
-            await connection.query(
-                `UPDATE user_inventory
-                 SET quantity = quantity - ?
-                 WHERE user_id = ? AND item_id = ?`,
-                [removeQuantity, userId, itemId]
-            );
-        }
-
-        await connection.commit();
-
-        return "success";
-
-    } catch (error) {
-        await connection.rollback();
-        throw error;
-
-    } finally {
-        connection.release();
-    };
-};
-
-
 // POST /me/inventory/:itemId/use
 export const findInventoryItemForUpdate = async (connection, userId, itemId) => {
 
@@ -312,16 +266,4 @@ export const removeQuantityFromInventory = async (connection, userId, itemId, ow
         "UPDATE user_inventory SET quantity = quantity - ? WHERE user_id = ? AND item_id = ?",
         [quantityToRemove, userId, itemId]
     );
-};
-
-// DELETE /me/inventory/:itemId
-export const deleteItemToInventory = async (userId, itemId) => {
-
-    const [result] = await db.query(
-        `DELETE FROM user_inventory
-         WHERE user_id = ? AND item_id = ?`,
-        [userId, itemId]
-    );
-
-    return result.affectedRows > 0;
 };

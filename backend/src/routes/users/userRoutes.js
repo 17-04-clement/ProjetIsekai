@@ -19,11 +19,10 @@ import {
     createUserSchema,
     loginSchema,
     updateUserRoleSchema,
-    updateUserSchema,
     userIdSchema 
 } from "../../validators/users/userSchemas.js";
 
-// POST /users/
+// POST /users
 router.post(
     "/", // Route de création d'un utilisateur.
     validate(createUserSchema),
@@ -51,14 +50,6 @@ router.get(
     "/:id", // Route de récupération d'un utilisateur par son identifiant.
     validate(userIdSchema, "params"),
     userController.getUserByID
-);
-
-// PUT /users/:id
-router.put(
-    "/:id", // Route de modification des informations d'un utilisateur.
-    validate(userIdSchema, "params"),
-    validate(updateUserSchema),
-    userController.updateUser
 );
 
 // PATCH /users/update-role/:id

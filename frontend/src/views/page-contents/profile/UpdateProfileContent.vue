@@ -12,13 +12,15 @@
         error_message,
         isProfileLoading,
         isProfileLoaded,
+        profileSucessMessage,
         loadProfile,
         handleUpdateProfile
     } = useUserUpdateProfile();
 
     // Définition de la/des fonction(s) utilisée(s) par le composant.
     function resetErrorMessage() {
-        error_message.value = null;
+        error_message.value = '';
+        profileSucessMessage.value = '';
     };
 
     // Déclaration de la gestion du cycle de vie du composant.
@@ -131,6 +133,9 @@
 
                 </form>
 
+                {{ console.log(profileSucessMessage) }}
+                <p v-if="profileSucessMessage" class="success-message" role="status" aria-live="polite">{{ profileSucessMessage }}</p>
+
                 <div v-if="error_message">
 
                     <p class="error-message">{{ error_message }}</p>
@@ -159,6 +164,17 @@
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
+    }
+
+    .success-message {
+        margin: 10px 20px;
+        padding: 10px 14px;
+        border: 1px solid #8ef0a1;
+        border-radius: 8px;
+        background: rgb(10 88 32 / 85%);
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
     }
 
     .error-message {

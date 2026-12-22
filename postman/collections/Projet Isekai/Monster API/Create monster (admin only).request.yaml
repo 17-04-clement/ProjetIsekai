@@ -1,0 +1,49 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/monsters"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: slug
+      value: test_monster
+      disabled: false
+    - type: text
+      key: name
+      value: Monstre test !
+      disabled: false
+    - type: text
+      key: description
+      value: C'est un monstre test !
+      disabled: false
+    - type: file
+      key: image
+      src:
+        - /C:/Users/cleme/Pictures/Heartopia/Heartopia (pikachu peinture xD).jpg
+      disabled: false
+    - type: text
+      key: health
+      value: "100"
+      description: ""
+      disabled: false
+    - type: text
+      key: max_health
+      value: "100"
+      disabled: false
+    - type: text
+      key: attack
+      value: "10"
+      disabled: false
+    - type: text
+      key: defense
+      value: "10"
+      disabled: false
+    - type: text
+      key: experience_reward
+      value: "5"
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 4000

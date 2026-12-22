@@ -69,12 +69,14 @@ export const updateProfile = async (UserId, UserData) => {
         }
 
     } catch (error) {
+
         // Cas rare : email déjà pris entre la vérification et la mise à jour.
         if (error.code === "ER_DUP_ENTRY") {
             throw createHttpError(409, "Cette adresse email est déjà utilisée");
         }
+
         throw error;
-    }
+    };
 
     return profileRepository.findById(UserId);
 };
@@ -150,28 +152,6 @@ export const getUserInventoryItem = async (userId, itemId) => {
     const itemInventory = await profileRepository.getUserInventoryItem(userId, existingItem.item_id);
 
     return itemInventory;
-};
-
-// PATCH /me/inventory/:itemId
-export const removeItemQuantityFromInventory = async (userId, itemId, removeQuantity) => {
-
-    // Vérifier que l'objet existe dans le jeu
-    const item = await itemsRepository.findItemById(itemId);
-
-    if (!item) {
-        throw createHttpError(404, "Objet du jeu introuvable");
-    }
-
-    // Retirer la quantité de l'inventaire
-    const result = await profileRepository.updateItemQuantityFromInventory(userId, itemId, removeQuantity);
-
-    if (result === "not_found") {
-        throw createHttpError(404, "Objet introuvable dans l'inventaire du joueur");
-    }
-
-    if (result === "insufficient") {
-        throw createHttpError(400, "La quantité à enlever est insuffisante par rapport à la quantité dans l'inventaire du joueur");
-    }
 };
 
 // POST /me/inventory/:itemId/sell
@@ -255,25 +235,4 @@ export const useItemFromInventory = async (userId, itemId, quantity = 1) => {
             progress
         };
     });
-};
-
-// DELETE /me/inventory/:itemId
-export const deleteItemToInventory = async (userId, item_id) => {
-
-    // Vérifier que l'objet existe dans le jeu.
-    const item = await itemsRepository.findItemById(item_id);
-
-    if (!item) {
-        throw createHttpError(404, "Objet du jeu introuvable");
-    }
-
-    // Vérifier que l'objet existe dans l'inventaire du joueur.
-    const existingItem = await profileRepository.findItemUserInventory(userId, item_id);
-
-    if(!existingItem) {
-        throw createHttpError(404, "Objet introuvable dans l'inventaire du joueur");
-    }
-
-    // Supprimer l'objet de l'inventaire (toutes la quantité).
-    await profileRepository.deleteItemToInventory(userId, item_id);
 };

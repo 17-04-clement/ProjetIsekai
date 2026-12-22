@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/monsters/96/loots"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"loots\": [\r
+
+    \        {\r
+
+    \            \"loot_id\": 2,\r
+
+    \            \"drop_chance\": 100,\r
+
+    \            \"quantity_min\": 1,\r
+
+    \            \"quantity_max\": 1\r
+
+    \        },\r
+
+    \        {\r
+
+    \            \"loot_id\": 3,\r
+
+    \            \"drop_chance\": 100,\r
+
+    \            \"quantity_min\": 1,\r
+
+    \            \"quantity_max\": 1\r
+
+    \        }\r
+
+    \    ]\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 4273

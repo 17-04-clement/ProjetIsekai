@@ -266,7 +266,6 @@ export function useAdminUpdateDungeon() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         loadDungeon,
         updateDungeon,

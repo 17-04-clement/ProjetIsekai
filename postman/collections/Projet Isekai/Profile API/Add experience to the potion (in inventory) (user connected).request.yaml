@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/me/inventory/10/use"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"quantity\": 2\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 1738

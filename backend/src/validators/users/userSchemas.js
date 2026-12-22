@@ -76,17 +76,14 @@ export const createUserSchema = z.object(userFields).strict();
 // Schémas de connexion d'un utilisateur.
 export const loginSchema = z.object({ email: userFields.email, password: userFields.password}).strict();
 
-// Schémas de mise à jour d'un utilisateur.
-export const updateUserSchema = z.object(userFields)
+// Schémas de mise à jour du profil utilisateur.
+export const updateProfileSchema = z.object(userFields)
     .omit({ password: true })
     .partial()
     .strict()
     .refine((data) => Object.keys(data).length > 0, {
         message: "Au moins un champ doit être fourni"
     });
-
-// Schémas de mise à jour du profil utilisateur.
-export const updateProfileSchema = updateUserSchema;
 
 // Schéma de modification du rôle utilisateur.
 export const updateUserRoleSchema = z.object({ role: z.enum(["user", "admin"]) }).strict();
@@ -110,13 +107,6 @@ export const changePasswordSchema = z.object({
 // Schéma de suppression du profil utilisateur.
 export const deleteProfileSchema = z.object({
     password: userFields.password
-}).strict();
-
-// Schéma de modification de la quantité d'un objet de l'inventaire utilisateur.
-export const removeQuantityInventorySchema = z.object({
-    removeQuantity: z.coerce.number()
-        .int("La quantité doit être un nombre entier")
-        .positive("La quantité doit être supérieure à zéro")
 }).strict();
 
 // Schéma de vente de toute la quantité d'un objet de l'inventaire utilisateur.

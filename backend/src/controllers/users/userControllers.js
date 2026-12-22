@@ -28,14 +28,6 @@ export const createUser = async (req, res) => {
     return successResponse(res, "Utilisateur créé avec succès", { token }, 201);
 };
 
-// PUT /users/:id
-export const updateUser = async (req, res) => {
-
-    await userService.updateUser(req.params.id, req.body);
-
-    return successResponse(res, "Utilisateur mis à jour avec succès");
-};
-
 // POST /login
 export const loginUser = async (req, res) => {
 

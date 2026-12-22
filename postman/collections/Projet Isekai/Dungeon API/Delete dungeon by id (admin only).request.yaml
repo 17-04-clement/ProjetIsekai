@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/dungeons/test"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 6000

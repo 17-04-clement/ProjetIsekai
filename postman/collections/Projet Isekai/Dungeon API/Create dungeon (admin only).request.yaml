@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/dungeons"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: id
+      value: test
+      disabled: false
+    - type: text
+      key: name
+      value: Test Dungeon
+      disabled: false
+    - type: text
+      key: required_level
+      value: "100"
+      disabled: false
+    - type: text
+      key: gold_min
+      value: "1"
+      disabled: false
+    - type: text
+      key: gold_max
+      value: "200"
+      disabled: false
+    - type: text
+      key: description
+      value: The Test Dungeon ! xD
+      disabled: false
+    - type: file
+      key: image
+      src:
+        - /C:/Users/cleme/Pictures/Animal Crossing fond d'écan/ACNH_Island_[1920x1080].jpg
+      description: ""
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 4000

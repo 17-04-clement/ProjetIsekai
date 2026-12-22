@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/users"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+scripts:
+  - type: afterResponse
+    code: ""
+    language: text/javascript
+settings: {}
+order: 1000

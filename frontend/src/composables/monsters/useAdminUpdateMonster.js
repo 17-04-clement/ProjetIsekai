@@ -36,6 +36,17 @@ export function useAdminUpdateMonster() {
         imageUrl: null
     });
 
+    function resetImageSelection() {
+
+        imageFile.value = null;
+
+        clearImagePreview();
+
+        if (imageInput.value) {
+            imageInput.value.value = '';
+        }
+    };
+
     function clearImagePreview() {
         if (imagePreviewUrl.value) {
             URL.revokeObjectURL(imagePreviewUrl.value);
@@ -97,13 +108,8 @@ export function useAdminUpdateMonster() {
             form.experience_reward = monster.experience_reward ?? null;
             form.isAvailable = monster.is_available === true;
             form.imageUrl = monster.image_url ?? null;
-            imageFile.value = null;
 
-            clearImagePreview();
-
-            if (imageInput.value) {
-                imageInput.value.value = '';
-            }
+            resetImageSelection();
 
             isLoaded.value = true;
             
@@ -243,20 +249,15 @@ export function useAdminUpdateMonster() {
 
                 formData.append('image', imageFile.value);
 
-                response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}}`, formData);
+                response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}`, formData);
 
             } else {
                 response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}`, monsterData);
             }
 
             form.imageUrl = response.data?.data?.image_url ?? form.imageUrl;
-            imageFile.value = null;
 
-            clearImagePreview();
-
-            if (imageInput.value) {
-                imageInput.value.value = '';
-            }
+            resetImageSelection();
 
             success.value = response.data.message || 'Le monstre a été modifié avec succès.';
 
@@ -293,7 +294,6 @@ export function useAdminUpdateMonster() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         loadMonster,
         updateMonster,

@@ -169,10 +169,7 @@ export function useAdminMonsterLoots() {
                 quantity_max: Number(lootData.quantity_max)
             };
 
-            const response = await api.patch(
-                `/monsters/${encodeURIComponent(monsterId)}/loots/${encodeURIComponent(lootId)}`,
-                payload
-            );
+            const response = await api.patch(`/monsters/${encodeURIComponent(monsterId)}/loots/${encodeURIComponent(lootId)}`, payload);
 
             successMessage.value = response.data?.message || 'Les paramètres du butin ont été modifiés.';
 

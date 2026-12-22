@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/shop-inventory/admin/10"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 919

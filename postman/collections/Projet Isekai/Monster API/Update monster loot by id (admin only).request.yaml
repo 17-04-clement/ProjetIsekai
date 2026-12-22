@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/monsters/96/loots/1"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"drop_chance\": 80,\r
+
+    \    \"quantity_min\": 1,\r
+
+    \    \"quantity_max\": 10\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 5691

@@ -73,27 +73,6 @@ export const create = async (userData) => {
     };
 };
 
-// PUT /users/:id
-export const updateById = async (userId, updates) => {
-
-    const entries = Object.entries(updates);
-
-    if (entries.length === 0) return false;
-
-    const fields = entries.map(([field]) => `${field} = ?`).join(", ");
-    const values = entries.map(([, value]) => value);
-
-    values.push(userId);
-
-    const [result] = await db.query(`UPDATE users SET ${fields} WHERE id = ?`, values);
-
-    return result.affectedRows > 0;
-};
-
-export const updatePassword = async (userId, password) => {
-    await db.query("UPDATE users SET password = ? WHERE id = ?", [password, userId]);
-};
-
 // PATCH /users/update-role/:id
 export const updateRoleById = async (userId, role) => {
 

@@ -104,6 +104,7 @@ Le projet repose sur :
 - cors
 - dotenv
 - nodemon
+- ESLint
 
 ### Authentication
 - JWT

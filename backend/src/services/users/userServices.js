@@ -80,36 +80,6 @@ export const loginUser = async (LoginData) => {
     return token;
 };
 
-// PUT /users/:id
-export const updateUser = async (UserId, UserData) => {
-
-    const updates = { ...UserData };
-
-    if (updates.email && await userRepository.findByEmailExceptId(updates.email, UserId)) {
-        throw createHttpError(409, "Cette adresse email est déjà utilisée");
-    }
-
-    if (updates.class_user !== undefined) {
-        updates.class = updates.class_user;
-        delete updates.class_user;
-    }
-
-    let updated;
-
-    try {
-        updated = await userRepository.updateById(UserId, updates);
-    } catch (error) {
-        if (error.code === "ER_DUP_ENTRY") {
-            throw createHttpError(409, "Cette adresse email est déjà utilisée");
-        }
-        throw error;
-    }
-
-    if (!updated) throw createHttpError(404, "Utilisateur introuvable");
-
-    return userRepository.findById(UserId);
-};
-
 // PATCH /users/update-role/:id
 export const updateUserRole = async (UserId, RoleData) => {
 

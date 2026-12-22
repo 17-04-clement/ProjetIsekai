@@ -57,7 +57,7 @@ export function useUserGameIntro({ user, profileError, progress, progressError, 
 
         try {
 
-            const response = await api.patch('/game-progress/intro-seen', {});
+            const response = await api.patch('/game-progress/intro-seen');
 
             progress.value = response.data.data;
 

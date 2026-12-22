@@ -203,13 +203,13 @@ export const updateMonster = async (monsterId, monsterData, image) => {
         }
     }
 
-    let deactivatedDungeons = 0;
+    let deactivatedDungeons;
 
     try {
 
         const updateResult = await monstersRepository.updateMonster(monsterId, updates);
 
-        deactivatedDungeons = updateResult.deactivatedDungeons;
+        deactivatedDungeons = updateResult.deactivatedDungeons ?? 0;
 
     } catch (error) {
 

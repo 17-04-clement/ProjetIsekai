@@ -38,7 +38,14 @@ router.get(
     gameShopControllers.getGameShopInventoryForAdmin
 );
 
-// GET /shop-inventory/admin/:itemId
+// GET by id /shop-inventory/:itemId
+router.get(
+    "/:itemId",
+    validate(gameShopParamsSchema, "params"),
+    gameShopControllers.getGameShopInventoryByItemId
+);
+
+// GET by id /shop-inventory/admin/:itemId
 router.get(
     "/admin/:itemId",
     adminMiddleware,
@@ -54,13 +61,6 @@ router.post(
     gameShopControllers.addGameShopInventoryItem
 );
 
-// GET by item_id /shop-inventory/:itemId
-router.get(
-    "/:itemId",
-    validate(gameShopParamsSchema, "params"),
-    gameShopControllers.getGameShopInventoryByItemId
-);
-
 // PATCH /shop-inventory/:itemId
 router.patch(
     "/:itemId",
@@ -70,20 +70,20 @@ router.patch(
     gameShopControllers.updateGameShopInventoryByItemId
 );
 
-// DELETE /shop-inventory/:itemId
-router.delete(
-    "/:itemId",
-    adminMiddleware,
-    validate(gameShopParamsSchema, "params"),
-    gameShopControllers.deleteGameShopInventoryByItemId
-);
-
 // PATCH /shop-inventory/buy/:itemId
 router.patch(
     "/buy/:itemId",
     validate(gameShopParamsSchema, "params"),
     validate(gameShopBuyItemSchema, "body"),
     gameShopControllers.buyItemShop
+);
+
+// DELETE /shop-inventory/:itemId
+router.delete(
+    "/:itemId",
+    adminMiddleware,
+    validate(gameShopParamsSchema, "params"),
+    gameShopControllers.deleteGameShopInventoryByItemId
 );
 
 // Exportation du routeur de gestion du combat en cours du joueur.

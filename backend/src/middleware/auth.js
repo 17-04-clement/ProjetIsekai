@@ -36,7 +36,7 @@ export default (req, res, next) => {
         // Autoriser la poursuite du traitement de la requête.
         next();
 
-    } catch (err) {
+    } catch {
         // Refuser l'accès si le token est invalide ou expiré.
         return errorResponse(res, 401, "Token invalide ou expiré");
     };

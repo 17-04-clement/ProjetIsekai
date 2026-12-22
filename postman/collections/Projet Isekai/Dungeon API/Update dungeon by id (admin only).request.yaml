@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/dungeons/test"
+method: PATCH
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: Test222222222222 Dungeon
+      disabled: false
+    - type: text
+      key: required_level
+      value: "200"
+      disabled: false
+    - type: text
+      key: gold_min
+      value: "10"
+      disabled: false
+    - type: text
+      key: gold_max
+      value: "50"
+      disabled: false
+    - type: text
+      key: description
+      value: The Test22222222222222222 Dungeon ! xD
+      disabled: false
+    - type: text
+      key: is_active
+      value: "true"
+      disabled: false
+    - type: file
+      key: image
+      src:
+        - /C:/Users/cleme/Pictures/Animal Crossing fond d'écan/ACNH_Multicolour_v2_[3840x2160].jpg
+      description: ""
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 5000

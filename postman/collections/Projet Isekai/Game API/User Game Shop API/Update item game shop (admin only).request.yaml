@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrlProjetIsekaiAPI}}/shop-inventory/10"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"price\": 100,\r
+
+    \    \"is_available\": true\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
+order: 2000

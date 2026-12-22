@@ -1,45 +1,49 @@
 // Importation de l'utilitaire de standardisation des réponses HTTP en cas d'erreur.
 import { errorResponse } from "../utils/apiResponse.js";
 
-// Définition du middleware global de gestion des erreurs.
-// Les quatre paramètres (err, req, res, next) permettent à Express de reconnaître cette fonction comme un middleware spécialisé dans la gestion des erreurs.
-export default (err, req, res, next) => {
-    
-    console.error(err);
+// Correspondance entre les codes d'erreur de Multer et les codes de statut HTTP.
+const MULTER_STATUS_CODES = {
+    LIMIT_FILE_SIZE: 413,
+    LIMIT_FILE_COUNT: 400,
+    LIMIT_UNEXPECTED_FILE: 400,
+    LIMIT_PART_COUNT: 400,
+    LIMIT_FIELD_KEY: 400,
+    LIMIT_FIELD_VALUE: 400,
+    LIMIT_FIELD_COUNT: 400,
+    LIMIT_FIELD_NESTING: 400
+};
 
-    // Vérification de la présence d'une erreur liée à une entrée déjà existante en base de données.
-    // ER_DUP_ENTRY est un code d'erreur notamment utilisé par MySQL et MariaDB lorsqu'une contrainte d'unicité est violée.
-    const isDuplicateEntry = err.code === "ER_DUP_ENTRY";
+// Middleware global de gestion des erreurs.
+// Les quatre paramètres (err, _req, res, _next) sont obligatoires pour qu'Express l'identifie comme un gestionnaire d'erreurs.
+export default (err, _req, res, _next) => {
 
-    // Définition d'une correspondance entre les codes d'erreur de Multer et les codes de statut HTTP à renvoyer au client.
-    const multerStatusCodes = {
-        LIMIT_FILE_SIZE: 413,
-        LIMIT_FILE_COUNT: 400,
-        LIMIT_UNEXPECTED_FILE: 400,
-        LIMIT_PART_COUNT: 400,
-        LIMIT_FIELD_KEY: 400,
-        LIMIT_FIELD_VALUE: 400,
-        LIMIT_FIELD_COUNT: 400,
-        LIMIT_FIELD_NESTING: 400
-    };
+    const isDuplicateEntry = err?.code === "ER_DUP_ENTRY";
+    const isMulterError = err?.name === "MulterError";
 
-    // Vérification de la nature de l'erreur afin de déterminer
-    const isMulterError = err.name === "MulterError";
+    // Détermination du code de statut HTTP
+    let status = err?.statusCode || err?.status || 500;
 
-    // Récupération du code de statut HTTP correspondant à l'erreur Multer.
-    const multerStatus = isMulterError ? multerStatusCodes[err.code] : undefined;
+    if (isDuplicateEntry) {
+        status = 409;
+    } else if (isMulterError) {
+        status = MULTER_STATUS_CODES[err.code] || 400;
+    }
 
-    // Détermination du code de statut HTTP à renvoyer au client.
-    const status = isDuplicateEntry ? 409 : (multerStatus || err.statusCode || 500);
+    // On ne pollue pas la console avec les erreurs client (400, 404, 409...)
+    if (status >= 500) {
+        console.error(err);
+    }
 
-    // Détermination du message à transmettre au client en fonction du type d'erreur rencontré.
-    const message = isDuplicateEntry
-        ? "Cette ressource existe déjà"
-        : (isMulterError && err.code === "LIMIT_FILE_SIZE"
+    // Détermination du message à renvoyer au client
+    let message = status === 500 ? "Erreur interne du serveur" : (err?.message || "Une erreur est survenue");
+
+    if (isDuplicateEntry) {
+        message = "Cette ressource existe déjà";
+    } else if (isMulterError) {
+        message = err.code === "LIMIT_FILE_SIZE"
             ? "L'image ne doit pas dépasser 5 Mo."
-            : (isMulterError
-                ? "Fichier ou formulaire d'upload invalide."
-                : (status === 500 ? "Erreur interne du serveur" : err.message)));
+            : "Fichier ou formulaire d'upload invalide.";
+    }
 
     return errorResponse(res, status, message);
 };

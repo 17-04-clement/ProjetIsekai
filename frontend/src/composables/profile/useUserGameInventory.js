@@ -122,46 +122,6 @@ export function useUserGameInventory() {
         };
     };
 
-    async function removeQuantityFromSelectedItem(itemId, quantityToRemove) {
-
-        error.value = '';
-
-        try {
-
-            const response = await api.patch(`/me/inventory/${itemId}`, { removeQuantity: quantityToRemove });
-
-            itemSelected.value = response.data.data;
-
-        } catch (requestError) {
-
-            error.value = requestError;
-
-            if (requestError.response?.status === 401) {
-                await logout()
-            }
-        };
-    };
-
-    async function deleteSelectedItem(itemId) {
-
-        error.value = '';
-
-        try {
-
-            await api.delete(`/me/inventory/${itemId}`);
-
-            itemSelected.value = null;
-
-        } catch (requestError) {
-
-            error.value = requestError;
-
-            if (requestError.response?.status === 401) {
-                await logout()
-            }
-        };
-    };
-
     onMounted(loadUserInventory);
 
     return {
@@ -172,8 +132,6 @@ export function useUserGameInventory() {
         sellItemFromInventory,
         useItemFromInventory,
         itemSelected,
-        getSelectedUserInventoryItem,
-        removeQuantityFromSelectedItem,
-        deleteSelectedItem
+        getSelectedUserInventoryItem
     };
 };

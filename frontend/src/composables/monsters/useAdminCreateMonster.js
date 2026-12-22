@@ -216,7 +216,6 @@ export function useAdminCreateMonster() {
         isSubmitting,
         imageFile,
         imagePreviewUrl,
-        imageInput,
         setImageFile,
         createMonster,
         clearMessages
