@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Modification du mot de passe - Isekai' },
             { property: 'og:description', content: 'Modifiez le mot de passe de votre compte aventurier.' },
-            { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

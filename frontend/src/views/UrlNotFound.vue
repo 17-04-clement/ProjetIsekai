@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'URL non trouvé - Isekai' },
             { property: 'og:description', content: 'La page que vous recherchez n\'existe pas dans l\'univers Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

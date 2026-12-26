@@ -16,7 +16,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Home Game - Isekai' },
             { property: 'og:description', content: 'Commencez l\'Introduction du jeu et arriver sur la page home du jeu avec la liste des donjons cliquable pour ces détails et également le bestiare des monstres !' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

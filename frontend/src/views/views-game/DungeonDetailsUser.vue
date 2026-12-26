@@ -16,7 +16,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Detail Donjon - Isekai' },
             { property: 'og:description', content: 'Consultez les informations détaillées d’un donjon de l’Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

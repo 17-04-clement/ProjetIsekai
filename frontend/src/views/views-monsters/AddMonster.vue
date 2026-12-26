@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Ajout - Isekai' },
             { property: 'og:description', content: 'Ajoutez un nouveau monstre dans l\'isekai pour que les aventuriers le découvrent !' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

@@ -21,7 +21,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Gestion des monstres du donjon - Isekai'  },
             { property: 'og:description', content: 'Consultez et gérer les informations des monstre du donjon de l\'Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

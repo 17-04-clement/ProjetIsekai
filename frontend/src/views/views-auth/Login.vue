@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Connexion - Isekai' },
             { property: 'og:description', content: 'Connectez-vous à votre compte Isekai et continuez votre aventure.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

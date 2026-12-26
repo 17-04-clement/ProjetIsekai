@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Liste des objets des monstres - Isekai' },
             { property: 'og:description', content: 'Liste des objets des monstres du jeu : voir et gérer les objets de l\'Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

@@ -21,7 +21,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: "Ajouter des butins à un monstre - Isekai" },
             { property: 'og:description', content: 'Ajouter des butins à un monstre de l’Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

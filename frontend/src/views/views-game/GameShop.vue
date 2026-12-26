@@ -16,7 +16,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Magasin du jeu - Isekai' },
             { property: 'og:description', content: 'Regarder ou acheter les items du jeu dans le magasin l\'Isekai. Découvrez leur utilisation et leur prix d\'achat.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

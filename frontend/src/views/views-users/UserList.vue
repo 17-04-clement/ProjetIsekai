@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'User List - Isekai' },
             { property: 'og:description', content: 'Gérer et consulté les aventuriers en tant qu\'adminitrateur de l\'Isekai !' },
-            { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

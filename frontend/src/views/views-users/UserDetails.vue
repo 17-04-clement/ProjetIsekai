@@ -21,7 +21,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Detail Utilisateur - Isekai' },
             { property: 'og:description', content: 'Consultez les informations détaillées d’un aventurier de l’Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

@@ -506,6 +506,7 @@ ProjetIsekai/
 │   │   │   │   │   ├── UserDetailsContent.vue
 │   │   │   │   │   └── UserListContent.vue
 │   │   │   │   │
+│   │   │   │   ├── AboutContent.vue
 │   │   │   │   ├── HomeContent.vue
 │   │   │   │   └── UrlNotFoundContent.vue
 │   │   │   │

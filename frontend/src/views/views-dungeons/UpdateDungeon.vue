@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Modification d\'un donjon - Isekai' },
             { property: 'og:description', content: 'Modifiez un donjon dans l\'isekai pour que les aventuriers voient les changements !' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

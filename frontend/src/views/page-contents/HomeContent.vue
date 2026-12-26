@@ -21,6 +21,8 @@
     <!-- Contenu principal de la page d'accueil -->
     <main>
 
+        <router-link to="/about" class="info-icon" title="À propos du site">i</router-link>
+
         <section>
 
             <figure class="figure-container">
@@ -30,7 +32,7 @@
             </figure>
             
             <div class="introduction-container">
-    
+
                 <p class="introduction-text">Voyageur d'un autre monde, un portail mystique s’est ouvert devant vous...</p>
 
                 <p class="introduction-text">
@@ -49,7 +51,7 @@
                 @click="openModal()"
             >
                 ✨ Commencer l'aventure ✨
-            </button> 
+            </button>
 
         </section>
 
@@ -63,6 +65,34 @@
 </template>
 
 <style scoped>
+
+    .info-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: aliceblue;
+        text-decoration: none;
+        font-weight: bold;
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: x-large;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px;
+        transition: 0.3s;
+        cursor: pointer;
+        border: 2px solid rgb(255 255 255 / 75%);
+    }
+
+    .info-icon:hover {
+        background-color: #0447f4;
+        border-color: #0447f4;
+        color: #fff;
+        transform: scale(1.08);
+        box-shadow: 0 0 15px rgb(110 185 255 / 80%);
+    }
 
     section {
         display: flex;
@@ -127,6 +157,14 @@
         .introduction-text {
             font-size: small;
             max-width: 100%;
+        }
+
+        .info-icon {
+            width: 30px;
+            height: 30px;
+            top: 12px;
+            left: 12px;
+            font-size: large;
         }
 
     }

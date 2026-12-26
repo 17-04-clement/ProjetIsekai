@@ -21,7 +21,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: `Ajouter des monstres au donjon - Isekai` },
             { property: 'og:description', content: 'Ajouter des monstres à un donjon de l’Isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

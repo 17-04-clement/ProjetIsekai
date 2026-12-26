@@ -21,19 +21,26 @@
 <template>
 
     <!-- Contenu principal de la page d'inscription -->
-    <main>
+    <main class="register-page">
 
         <section class="section-formulaire">
 
             <div class="intro-form-text">
 
-                <p class="intro-text">Ce formulaire est une étape cruciale si vous voulez rejoindre l’Isekai.</p>
+                <p class="intro-text">
+                    Ce formulaire représente votre première étape pour rejoindre l'Isekai.
+                    Prenez le temps de remplir soigneusement les informations demandées afin de mettre toutes les chances de votre côté
+                    et de pouvoir prendre part à cette aventure hors du commun !
+                </p>
 
-                <p class="intro-text">Assurez-vous de fournir les informations suivantes demandées pour avoir la chance de vivre cette aventure épique !</p>
+                <p class="intro-text">
+                    <strong>⚠️ Important : Veillez à conserver votre mot de passe en lieu sûr.
+                        Celui-ci vous permettra d'accéder à votre compte et de le modifier si nécessaire.
+                        Ne le partagez avec personne !
+                    </strong>
+                </p>
 
-                <p class="intro-text">⚠️ N'oubliez pas de garder votre mot de passe en sécurité car il est nécessaire pour accéder à votre compte et le modifier ! ⚠️</p>
-
-                <p class="intro-text">Merci de votre (future) bravoure !</p>
+                <p class="intro-text">Que votre aventure commence ! ✨</p>
 
             </div>
 
@@ -261,7 +268,7 @@
 
                             <fieldset class="required" for="armes">
 
-                                <legend id="armes" name="armes">Choisissez votre arme de départ :</legend>
+                                <legend id="armes" name="armes">Arme de départ :</legend>
 
                                 <div class="choice-weapon">
 
@@ -291,7 +298,7 @@
 
                         <div class="histoire">
 
-                            <label for="histoire">Décrivez votre histoire tragique :</label>
+                            <label for="histoire">Votre histoire tragique :</label>
                             
                             <textarea
                                 v-model="form.histoire"
@@ -340,25 +347,27 @@
 <style scoped>
 
     .intro-text {
-        width: 80%;
         margin: 5px;
         padding: 5px;
     }
 
     .intro-form-text {
-        width: 80%;
-        margin-top: 12px;
+        width: 100%;
+        max-width: 650px;
         margin-left: auto;
         margin-right: auto;
-        background: aliceblue;
-        background-size: cover;
-        border: 2px solid #616468;
-        border-radius: 20px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         text-align: center;
         align-items: center;
+        background: rgba(20, 24, 38, 0.85);
+        border: 1px solid rgba(138, 115, 255, 0.3);
+        border-radius: 12px;
+        padding: 0.8rem;
+        color: #e2e8f0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(8px);
     }
 
     .formulaire-container {
@@ -367,7 +376,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 15px;
+        gap: 5px;
     }
 
     .password-input-wrapper {
@@ -409,19 +418,20 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
+        animation: slideInFromTop 2s ease-out forwards;
     }
 
     .form-isekai {
-        height: 110vh;
+        height: 100vh;
         width: 100%;
-        max-width: 700px;
+        max-width: 650px;
         margin-top: 10px;
         margin-left: auto;
         margin-right: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
-        background-image: url('/images/FeuilleIncriptionBackground2.jpg');
+        background-image: url(/images/FeuilleIncriptionBackground2.jpg);
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;
@@ -429,15 +439,17 @@
         border: 2px solid #0d0d0d;
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
         overflow: overlay;
-        animation: slideInFromTop 2s ease-out forwards;
     }
 
     .register-container {
         width: 80%;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        margin: 50px 50px 5px 50px;
-        grid-gap: 15px;
+        margin: 30px 0px 0px;
+        grid-gap: 10px;
+        justify-items: stretch;
+        align-items: stretch;
+        grid-auto-flow: row;
     }
 
     label.required::before, fieldset.required legend::before {
@@ -510,9 +522,9 @@
     }
 
     .button-soumission {
-        margin: 10px 30px 50px 30px;
-        margin-bottom: 8%;
-        width: 60%;
+        margin: 10px;
+        margin-bottom: 5%;
+        width: 80%;
     }
 
     .submit-text {
@@ -522,6 +534,38 @@
 
     .submitBtn {
         margin-top: 15px;
+    }
+
+    .register-page {
+        display: flex;
+        flex-direction: row;
+        max-height: 700px;
+        overflow-y: overlay;
+        align-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .register-page::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .register-page::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+    }
+
+    .register-page::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    .register-page::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    .register-page {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(146, 145, 145) rgba(0, 0, 0, 0.1);
     }
 
     /* 1. Définition de l'animation */
@@ -550,9 +594,8 @@
         }
 
         .register-container {
-            margin: 100px 5px 0px 5px;
+            margin: 100px 0px;
             grid-template-columns: 1fr;
-            grid-gap: 8px;
         }
 
         label, legend {

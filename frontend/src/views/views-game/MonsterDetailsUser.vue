@@ -16,7 +16,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Liste des monstres - Isekai' },
             { property: 'og:description', content: 'Liste des monstres du jeu : voir les monstres du jeu isekai.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

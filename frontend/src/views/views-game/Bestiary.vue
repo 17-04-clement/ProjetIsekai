@@ -16,7 +16,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Bestiaire - Isekai' },
             { property: 'og:description', content: 'Renseignez-vous sur les monstres rencontrés dans l\'Isekai. Découvrez leur comportement, leurs faiblesses et leurs forces dans notre bestiaire détaillé.' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

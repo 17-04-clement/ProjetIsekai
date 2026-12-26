@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Modification du profil - Portail Isekai' },
             { property: 'og:description', content: 'Modifiez les informations de votre profil aventurier.' },
-            { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

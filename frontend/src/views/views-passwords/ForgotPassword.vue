@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux.
             { property: 'og:title', content: 'Oublie du mot de passe - Isekai' },
             { property: 'og:description', content: 'Rentrez votre email pour recevoir un lien pour modifier votre mot de passe et continuer votre aventure Isekai !' },
-            { property: 'og:image', content: '../public/images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 

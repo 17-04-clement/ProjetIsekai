@@ -10,6 +10,7 @@ const db = mysql.createPool({
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
     waitForConnections: true, // Attente d'une connexion disponible si nécessaire.
     connectionLimit: 10 // Nombre maximum de connexions simultanées.
 }).promise();

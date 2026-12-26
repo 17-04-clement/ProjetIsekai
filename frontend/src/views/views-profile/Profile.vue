@@ -18,7 +18,7 @@
             // Métadonnées Open Graph pour les réseaux sociaux
             { property: 'og:title', content: 'Profil - Isekai' },
             { property: 'og:description', content: 'Découvrez votre carte de guilde personnalisée avec vos informations de héros !' },
-            { property: 'og:image', content: '../images/PaysageIsekai_2.jpg' }
+            { property: 'og:image', content: '/images/PaysageIsekai_2.jpg' }
         ]
     });
 
